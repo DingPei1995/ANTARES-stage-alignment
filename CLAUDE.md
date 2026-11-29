@@ -29,12 +29,17 @@ tool, the agent API or the workflow text:
 2. run `python -m quickalignment.agent.catalog --write` (with `src/` on the path) to regenerate
    `src/quickalignment/agent/API.md`; `tests/test_catalog.py` fails while it is out of date.
 
-## Reports and memos: all in `docs/reports/`
+## Reports and memos: all in `docs/reports/`, English for every Chinese one
 
-- Every new report or memo (and any update) goes to `docs/reports/`, named `YYYY-MM-DD_<topic>[_memo][_zh].md`
-  (plus its PDF next to it). Never put one in `RealSampleCalibration/docs/`, `OpticsGeometry/` or elsewhere.
+- Every new report or memo (and any update) goes to `docs/reports/`, named `YYYY-MM-DD_<topic>[_memo]_<lang>.md`
+  (plus its PDF next to it), `<lang>` = `en` or `zh`: the language is always in the file name. Never put one in
+  `RealSampleCalibration/docs/`, `OpticsGeometry/` or elsewhere.
+- Every Chinese document (`_zh`) has an English version (`_en`) with the same content; write or update both in the
+  same commit, and link each to the other at the top. A PDF made from a Chinese memo gets an English PDF too
+  (`python docs/reports/src/memo_to_pdf.py <memo_en.md>`).
 - Its scripts, data and figures go to `docs/reports/src/<topic>_YYYY-MM-DD/`; scripts find the repository root with
   `Path(__file__).resolve().parents[3]` (file in that subfolder) and write the PDF to `docs/reports/`.
 - Add the file to the table in `docs/reports/README.md`.
-- Update the two issue lists in the same commit: new open points go to `docs/reports/ISSUES_OPEN.md`; points the new
-  work solves move from there to `docs/reports/ISSUES_RESOLVED.md`, with the date and how they were solved.
+- Update the issue lists in the same commit, in both languages (`ISSUES_OPEN_en.md` / `_zh.md`,
+  `ISSUES_RESOLVED_en.md` / `_zh.md`): new open points go to ISSUES_OPEN; points the new work solves move from there to
+  ISSUES_RESOLVED, with the date and how they were solved.

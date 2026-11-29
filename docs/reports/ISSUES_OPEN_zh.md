@@ -1,7 +1,9 @@
 # 还没有解决的问题（截至 2026-11-29）
 
+英文版：[`ISSUES_OPEN_en.md`](ISSUES_OPEN_en.md)
+
 从 `docs/reports/` 里所有报告和备忘录中整理出来，同一个问题在几份文件里出现时合并成一条。文件名缩写和
-[`ISSUES_RESOLVED.md`](ISSUES_RESOLVED.md) 相同。一个问题解决以后，把它移到 ISSUES_RESOLVED，并注明日期和依据。
+[`ISSUES_RESOLVED_zh.md`](ISSUES_RESOLVED_zh.md) 相同。一个问题解决以后，把它移到 ISSUES_RESOLVED，并注明日期和依据。
 
 优先级：**高** = 会影响下一次上线的测量结果；**中** = 影响精度或需要专门安排测量；**低** = 长期计划或文档问题。
 
@@ -88,4 +90,4 @@
 
 ### 16. 11-27 的报告不在仓库里 — 低
 - 来源：R11-29 开头引用了 `2026-11-27_srn_srz_axes_report.pdf`。
-- 现状：仓库里没有这个文件，11-27 的结果只记在 config 的 `comment` 里（122044、185529、205542、212030、215418）。如果有这个 PDF，请放到 `docs/reports/`。
+- 现状：仓库里没有这个文件，11-27 的结果只记在 config 的 `comment` 里（122044、185529、205542、212030、215418）。如果有这个 PDF，请放到 `docs/reports/`（文件名加语言后缀，`_en.pdf`）。

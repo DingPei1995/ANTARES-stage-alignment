@@ -1,0 +1,95 @@
+# Open issues (as of 2026-11-29)
+
+Chinese version: [`ISSUES_OPEN_zh.md`](ISSUES_OPEN_zh.md)
+
+Collected from all reports and memos in `docs/reports/`; an issue that appears in several files is merged into one
+entry. File abbreviations as in [`ISSUES_RESOLVED_en.md`](ISSUES_RESOLVED_en.md). When an issue is solved, move it
+to ISSUES_RESOLVED with the date and the evidence.
+
+Priority: **high** = affects the results of the next beamtime; **medium** = affects precision or needs a dedicated
+measurement; **low** = long-term plan or documentation.
+
+## Sample stage
+
+### 1. Mechanical displacement of the stage at large SRz (SN drift) — high
+- Sources: R11-29 §5, §6, §8.1; seen earlier as R11-15 §7, M11-20 §4, §7.1 (focus 0.14–0.27 mm off at SRz −25 with SN moved).
+- State: on 11-29, the first time the stage went to SRz −25, it was pulled off by about 0.1 mm (dSN ≈ −0.10, dST ≈ +0.04, dSZ ≈ 0), stayed off at SRz −20 / −25, and was mostly gone back at SRz 0 (−29 µm left in u). D2 showed the same once at SRz −15, smaller. A single motor reading error does not explain it. Suspect: the copper braid pulling on the stage at large angles.
+- The program already warns: beyond SRz ±15° QuickAlignment shows an orange warning and offers "put it on the analyzer focus from the focusing-optic position" (user guide).
+- To do (R11-29 §6):
+  1. on D1, a loop SRz 0 → −10 → −20 → −25 → −30 → −20 → −10 → 0: at which angle the offset appears and at which it goes away;
+  2. watch the copper braid near SRz −25; loosen or re-route it and repeat the loop;
+  3. at a large angle, without turning back, measure D1 then D2: the same offset means a translation, different offsets a twist;
+  4. return to SRz 0 from −30 and from +5, to separate an SRz backlash from an SN offset.
+- Until then: after every excursion beyond SRz −20, go back to a known point and check it.
+
+### 2. No reliable data beyond SRz −20, nor at SRz > 0 — medium
+- Sources: R11-14 §6, R11-15 §7, configuration 215418 ("SRz < −15 points not good, not used"), R11-29 §8.2.
+- State: the present SRz axis uses data down to SRz −20 (11-29); SRz > 0 was never measured; both are extrapolated. To be measured once #1 is understood.
+
+### 3. Test that separates a height (H) error from an SRz-axis error — medium
+- Source: T11-20.
+- State: SRz series with SN kept and with SN moved were done on 11-27 and 11-29 (ISSUES_RESOLVED #12), but the SRz series on **two points of different height** (H differing by ≥ 0.3 mm) was not, so the height-check rule of *Fine tunings by ZPS/CPS* after an SRz turn is not validated yet.
+- To decide: keep `HEIGHT_CHECK_OPTIC` (0.05 mm) and `HEIGHT_EXPLAIN_TOL` (0.03 mm) in `core/stage.py` or not.
+
+### 4. SN_f (analyzer focal plane, camera reference line) still the 11-20 value — medium
+- Sources: M11-20 §7.3 (0.23 mm from the SN_f of the 11-14 capillary), R11-14 §10 (measure again on a sample of known thickness), configurations 122044 / 215418, R11-29 §8.4.
+- State: not measured again after the new mounting of 11-27 nor after re-inserting the plate on 11-29. On 11-27, D2 at SN −0.052 was 0.044 mm off the analyzer focal plane.
+
+### 5. Plate tilt after re-inserting: only one component seen — medium
+- Sources: R11-29 §3, §8.3; configuration 215418 ("the tilt belongs to this mounting, re-check after re-inserting the plate").
+- State: the D2 − D1 focus difference is 0.025 above the 11-27 tilt prediction (~0.2° along D1–D2, ~2σ); not refitted. A third point off the D1–D2 line is needed.
+
+## Samples and photos
+
+### 6. Device coordinates 0.1–0.2 mm off (blurred low-magnification plate photo) — high
+- Sources: P11-29, R11-29 §3, §8.5; R11-14 §8, §10 (then 0.10–0.14 mm off); configuration 122044 (D1 0.17 mm off).
+- State: D1 off by −0.184 / +0.125 mm, D2 by −0.006 / +0.032 mm; the D1–D2 distance is 0.105 mm shorter than in the file, so at least 0.1 mm comes from the device coordinates themselves.
+- To decide (P11-29):
+  - try "camera fixed, two photos with different focus" first, or "fit point pairs on large structures (turntable ring, straight substrate edges)", or both;
+  - add a circle / line-fit point-pair function to the program?
+  - measure the working distance L of the microscope to estimate the perspective term?
+- Meanwhile: after finding a device in SPEM, write its position back; the beam-measured position is used from then on.
+
+### 7. Thickness of the 11-17 test sample — low
+- Source: R11-17 §5.2 (test T9).
+- State: given as 0.1 mm, the focus readings correspond to about 0.30–0.32 mm; no later record.
+
+## Capillary and optics geometry model
+
+### 8. Cap Rz sign and the Rz / Rx pivot position — high
+- Sources: R11-17 §4 (tests T3, T4), C11-29 §5.2, §6, configuration 185958 ("Cap Rz sign still provisional").
+- State: in the code `CAP_RZ_SIGN = -1` (provisional), `pivot_to_focus = 0` (unknown). The test plan is written (C11-29 §5.2: reference point, CPS walk, Rz scan, Rx scan, back to the reference); the reference point is the measurement after the Wolter adjustment of 11-29 evening.
+
+### 9. Outdated reference values in the OpticsGeometry model — medium
+- Source: C11-29 §6.
+- State: `OpticsGeometry/optics_geometry.json` still has the capillary reference of 11-14 (CPX 57.14, ZPZ 3.2395, Rz −0.408, Rx 3.9056, CPS 61.5075, spot −0.80 / −0.19 from the ZP) and the ZP reference of 11-15 (ZPS 53.7502). Present values: capillary at CPX 56.562 / ZPZ 3.329, CPS 60.894 at the analyzer focus, spot on the ZP spot (configuration 185958); ZP analyzer focus at ZPS 53.893 (configuration 215418).
+
+### 10. Rotation axes not checked with the capillary — medium
+- Sources: configurations 161927 / 185958 ("one point only"), R11-15 §7.
+- State: the SRn / SRz axes and the tilt of the capillary configuration are kept from ZP 13:47:47. Whether the two beams are parallel (test T6, or step 5 of C11-29 §5.2, a ZPS walk) is not measured either.
+
+### 11. Wolter RZ at the end of its travel — medium
+- Sources: C11-29 §7, configuration 185958.
+- State: at RZ −23500 the intensity was still rising. CPX may need to go up, e.g. at CPX 56.8, D1 predicted at ST −4.174 / SZ 36.521 (PIX, PIY 150), CPS ≈ 60.93 (interpolated from two measurements).
+
+### 12. Does the capillary come back after parking? — medium
+- Sources: R11-17 §6.1, §7 (test T1).
+- State: Cap Tx / Cap Ts are suspected to have no absolute encoder, so a park / return may lose steps. The 11-29 spot offset (−0.817 / −0.087) and the 11-17 test set both differ from the 11-14/15 value; the causes are not separated. Test T1 not done.
+
+### 13. Calibration of the upstream optics (OSA, pinhole, Wolter, slits, monochromator, M1, source) — low
+- Source: R11-17 §8 (steps 2–8).
+- State: only step 0 (sample stage) and part of step 1 (focusing optics) are done. The unit and conversion of M1A (homing note +2303, files −567 / −582) to be confirmed with the beamline.
+
+## Program and documentation
+
+### 14. The agent tool `align_found_here` cannot take ZPS / CPS — low
+- Source: M11-20 §7.6.
+- State (checked in the code): `motors` has only st, sn, sz, srn, srz, pix, piy; the agent cannot do *Fine tunings by ZPS/CPS* yet.
+
+### 15. ZPS default of CadCollision — low
+- Source: M11-20 §7.4.
+- State: CadCollision had its own ZPS 53.7502; it should be the value at the analyzer focus (now 53.893). The CAD code is not in this repository, so it cannot be checked here.
+
+### 16. The 11-27 report is not in the repository — low
+- Source: R11-29 cites `2026-11-27_srn_srz_axes_report.pdf`.
+- State: the file is not in the repository; the 11-27 results are only in the `comment` of the configurations (122044, 185529, 205542, 212030, 215418). If the PDF exists, put it in `docs/reports/` (with the language suffix, `_en.pdf`).

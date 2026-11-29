@@ -3,7 +3,7 @@
 Sample: `20261129.json` (gating plate, two Si substrates S1 / S2, H = 1.0 mm; devices D1 on S1 and D2 on S2, new definitions; S3 … S7 rough gold-line positions, not used today). Zone plate + OSA, 95 eV, SRn 120 throughout.
 New configuration: `configs/calibration_2026-11-29_134747_zone_plate.json` (newest zone-plate file, loaded at start).
 Scripts, data and figures: `docs/reports/src/srz_2026-11-29/` (`fit_srz_d1d2.py`, `drift_fit.py`, `save_srz_config.py`, `report_figs.py`).
-Related: `2026-11-27_srn_srz_axes_report.pdf` (previous mounting), `2026-11-29_photo_registration_memo_zh.md` (device positions from the plate photo).
+Related: `2026-11-27_srn_srz_axes_report.pdf` (previous mounting), `2026-11-29_photo_registration_memo_en.md` (device positions from the plate photo).
 
 ## 1. Summary
 
@@ -130,4 +130,4 @@ The SRz 0 points are in section 3. The D1 SRz series was planned with SN moved b
 2. **SRz below −20**: not measured without the drift yet.
 3. **Plate tilt**: only the D1–D2 component (~0.2°, about 2σ) is seen; a third point off that line is needed.
 4. **SN_f** (analyzer focal plane on the camera line): still the 11-20 value.
-5. **Device coordinates**: 0.1–0.2 mm off, from the blurred plate photo; see the photo memo (`2026-11-29_photo_registration_memo_zh.md`).
+5. **Device coordinates**: 0.1–0.2 mm off, from the blurred plate photo; see the photo memo (`2026-11-29_photo_registration_memo_en.md`).

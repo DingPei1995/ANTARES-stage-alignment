@@ -381,7 +381,7 @@ watch the camera.
    unknown sample height (only the optics reference of the configuration enters). If the motor readings and the
    sample height put the sample more than 30 µm elsewhere along the beam than the optic says, the result says so in
    orange (displaced stage, or H off). *Send to Stage & Optics tab* takes the result. (Report:
-   `docs/reports/2026-11-29_srz_sn_drift_report.pdf`.)
+   `docs/reports/2026-11-29_srz_sn_drift_report_en.pdf`.)
 
 **Example.** D1 is on the beam at SRn = 120°, SRz = 0° (ST = −2.4601, SZ = 37.8095, SN = 0, capillary 59.6926);
 wanted: SRn = 92°, SRz = −24°. With SN kept, ST = −6.0561, SZ = 38.9760 and the capillary at 61.7277 put D1 back on

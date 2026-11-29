@@ -178,7 +178,7 @@ if "--save" in argv:
               "srz_axis_fit": {"data": f"SN-kept SRz -5..-20 (edge PIX + focus), ZPS ref {ZPS0}",
                                "err": [round(float(e), 4) for e in cc.e],
                                "chi2": round(float(cc.sol.fun @ cc.sol.fun), 2), "dof": 6},
-              "analysis": "docs/reports/2026-11-20_cav_zp_memo.md",
+              "analysis": "docs/reports/2026-11-20_cav_zp_memo_zh.md",
               "previous": ["2026-11-20 14:15:36 zone plate (working distance of ZPS 53.7502, point 0.033 upstream)",
                            "2026-11-17 15:39:57 zone plate",
                            "2026-11-15 15:13:56 zone plate"]}

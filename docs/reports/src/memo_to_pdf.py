@@ -13,8 +13,13 @@ from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.platypus import Image, Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
 
-pdfmetrics.registerFont(TTFont("YaHei", r"C:\Windows\Fonts\msyh.ttc", subfontIndex=0))
-pdfmetrics.registerFont(TTFont("YaHeiB", r"C:\Windows\Fonts\msyhbd.ttc", subfontIndex=0))
+# Microsoft YaHei on Windows; elsewhere a CJK font that is installed (regular face used for bold too)
+_FONTS = [(r"C:\Windows\Fonts\msyh.ttc", r"C:\Windows\Fonts\msyhbd.ttc"),
+          ("/usr/share/fonts/truetype/wqy/wqy-zenhei.ttc", "/usr/share/fonts/truetype/wqy/wqy-zenhei.ttc"),
+          ("/System/Library/Fonts/PingFang.ttc", "/System/Library/Fonts/PingFang.ttc")]
+_regular, _bold = next((r, b) for r, b in _FONTS if Path(r).exists() and Path(b).exists())
+pdfmetrics.registerFont(TTFont("YaHei", _regular, subfontIndex=0))
+pdfmetrics.registerFont(TTFont("YaHeiB", _bold, subfontIndex=0))
 pdfmetrics.registerFontFamily("YaHei", normal="YaHei", bold="YaHeiB", italic="YaHei", boldItalic="YaHeiB")
 
 BLUE = colors.HexColor("#1a3a5c")

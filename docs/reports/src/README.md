@@ -1,4 +1,4 @@
-# Sources of 2026-11-14_capillary_real_sample_calibration.pdf
+# Sources of 2026-11-14_capillary_real_sample_calibration_en.pdf
 
 Run from this folder, in this order (Python with numpy, scipy, matplotlib, h5py, reportlab, pillow; ARPES viewer
 at `D:\Codes\ARPES-viewer-main` or set `ARPES_VIEWER`):
@@ -10,7 +10,7 @@ at `D:\Codes\ARPES-viewer-main` or set `ARPES_VIEWER`):
 
 `spem_inspect.py` and `spem_h5.py` only print the axes / motor values of the SPEM files.
 
-# Sources of 2026-11-15_zone_plate_calibration_srz_axis.pdf
+# Sources of 2026-11-15_zone_plate_calibration_srz_axis_en.pdf
 
 Run from this folder: `zp_maps.py` (the two SPEM maps Cav/Cav_2026-11-15_*.nxs, ARPES viewer loader), `zp_figs.py`
 (figures and `spem/zp_numbers.json`, from the beamline values listed at its top and the configurations in

@@ -12,7 +12,7 @@ from reportlab.platypus import Image as RLImage, KeepTogether, Paragraph, Simple
 
 HERE = Path(__file__).parent
 ROOT = HERE.parents[2]
-PDF = HERE.parent / "2026-11-15_zone_plate_calibration_srz_axis.pdf"
+PDF = HERE.parent / "2026-11-15_zone_plate_calibration_srz_axis_en.pdf"
 FIGS = HERE / "report_figs"
 N = json.loads((HERE / "spem" / "zp_numbers.json").read_text(encoding="utf-8"))
 CFG = {p.name: json.loads(p.read_text(encoding="utf-8"))["stage_config"]

@@ -1,17 +1,19 @@
 # 已经解决的问题（截至 2026-11-29）
 
+英文版：[`ISSUES_RESOLVED_en.md`](ISSUES_RESOLVED_en.md)
+
 从 `docs/reports/` 里所有报告和备忘录中整理出来。每一条写明：问题最早出现在哪份文件，后来怎么解决，现在的状态。
-还没解决的问题见 [`ISSUES_OPEN.md`](ISSUES_OPEN.md)。一个问题解决以后，从那边移到这里，并注明日期和依据。
+还没解决的问题见 [`ISSUES_OPEN_zh.md`](ISSUES_OPEN_zh.md)。一个问题解决以后，从那边移到这里，并注明日期和依据。
 
 文件名缩写：
-- **R11-14**：`2026-11-14_capillary_real_sample_calibration.pdf`
-- **R11-15**：`2026-11-15_zone_plate_calibration_srz_axis.pdf`
-- **R11-17**：`2026-11-17_zp_capillary_geometry.pdf`
-- **M11-20**：`2026-11-20_cav_zp_memo.md`
-- **T11-20**：`2026-11-20_retest_zps_vs_srz_todo.md`
-- **R11-29**：`2026-11-29_srz_sn_drift_report.md`
-- **C11-29**：`2026-11-29_capillary_memo_zh.md`
-- **P11-29**：`2026-11-29_photo_registration_memo_zh.md`
+- **R11-14**：`2026-11-14_capillary_real_sample_calibration_en.pdf`
+- **R11-15**：`2026-11-15_zone_plate_calibration_srz_axis_en.pdf`
+- **R11-17**：`2026-11-17_zp_capillary_geometry_en.pdf`
+- **M11-20**：`2026-11-20_cav_zp_memo_zh.md`（英文版 `2026-11-20_cav_zp_memo_en.md`）
+- **T11-20**：`2026-11-20_retest_zps_vs_srz_todo_en.md`
+- **R11-29**：`2026-11-29_srz_sn_drift_report_en.md`
+- **C11-29**：`2026-11-29_capillary_memo_zh.md`（英文版 `2026-11-29_capillary_memo_en.md`）
+- **P11-29**：`2026-11-29_photo_registration_memo_zh.md`（英文版 `2026-11-29_photo_registration_memo_en.md`）
 - config 的说明在 `configs/calibration_*.json` 的 `comment` 字段里，没有单独的报告（11-27 的报告文件不在仓库里，见 ISSUES_OPEN）。
 
 ## 样品台机械参数（旋转轴、SN、ZPS）

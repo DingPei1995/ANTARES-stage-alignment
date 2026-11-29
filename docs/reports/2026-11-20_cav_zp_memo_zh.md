@@ -1,5 +1,7 @@
 # 备忘：Cav + 波带片校准复核（2026-11-20）
 
+英文版：`2026-11-20_cav_zp_memo_en.md`。
+
 数据：2026-11-15 的 SPEM 原始数据（`CavData/*.nxs`，40 个扫描），用 ARPES viewer 读取。
 样品：Cav（graphene），gating plate，波带片 + OSA，hv 95 eV。
 新 config（最终版，ZP working distance 取 ZPS 53.717）：

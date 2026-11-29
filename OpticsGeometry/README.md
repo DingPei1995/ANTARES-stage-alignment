@@ -17,4 +17,4 @@ python OpticsGeometry/OpticsGeometry.py --save-plot geometry.png
 - Element list, motor directions, decisions and open items: `optics_elements.md`.
 - Tests: `tests/test_optics_geometry.py`.
 - Report 2026-11-17 (model, capillary spot discrepancy, test plan, alignment procedure outline):
-  [`docs/reports/2026-11-17_zp_capillary_geometry.pdf`](../docs/reports/2026-11-17_zp_capillary_geometry.pdf) at the repository root (sources in `docs/reports/src/geometry_2026-11-17/`).
+  [`docs/reports/2026-11-17_zp_capillary_geometry_en.pdf`](../docs/reports/2026-11-17_zp_capillary_geometry_en.pdf) at the repository root (sources in `docs/reports/src/geometry_2026-11-17/`).

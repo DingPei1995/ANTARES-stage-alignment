@@ -11,7 +11,7 @@ from reportlab.lib.units import mm
 from reportlab.platypus import Image as RLImage, KeepTogether, PageBreak, Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
 
 HERE = Path(__file__).parent
-PDF = HERE.parents[1] / "2026-11-17_zp_capillary_geometry.pdf"
+PDF = HERE.parents[1] / "2026-11-17_zp_capillary_geometry_en.pdf"
 FIGS = HERE / "report_figs"
 N = json.loads((HERE / "numbers.json").read_text(encoding="utf-8"))
 

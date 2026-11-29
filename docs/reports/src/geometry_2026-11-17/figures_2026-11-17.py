@@ -1,4 +1,4 @@
-"""Figures and numbers of 2026-11-17_zp_capillary_geometry.pdf (run from anywhere; writes report_figs/ and numbers.json)."""
+"""Figures and numbers of 2026-11-17_zp_capillary_geometry_en.pdf (run from anywhere; writes report_figs/ and numbers.json)."""
 import json
 import sys
 from pathlib import Path

@@ -400,7 +400,7 @@ Garder une distance de sécurité et surveiller la caméra.
    hauteur d'échantillon inconnue (seule la référence optique de la configuration intervient). Si les lectures des
    moteurs et la hauteur de l'échantillon le placent à plus de 30 µm ailleurs le long du faisceau que ne le dit
    l'optique, le résultat le signale en orange (platine déplacée, ou H faux). *Send to Stage & Optics tab* reprend le
-   résultat. (Rapport : `docs/reports/2026-11-29_srz_sn_drift_report.pdf`.)
+   résultat. (Rapport : `docs/reports/2026-11-29_srz_sn_drift_report_en.pdf`.)
 
 **Exemple.** D1 est sous le faisceau à SRn = 120°, SRz = 0° (ST = −2.4601, SZ = 37.8095, SN = 0, capillaire
 59.6926) ; voulu : SRn = 92°, SRz = −24°. Avec SN gardé, ST = −6.0561, SZ = 38.9760 et le capillaire à 61.7277

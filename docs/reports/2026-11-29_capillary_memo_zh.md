@@ -1,7 +1,9 @@
 # 备忘录：capillary 光斑对齐与模糊问题（2026-11-29，待测试）
 
+英文版：`2026-11-29_capillary_memo_en.md`。
+
 gating plate，样品文件 `20261129.json`（H 1.0），D1 在 S1 上。所有测量都在 SRn 120 / SRz 0。
-同一天的报告：`2026-11-29_srz_sn_drift_report.pdf`（SRz 轴，大角度时的 SN 漂移）。
+同一天的报告：`2026-11-29_srz_sn_drift_report_en.pdf`（SRz 轴，大角度时的 SN 漂移）。
 
 ## 1. 现在的状态
 

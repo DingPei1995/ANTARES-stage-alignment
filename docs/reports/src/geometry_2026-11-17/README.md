@@ -1,4 +1,4 @@
-# Sources of 2026-11-17_zp_capillary_geometry.pdf
+# Sources of 2026-11-17_zp_capillary_geometry_en.pdf
 
 Python with numpy, matplotlib, h5py, reportlab, pillow. From the repository root:
 

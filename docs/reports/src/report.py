@@ -23,7 +23,7 @@ from reportlab.platypus import Image as RLImage, KeepTogether, Paragraph, Simple
 
 OUT_DIR = ROOT / "docs" / "reports"
 OUT_DIR.mkdir(parents=True, exist_ok=True)
-PDF = OUT_DIR / "2026-11-14_capillary_real_sample_calibration.pdf"
+PDF = OUT_DIR / "2026-11-14_capillary_real_sample_calibration_en.pdf"
 WORK = Path(__file__).parent / "report_figs"
 WORK.mkdir(exist_ok=True)
 

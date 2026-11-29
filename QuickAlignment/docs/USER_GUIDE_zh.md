@@ -178,6 +178,7 @@ u、v 即样品托上的 x、y）：样品托表面沿 +x / +y 每 mm 朝分析�
 4. 只有当该点离焦点过远时，才勾选 **Correct SN**（每次重新计算都会恢复为不勾选；见下一节），可看到把该点放到 **分析器焦点上** 所需的 SN、ST、SZ 和元件位置。若电机行程不允许，则给出最接近的可达位置及其与焦点的距离。
 5. **Send to Stage & Optics tab** 采用所显示的结果（勾选时为修正后的结果）；超出行程或样品托会碰到东西时拒绝。
 6. **Sample seen off the piezo centre at the new position?** 如果在新位置上，样品在 PIX / PIY 扫描图上找到了，但不在 piezo 中心（150 µm），输入 **看到它时的 PIX 和 PIY** 以及在那里聚焦的聚焦元件位置，按 **Centre the piezo: correct ST / SZ / SN and the optic**。表格给出 piezo 居中时能看到它的 ST / SZ（SN 不变）和聚焦元件位置（转角不变），以及样品沿光束移动了多少；*Send corrected position to Stage & Optics tab* 把它们送到 Stage 页。
+7. **Large SRz: sample off the analyzer focus? Pull it back by the optic position**（页面上的第 5 步，折叠在最下面；SRz 超过 ±15° 时计算后会自动展开）。超过 ±15° 时，第 3 步还会用橙色提醒：**铜编带可能拽动样品台**。2026-11-29 实测：从 SRz −25° 起（有一次在 −15°）样品台被拉偏约 0.1 mm，主要沿光束方向；SRz 保持大角度时一直偏着，回到 SRz 0 后大部分恢复。这时 SN 读数不能再说明样品是否在分析器焦点上，但聚焦元件可以（工作距离固定）。输入样品 **在光束上且聚焦** 时的位置（*From Stage tab*，或 *From steps 3 / 4* 后再填实际聚焦的元件位置），按 **Put it on the analyzer focus: correct ST / SN and the optic**。ST 和 SN 一起移动，样品沿光束滑到分析器焦点（SZ、SRn、SRz、PIX、PIY 不变）；聚焦元件回到分析器焦点对应的位置，样品此时应该是聚焦的。这是从聚焦元件位置出发的 **相对移动**，样品台被拉偏或样品高度未知时也成立（只用到配置的光学参考）。如果电机读数加样品高度给出的位置和聚焦元件给出的沿光束相差超过 30 µm，结果中会用橙色标出（样品台被拉偏，或 H 不对）。*Send to Stage & Optics tab* 把结果送到 Stage 页。（报告：`RealSampleCalibration/docs/reports/2026-11-29_srz_sn_drift_report.pdf`。）
 
 **例子。** D1 在 SRn = 120°、SRz = 0° 时位于光斑上（ST = −2.4601，SZ = 37.8095，SN = 0，capillary 59.6926）；目标：SRn = 92°，SRz = −24°。SN 不变时，ST = −6.0561、SZ = 38.9760、capillary 61.7277 能把 D1 放回光斑上，但它在分析器焦点下游 2035 µm（红色：谱会畸变）。勾选 *Correct SN*：ST = −4.6171，SZ = 38.9760，SN = −1.4390，capillary 不变：D1 位于分析器焦点上。在勾选状态下按 *Send to Stage & Optics tab*：
 
@@ -214,6 +215,8 @@ u、v 即样品托上的 x、y）：样品托表面沿 +x / +y 每 mm 朝分析�
 2. **Wanted angles**，然后按 **Locate the sample and compute the new position**。
 3. 结果：样品在托上的位置（x、y、H，由聚焦位置估算）；**SN 不变** 时新的 ST / SZ 和重新聚焦的聚焦元件位置；此时样品距分析器焦点多远（超过 50 µm 为红色）；勾选 **Correct SN** 时，把它放到分析器焦点上的 SN、ST、SZ 和聚焦元件位置。超出行程或样品托会碰到东西时用红色标出。
 4. **Sample seen off the piezo centre**，与 Rotate sample 页相同（没有 *Send* 按钮：本页独立）。
+
+SRz 超过 ±15° 时，结果中同样会提醒铜编带可能拽动样品台（见 Rotate sample 页第 7 条）。本页本来就是用聚焦元件来定位样品：在第 1 步输入聚焦时找到样品的位置和聚焦元件位置，第 2 步填相同的角度，勾选 *Correct SN* 即可把它拉回分析器焦点。
 
 **例子：Cav，2026-11-14**（配置 2026-11-14 17:37:43 capillary，gating plate）。graphene 样品 Cav 在 SRn = 120°、SRz = 0° 时于 ST = −4.30、SZ = 36.35、SN = −0.05、capillary CPS 61.38 处找到；需要转到 SRz = −26.9°，把 K 点移到狭缝中心。仅凭 CPS，本页给出 Cav 在托上 x = 2.779、y = 4.666 mm，H = 0.840 mm。SN 不变时样品会在分析器焦点下游 2.7 mm（红色），capillary 重新聚焦到 64.21；勾选 *Correct SN*：ST = −5.3615，SZ = 36.35，SN = −1.9613，capillary 61.51（回到分析器焦点）。第 4 步中，若样品在 PIX = 127 µm（偏 23 µm）处看到，piezo 居中时 ST 为 −5.3924。
 

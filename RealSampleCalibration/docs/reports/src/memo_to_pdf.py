@@ -1,5 +1,5 @@
-"""Markdown memo (Chinese) -> PDF with reportlab: headings, paragraphs, bullet / numbered lists, tables, **bold**,
-`code`. Usage: python memo_to_pdf.py <memo.md> [out.pdf]"""
+"""Markdown memo (Chinese or English) -> PDF with reportlab: headings, paragraphs, bullet / numbered lists, tables,
+figures (![caption](path) on its own line), **bold**, `code`. Usage: python memo_to_pdf.py <memo.md> [out.pdf]"""
 import re
 import sys
 from pathlib import Path
@@ -29,6 +29,8 @@ S = {
                          spaceAfter=1.5, wordWrap="CJK"),
     "td": ParagraphStyle("td", fontName="YaHei", fontSize=7.8, leading=10, wordWrap="CJK"),
     "th": ParagraphStyle("th", fontName="YaHeiB", fontSize=7.8, leading=10, wordWrap="CJK"),
+    "cap": ParagraphStyle("cap", fontName="YaHei", fontSize=7.8, leading=10.5, textColor=colors.HexColor("#444444"),
+                          spaceBefore=2, spaceAfter=8, wordWrap="CJK"),
 }
 
 
@@ -78,8 +80,18 @@ def build(md: Path, pdf: Path, figures: dict | None = None):
                 i += 1
             story += table(block)
             continue
+        im = re.match(r"^!\[(.*)\]\((.+)\)\s*$", ln)
         m = re.match(r"^(#{1,3}) (.*)", ln)
-        if m:
+        if im:  # ![caption](relative/path.png): figure across the text width, caption below
+            flush()
+            path = md.parent / im.group(2)
+            w = 174 * mm
+            h = w * _ratio(path)
+            if h > 200 * mm:
+                w, h = w * 200 * mm / h, 200 * mm
+            story.append(Image(str(path), width=w, height=h))
+            story.append(Paragraph(inline(im.group(1)), S["cap"]))
+        elif m:
             flush()
             story.append(Paragraph(inline(m.group(2)), S["h" + str(len(m.group(1)))]))
             for key, (path, w) in (figures or {}).items():

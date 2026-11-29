@@ -528,6 +528,43 @@ def test_rotation_tab(window):
     assert box.result is None and box.pix.value() == 150
 
 
+def test_rotation_tab_braid_warning_and_pull_back(window):
+    """Beyond SRz ±15 step 3 reminds of the copper braid and unfolds step 5, which pulls the sample found in focus
+    back onto the analyzer focus by the optic position (ST / SN along the beam; SZ, angles, piezo unchanged)."""
+    win, st = window, window.stage
+    win.editor.set_layout(win.editor.layout_model.__class__(samples=[Sample("WSe2", length=6, width=6, height=0.2)]))
+    panel = win.rotation
+    box = panel.pull_back
+    assert not box.header.isChecked() and box.body.isHidden()  # folded away: the steps above look as before
+    assert box.header.text().startswith("5. ") and box.header.text().endswith("zone plate position")
+    panel.measured.set_value(st.model().motors_for_target(0.3, -0.2, 5.2, srn=120, srz=0))
+    # in focus on the analyzer focus, as the configuration's optics reference says
+    panel.measured_optic.setValue(st.calibration().position_for_focus(st.model(), 0.0))
+    panel.new_srz.setValue(-10.0)
+    panel.compute()
+    assert "copper braid" not in panel.focus_label.text() and box.body.isHidden()
+    panel.new_srz.setValue(-20.0)
+    panel.compute()
+    assert "copper braid" in panel.focus_label.text() and "step 5" in panel.focus_label.text()
+    assert box.header.isChecked() and not box.body.isHidden()
+
+    r = panel.result
+    box.copy_from_new()
+    assert box.found.value().srz == -20.0 and box.optic.value() == pytest.approx(r.optic_new, abs=1e-4)
+    box.optic.setValue(r.optic_new + 0.1)  # found in focus 0.1 mm off what the readings say
+    box.compute()
+    p = box.result
+    assert abs(p.beam_offset) > 0.05 and "µm" in box.label.text() and "copper braid" in box.label.text()
+    assert (p.new.sz, p.new.srz) == (p.found.sz, -20.0) and p.new.sn != pytest.approx(p.found.sn)
+    box.send()
+    assert st.motors.value().sn == pytest.approx(p.new.sn, abs=1e-4)
+    assert st.optic_pos.value() == pytest.approx(p.optic_new, abs=1e-4)
+    # in focus where the readings say: no warning about the readings
+    box.copy_from_new()
+    box.compute()
+    assert "copper braid" not in box.label.text()
+
+
 def test_quick_sample_rotation_tab(window):
     """Earlier steps skipped: a sample found on the beam in focus, nothing placed. The optic position (working
     distance kept) gives where it is on the plate and its height, the rotation is about it; other tabs untouched."""

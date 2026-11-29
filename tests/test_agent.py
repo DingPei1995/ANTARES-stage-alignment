@@ -153,6 +153,15 @@ def test_bring_to_beam_rotate_and_edge(api_before_tilt):
     assert rot["recommended"] in ("sn_kept", "sn_corrected")
     new = MotorPositions(**rot["sn_corrected"]["stage"])
     assert np.linalg.norm(a.model.plate_to_lab(new, 2.0, 3.0, 5.525)) < 2e-4  # positions rounded to 0.1 µm
+    assert "warning" not in rot
+    big = a.rotate(140.0, -20.0, motors=on["stage"])
+    assert "copper braid" in big["warning"] and "pull_back_to_focus" in big["warning"]
+    # found in focus 0.1 mm off what the readings say: pulled back by the optic
+    kept = big["sn_kept"]
+    back = a.pull_back_to_focus(kept["stage"], kept["optic_position"] + 0.1)
+    assert abs(back["point_from_analyzer_focus_um"]) > 50 and "copper braid" in back["warning"]
+    assert back["stage"]["sz"] == kept["stage"]["sz"] and back["stage"]["srz"] == -20.0
+    assert back["model"]["on"] == "S1"
     # an edge at +30 deg on the plate is along the slit after turning SRn by -30
     edge = a.align_edge([0, 0], [np.cos(np.radians(30)), np.sin(np.radians(30))], plate_mm=True, current_srn=120)
     assert edge["edge_angle_on_plate_deg"] == pytest.approx(30)

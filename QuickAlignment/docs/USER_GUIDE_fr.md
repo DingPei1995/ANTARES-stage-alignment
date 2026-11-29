@@ -386,6 +386,21 @@ Garder une distance de sécurité et surveiller la caméra.
    les ST / SZ (SN gardé) et la position de l'optique qui le montrent avec le piezo centré (les rotations ne changent
    pas), et de combien l'échantillon se déplace le long du faisceau ; *Send corrected position to Stage & Optics
    tab* les reprend.
+7. **Large SRz: sample off the analyzer focus? Pull it back by the optic position** (étape 5 de l'onglet, repliée en
+   bas ; elle se déplie d'elle-même après un calcul au-delà de SRz ±15°). Au-delà de ±15° l'étape 3 rappelle aussi
+   en orange que la **tresse de cuivre peut tirer la platine** : le 2026-11-29 elle a déplacé la platine d'environ
+   0,1 mm, surtout le long du faisceau, à partir de SRz −25° (une fois dès −15°) ; le déplacement restait tant que
+   SRz restait grand et disparaissait en grande partie au retour à SRz 0. La lecture de SN ne dit alors plus si
+   l'échantillon est au foyer de l'analyseur, mais l'optique le dit (distance de travail fixe). Entrer la position où
+   l'échantillon est **sur le faisceau et au point** (*From Stage tab*, ou *From steps 3 / 4* puis la position de
+   l'optique vraiment au point) et presser **Put it on the analyzer focus: correct ST / SN and the optic**. ST et SN
+   bougent ensemble : l'échantillon glisse le long du faisceau jusqu'au foyer de l'analyseur (SZ, SRn, SRz, PIX, PIY
+   inchangés) ; l'optique va à sa position du foyer de l'analyseur, où l'échantillon doit alors être au point. C'est
+   un **déplacement relatif** à partir de la position de l'optique : il reste juste avec une platine déplacée ou une
+   hauteur d'échantillon inconnue (seule la référence optique de la configuration intervient). Si les lectures des
+   moteurs et la hauteur de l'échantillon le placent à plus de 30 µm ailleurs le long du faisceau que ne le dit
+   l'optique, le résultat le signale en orange (platine déplacée, ou H faux). *Send to Stage & Optics tab* reprend le
+   résultat. (Rapport : `RealSampleCalibration/docs/reports/2026-11-29_srz_sn_drift_report.pdf`.)
 
 **Exemple.** D1 est sous le faisceau à SRn = 120°, SRz = 0° (ST = −2.4601, SZ = 37.8095, SN = 0, capillaire
 59.6926) ; voulu : SRn = 92°, SRz = −24°. Avec SN gardé, ST = −6.0561, SZ = 38.9760 et le capillaire à 61.7277
@@ -460,6 +475,11 @@ utilisées.
    l'analyseur. Une position hors course ou où la plaquette toucherait quelque chose est écrite en rouge.
 4. **Sample seen off the piezo centre**, comme dans l'onglet Rotate sample (sans bouton *Send* : l'onglet reste
    indépendant).
+
+Au-delà de SRz ±15° le résultat rappelle aussi que la tresse de cuivre peut tirer la platine (voir l'onglet Rotate
+sample, étape 7). Ici l'échantillon est de toute façon localisé par l'optique : entrer à l'étape 1 la position où il
+est trouvé au point et la position de l'optique, les mêmes angles à l'étape 2, et cocher *Correct SN* pour le
+remettre au foyer de l'analyseur.
 
 **Exemple : Cav, 2026-11-14** (configuration 2026-11-14 17:37:43 capillary, plaquette gating). L'échantillon de
 graphène Cav a été trouvé à SRn = 120°, SRz = 0° à ST = −4.30, SZ = 36.35, SN = −0.05, capillaire CPS 61.38 ; il

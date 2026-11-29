@@ -368,6 +368,20 @@ watch the camera.
    position in focus there, and press **Centre the piezo: correct ST / SZ / SN and the optic**. The table gives the
    ST / SZ (SN kept) and the optic position that show it with the piezo centred (the rotations do not change), and
    how far the sample moves along the beam; *Send corrected position to Stage & Optics tab* takes them.
+7. **Large SRz: sample off the analyzer focus? Pull it back by the optic position** (step 5 in the tab, folded away
+   at the bottom; it unfolds by itself after a computation beyond SRz ±15°). Beyond ±15° step 3 also reminds in
+   orange that the **copper braid can pull the sample stage**: on 2026-11-29 it displaced the stage by ~0.1 mm,
+   mostly along the beam, from SRz −25° on (once from −15°), kept while SRz stayed large and mostly released back at
+   SRz 0. The SN reading then no longer tells whether the sample is on the analyzer focus, but the optic does (fixed
+   working distance). Enter the position where the sample is **on the beam and in focus** (*From Stage tab*, or
+   *From steps 3 / 4* and then the optic position really in focus) and press **Put it on the analyzer focus: correct
+   ST / SN and the optic**. ST and SN move together so that the sample slides along the beam onto the analyzer focus
+   (SZ, SRn, SRz, PIX, PIY unchanged); the optic goes to its analyzer-focus position, where the sample should then
+   be in focus. This is a **relative move** from the optic position, so it holds even with a displaced stage or an
+   unknown sample height (only the optics reference of the configuration enters). If the motor readings and the
+   sample height put the sample more than 30 µm elsewhere along the beam than the optic says, the result says so in
+   orange (displaced stage, or H off). *Send to Stage & Optics tab* takes the result. (Report:
+   `RealSampleCalibration/docs/reports/2026-11-29_srz_sn_drift_report.pdf`.)
 
 **Example.** D1 is on the beam at SRn = 120°, SRz = 0° (ST = −2.4601, SZ = 37.8095, SN = 0, capillary 59.6926);
 wanted: SRn = 92°, SRz = −24°. With SN kept, ST = −6.0561, SZ = 38.9760 and the capillary at 61.7277 put D1 back on
@@ -436,6 +450,10 @@ reference.
    50 µm); and, with **Correct SN** ticked, SN, ST, SZ and the optic that put it on the analyzer focus. A position
    out of range or where the plate would touch something is written in red.
 4. **Sample seen off the piezo centre**, as in the Rotate sample tab (no *Send* button: the tab stays on its own).
+
+Beyond SRz ±15° the result also reminds that the copper braid can pull the stage (see the Rotate sample tab, step 7).
+Here the sample is located by the optic anyway: enter the position where it is found in focus and its optic position
+in step 1, the same angles in step 2, and tick *Correct SN* to put it back on the analyzer focus.
 
 **Example: Cav, 2026-11-14** (configuration 2026-11-14 17:37:43 capillary, gating plate). The graphene sample Cav was
 found at SRn = 120°, SRz = 0° at ST = −4.30, SZ = 36.35, SN = −0.05, capillary CPS 61.38; it had to be turned to

@@ -125,6 +125,39 @@ def test_focus_point_and_rotation_about_it():
     assert [rel.new.st, rel.new.sz, rel.new.sn] == pytest.approx([exp.new.st, exp.new.sz, exp.new.sn], abs=1e-9)
     assert rel.optic_new == pytest.approx(exp.optic_new, abs=1e-9)
 
+def test_pull_back_to_focus_with_a_displaced_stage():
+    """Large SRz: the stage is displaced (copper braid) so the readings are off; the optic still says where the
+    sample is, and moving along the beam by that puts it on the analyzer focus, beam on the same point."""
+    from quickalignment.alignment.rotation import pull_back_to_focus
+    from quickalignment.core.stage import N_HAT, T_HAT, slide_to_sn
+    cfg = StageConfig(st0=0.37, sz0=40.6, sn_f=-0.21, srn_axis_u=0.8, srn_axis_v=-1.2, srz_offset_t=0.3,
+                      srz_offset_n=2.2, plate_tilt_v=1.5)
+    model = StageModel(cfg)
+    cal = OpticsCalibration(optic_position=53.88, optic_sign=-1)
+    layout = SampleLayout(samples=[Sample("A", u=2.0, v=1.0, length=4, width=4, height=1.0)])
+    point = (2.6, 1.7, model.plate.total_thickness + 1.0)
+    true = slide_to_sn(model.motors_for_target(*point, srn=120, srz=-25, pix=190, piy=120), -1.65)
+    optic = cal.position_for_focus(model, model.beam_position(true, *point))
+    drift = dict(st=0.039, sn=-0.099, sz=0.0)  # true - read, as on 2026-11-29
+    read = MotorPositions(**{k: getattr(true, k) - drift.get(k, 0.0) for k in ("st", "sn", "sz", "srn", "srz", "pix",
+                                                                               "piy")})
+    p = pull_back_to_focus(model, read, cal, optic, layout)
+    moved = MotorPositions(**{k: getattr(p.new, k) + drift.get(k, 0.0) for k in ("st", "sn", "sz", "srn", "srz", "pix",
+                                                                                 "piy")})
+    assert np.allclose(model.plate_to_lab(moved, *point), 0, atol=1e-9)  # on the analyzer focus, beam on the point
+    assert (p.new.sz, p.new.srz, p.new.pix) == (read.sz, read.srz, read.pix)
+    assert p.new.sn - read.sn == pytest.approx(-p.beam_offset / np.sqrt(2))
+    assert p.new.st - read.st == pytest.approx(p.beam_offset / np.sqrt(2))
+    assert p.optic_new == pytest.approx(cal.position_for_focus(model, 0.0))
+    # the readings (with the sample height) put it elsewhere along the beam: the displacement shows up
+    shift = float(np.dot([drift["st"], drift["sn"]], [T_HAT[1], N_HAT[1]]))  # true - read along the beam
+    assert p.target == "A" and abs(p.beam_offset - p.model_offset) > 0.05
+    assert p.beam_offset == pytest.approx(model.beam_position(true, *point)) and abs(shift) > 0.05
+    # no displacement: optic and readings agree
+    q = pull_back_to_focus(model, true, cal, optic, layout)
+    assert q.model_offset == pytest.approx(q.beam_offset, abs=1e-9)
+
+
 def test_relocate_recentre_piezo():
     model = StageModel(StageConfig(srn_axis_u=0.5))
     layout = SampleLayout(samples=[Sample("A", length=6, width=6, height=0.5)])

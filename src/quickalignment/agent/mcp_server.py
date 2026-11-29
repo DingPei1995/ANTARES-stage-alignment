@@ -189,6 +189,11 @@ TOOLS = [
          {"srn": NUM, "srz": NUM, "motors": d("position with the point on the beam (default: current)", **MOTORS),
           "measured_optic": d("optic position in focus there (default: current)", **NUM),
           "target": d("use this target at the analyzer focus instead of a measured position", **STR)}, ["srn"]),
+    tool("align_pull_back_to_focus", "alignment", "pull_back_to_focus",
+         "Point found on the beam and in focus: ST / SN moving it along the beam onto the analyzer focus, from the "
+         "optic position (same angles; holds if the stage was displaced at large SRz). Only computes.",
+         {"motors": d("position with the point on the beam and in focus (default: current)", **MOTORS),
+          "measured_optic": d("optic position in focus there (default: current)", **NUM)}),
     tool("align_align_edge", "alignment", "align_edge",
          "SRn turning an edge (two points: photo px, or plate mm with plate_mm=true) along or across the slit.",
          {"p1": PT, "p2": PT, "along": d("'slit' (horizontal) or 'vertical'", **STR), "photo_id": STR,

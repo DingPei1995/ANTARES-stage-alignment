@@ -8,7 +8,7 @@ import numpy as np
 from PIL import Image
 
 D = Path(__file__).parent / "spem"
-ROOT = Path(__file__).resolve().parents[4]
+ROOT = Path(__file__).resolve().parents[3]
 a, b = np.load(D / "before.npz"), np.load(D / "after.npz")
 sh = np.load(D / "shift.npz")
 

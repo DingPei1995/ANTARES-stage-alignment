@@ -47,16 +47,16 @@ it on the plate from the optic position in focus and gives the position after th
 
 With the configuration of the capillary calibration of 2026-11-14, two rotations were checked with
 SPEM maps (300 × 300 µm, 10 µm steps) before and after the turn
-([report](RealSampleCalibration/docs/reports/2026-11-14_capillary_real_sample_calibration.pdf)):
+([report](docs/reports/2026-11-14_capillary_real_sample_calibration.pdf)):
 
 | sample | rotation | stage moved | sample found from the prediction | focus |
 |---|---|---|---|---|
 | device D1 (gating plate) | SRn 120 → 150, SRz 0 → −10, SN corrected | 0.15 mm ST, 0.09 mm SZ, 0.15 mm SN | **22 µm** | capillary not touched, same spectra |
 | graphene Cav | SRz 0 → −26.9, SN corrected | 0.94 mm ST, 1.95 mm SN | **27 µm** | capillary not touched, same spectra |
 
-![Device D1: the same electrodes on the map before and after the rotation](RealSampleCalibration/docs/reports/src/report_figs/spem_compare.png)
+![Device D1: the same electrodes on the map before and after the rotation](docs/reports/src/report_figs/spem_compare.png)
 
-![Cav before and after SRz −26.9°: same place, same spectrum](RealSampleCalibration/docs/reports/src/report_figs/cav_compare.png)
+![Cav before and after SRz −26.9°: same place, same spectrum](docs/reports/src/report_figs/cav_compare.png)
 
 - **Found within 50 µm.** Once the first sample is found and corrected, the predicted positions are within 50 µm:
   22 and 27 µm after the rotations above, ≤ 34 µm at the calibration check points predicted before they were
@@ -68,7 +68,7 @@ SPEM maps (300 × 300 µm, 10 µm steps) before and after the turn
 - **Focus corrected automatically.** With *Correct SN* the point is put back on the analyzer focus, so the optic
   stays where it was (CPS 61.38 before and after the Cav turn, same spectral shape). With SN kept, the program gives
   the optic position instead: ZPS 54.30 predicted, 54.33 found (zone plate, SRn 140 / SRz −15,
-  [2026-11-15 report](RealSampleCalibration/docs/reports/2026-11-15_zone_plate_calibration_srz_axis.pdf)).
+  [2026-11-15 report](docs/reports/2026-11-15_zone_plate_calibration_srz_axis.pdf)).
 
 **Photon energy.** The configurations were measured at 95 eV, and "the working distance of the optic is fixed" holds
 at that energy. At another photon energy the optic positions are shifted (zone plate: focal length ∝ hv; capillary:
@@ -100,12 +100,13 @@ the `.pyw` files open without a console).
 
 ```
 QuickAlignment/          program, user guide, technical README
-RealSampleCalibration/   program, staff guide, protocol, calculation details, reports
+RealSampleCalibration/   program, staff guide, protocol, calculation details
 Agent/                   MCP server for AI assistants
-OpticsGeometry/          3-D geometry of the zone plate and the capillary (separate tool, report)
+OpticsGeometry/          3-D geometry of the zone plate and the capillary (separate tool)
 configs/                 calibration configurations (newest per optic is used)
 docs/rotation_formula/   the rotation formula (HTML / PDF)
-docs/                    notes: alignment procedure, correction buttons (en / zh), tests to do
+docs/reports/            all reports and memos (dated), their sources (src/), open / resolved issues
+docs/                    notes: alignment procedure, correction buttons (en / zh)
 src/quickalignment/      shared code (core, alignment, realsample, optics, ui, agent)
 tests/   devtools/       tests (python -m pytest) and documentation tools
 ```

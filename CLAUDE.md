@@ -28,3 +28,13 @@ tool, the agent API or the workflow text:
 1. put a new tool that changes anything in `ACTING` (mcp_server.py);
 2. run `python -m quickalignment.agent.catalog --write` (with `src/` on the path) to regenerate
    `src/quickalignment/agent/API.md`; `tests/test_catalog.py` fails while it is out of date.
+
+## Reports and memos: all in `docs/reports/`
+
+- Every new report or memo (and any update) goes to `docs/reports/`, named `YYYY-MM-DD_<topic>[_memo][_zh].md`
+  (plus its PDF next to it). Never put one in `RealSampleCalibration/docs/`, `OpticsGeometry/` or elsewhere.
+- Its scripts, data and figures go to `docs/reports/src/<topic>_YYYY-MM-DD/`; scripts find the repository root with
+  `Path(__file__).resolve().parents[3]` (file in that subfolder) and write the PDF to `docs/reports/`.
+- Add the file to the table in `docs/reports/README.md`.
+- Update the two issue lists in the same commit: new open points go to `docs/reports/ISSUES_OPEN.md`; points the new
+  work solves move from there to `docs/reports/ISSUES_RESOLVED.md`, with the date and how they were solved.

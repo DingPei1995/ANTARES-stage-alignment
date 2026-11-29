@@ -198,7 +198,7 @@ solids of the previous configuration of the same optic.
 
 ## What the November 2026 calibrations showed
 
-Reports: `RealSampleCalibration/docs/reports/` (2026-11-14 capillary, 2026-11-15 zone plate / SRz axis).
+Reports: `docs/reports/` (2026-11-14 capillary, 2026-11-15 zone plate / SRz axis).
 
 - **What a good configuration gives users.** After the 2026-11-14 calibration, rotations were predicted within
   22 µm (device, SRn 120 → 150 / SRz −10) and 27 µm (Cav, SRz −26.9 with SN corrected), checked on SPEM maps, with

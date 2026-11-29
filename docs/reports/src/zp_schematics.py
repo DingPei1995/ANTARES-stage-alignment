@@ -13,7 +13,7 @@ from dataclasses import replace
 import numpy as np
 from matplotlib.patches import Polygon, Rectangle
 
-ROOT = Path(__file__).resolve().parents[4]
+ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT / "src"))
 from quickalignment.core.calibration import CalibrationStore  # noqa: E402
 from quickalignment.core.geometry import PLATES  # noqa: E402

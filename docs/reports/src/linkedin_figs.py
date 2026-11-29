@@ -10,7 +10,7 @@ from PIL import Image
 
 HERE = Path(__file__).parent
 D = HERE / "spem"
-ROOT = HERE.parents[3]
+ROOT = HERE.parents[2]
 OUT = ROOT / "linkedin"
 OUT.mkdir(exist_ok=True)
 FOOT = "ANTARES (SOLEIL) · SPEM maps 300 × 300 µm, 10 µm steps, hν = 95 eV · cyan cross: piezo centre, on the beam"

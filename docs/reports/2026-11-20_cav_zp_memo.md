@@ -7,7 +7,7 @@
 - standard plate：`configs/calibration_2026-11-20_142937_zone_plate.json`
 
 当天更早的 `calibration_2026-11-20_141536_zone_plate.json` 已被取代：它沿用 11-15 的 working distance（53.7502），把点放在原点上游 0.033 mm。
-分析脚本与图：`RealSampleCalibration/docs/reports/src/cav_2026-11-20/`。
+分析脚本与图：`docs/reports/src/cav_2026-11-20/`。
 
 ## 1. 一句话结论
 

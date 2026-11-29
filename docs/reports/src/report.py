@@ -8,7 +8,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 from PIL import Image
 
-ROOT = Path(__file__).resolve().parents[4]
+ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT / "src"))
 from quickalignment.core.calibration import CalibrationStore
 from quickalignment.core.geometry import PLATES
@@ -21,7 +21,7 @@ from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
 from reportlab.lib.units import mm
 from reportlab.platypus import Image as RLImage, KeepTogether, Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
 
-OUT_DIR = ROOT / "RealSampleCalibration" / "docs" / "reports"
+OUT_DIR = ROOT / "docs" / "reports"
 OUT_DIR.mkdir(parents=True, exist_ok=True)
 PDF = OUT_DIR / "2026-11-14_capillary_real_sample_calibration.pdf"
 WORK = Path(__file__).parent / "report_figs"

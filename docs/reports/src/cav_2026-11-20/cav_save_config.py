@@ -51,7 +51,7 @@ check = {
                 "SRz -5..-20 foci by +0.06..+0.20 mm and the edge positions by 16-24 um",
     "open": ["SRz -25 with SN moved: focus 0.20 / 0.27 mm below the prediction (along the beam only)",
              "SN_f -1.028 (Cav, H 1.0) against -0.798 (2026-11-14, Si 0.5 mm): 0.23 mm"],
-    "analysis": "RealSampleCalibration/docs/reports/2026-11-20_cav_zp_memo.md",
+    "analysis": "docs/reports/2026-11-20_cav_zp_memo.md",
     "previous": ["2026-11-17 15:39:57 zone plate", "2026-11-15 15:13:56 zone plate", "2026-11-14 17:37:43 capillary"],
 }
 rec = CalibrationRecord(comment=comment, config=cfg, optics=optics, check=check)

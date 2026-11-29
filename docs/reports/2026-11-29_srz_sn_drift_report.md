@@ -2,7 +2,7 @@
 
 Sample: `20261129.json` (gating plate, two Si substrates S1 / S2, H = 1.0 mm; devices D1 on S1 and D2 on S2, new definitions; S3 … S7 rough gold-line positions, not used today). Zone plate + OSA, 95 eV, SRn 120 throughout.
 New configuration: `configs/calibration_2026-11-29_134747_zone_plate.json` (newest zone-plate file, loaded at start).
-Scripts, data and figures: `RealSampleCalibration/docs/reports/src/srz_2026-11-29/` (`fit_srz_d1d2.py`, `drift_fit.py`, `save_srz_config.py`, `report_figs.py`).
+Scripts, data and figures: `docs/reports/src/srz_2026-11-29/` (`fit_srz_d1d2.py`, `drift_fit.py`, `save_srz_config.py`, `report_figs.py`).
 Related: `2026-11-27_srn_srz_axes_report.pdf` (previous mounting), `2026-11-29_photo_registration_memo_zh.md` (device positions from the plate photo).
 
 ## 1. Summary

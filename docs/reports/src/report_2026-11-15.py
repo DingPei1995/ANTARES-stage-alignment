@@ -11,7 +11,7 @@ from reportlab.lib.units import mm
 from reportlab.platypus import Image as RLImage, KeepTogether, Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
 
 HERE = Path(__file__).parent
-ROOT = HERE.parents[3]
+ROOT = HERE.parents[2]
 PDF = HERE.parent / "2026-11-15_zone_plate_calibration_srz_axis.pdf"
 FIGS = HERE / "report_figs"
 N = json.loads((HERE / "spem" / "zp_numbers.json").read_text(encoding="utf-8"))

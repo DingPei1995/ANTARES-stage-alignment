@@ -6,7 +6,7 @@ import numpy as np
 
 import os
 
-ROOT = Path(__file__).resolve().parents[4]
+ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, os.environ.get("ARPES_VIEWER", r"D:\Codes\ARPES-viewer-main"))
 import matplotlib
 matplotlib.use("Agg")

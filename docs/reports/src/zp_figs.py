@@ -12,7 +12,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 
-ROOT = Path(__file__).resolve().parents[4]
+ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT / "src"))
 from quickalignment.core.calibration import CalibrationStore  # noqa: E402
 from quickalignment.core.geometry import PLATES  # noqa: E402

@@ -11,7 +11,7 @@ from reportlab.lib.units import mm
 from reportlab.platypus import Image as RLImage, KeepTogether, PageBreak, Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
 
 HERE = Path(__file__).parent
-PDF = HERE.parent / "2026-11-17_zp_capillary_geometry.pdf"
+PDF = HERE.parents[1] / "2026-11-17_zp_capillary_geometry.pdf"
 FIGS = HERE / "report_figs"
 N = json.loads((HERE / "numbers.json").read_text(encoding="utf-8"))
 
@@ -339,7 +339,7 @@ bullets([
     "Model and program: src/quickalignment/optics/ (geometry.py, nxs.py, schematic3d.py, cli.py), "
     "OpticsGeometry/OpticsGeometry.py, OpticsGeometry/optics_geometry.json; tests: tests/test_optics_geometry.py.",
     "Element list, motor directions, decisions, test data: OpticsGeometry/optics_elements.md.",
-    "This report: OpticsGeometry/docs/reports/src/figures_2026-11-17.py (figures, numbers.json), report_2026-11-17.py.",
+    "This report: docs/reports/src/geometry_2026-11-17/figures_2026-11-17.py (figures, numbers.json), report_2026-11-17.py.",
 ], SM)
 
 doc = SimpleDocTemplate(str(PDF), pagesize=A4, leftMargin=16 * mm, rightMargin=16 * mm, topMargin=14 * mm,

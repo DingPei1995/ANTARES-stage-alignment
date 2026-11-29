@@ -11,7 +11,7 @@ import h5py
 import numpy as np
 from scipy import ndimage
 
-ROOT = Path(__file__).resolve().parents[4]
+ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT / "src"))
 sys.path.insert(0, os.environ.get("ARPES_VIEWER", r"D:\Codes\ARPES-viewer-main"))
 from arpes_viewer.loader.registry import load  # noqa: E402

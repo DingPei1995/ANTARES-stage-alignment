@@ -48,4 +48,4 @@ left is a **sample height (H) error** rather than a stage constant (SRz axis, SN
   (`HEIGHT_CHECK_OPTIC`, `HEIGHT_EXPLAIN_TOL` in `core/stage.py`).
 
 Background: `docs/alignment_procedure/alignment_procedure.pdf` (section *Height error or SRz-axis error?*),
-`RealSampleCalibration/docs/reports/2026-11-15_zone_plate_calibration_srz_axis.pdf` (sections 4–7).
+`docs/reports/2026-11-15_zone_plate_calibration_srz_axis.pdf` (sections 4–7).

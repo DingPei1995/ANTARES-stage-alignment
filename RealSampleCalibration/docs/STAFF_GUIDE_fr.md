@@ -207,7 +207,7 @@ nouveau fichier). RealSampleCalibration reprend les solides de la configuration 
 
 ## Ce qu'ont montré les calibrations de novembre 2026
 
-Rapports : `RealSampleCalibration/docs/reports/` (2026-11-14 capillaire, 2026-11-15 zone plate / axe SRz).
+Rapports : `docs/reports/` (2026-11-14 capillaire, 2026-11-15 zone plate / axe SRz).
 
 - **Ce qu'une bonne configuration apporte aux utilisateurs.** Après la calibration du 2026-11-14, les rotations ont
   été prédites à 22 µm près (dispositif, SRn 120 → 150 / SRz −10) et 27 µm (Cav, SRz −26.9 avec SN corrigé),

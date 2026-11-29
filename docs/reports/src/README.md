@@ -17,3 +17,9 @@ Run from this folder: `zp_maps.py` (the two SPEM maps Cav/Cav_2026-11-15_*.nxs, 
 `configs/`), `zp_schematics.py` (section 10: beam spots and rotation axes, `spem/zp_schem.json`), then
 `report_2026-11-15.py`. The configurations `calibration_2026-11-15_151356_*.json` must exist.
 The scripts of sections 1-8 were recovered from the sessions of 2026-11-14 (they were in temporary folders).
+
+# Later reports
+
+In dated subfolders, each with its own scripts: `geometry_2026-11-17/` (see its README), `cav_2026-11-20/`
+(2026-11-20 memo), `srz_2026-11-29/` (2026-11-29 SRz / SN drift report). `memo_to_pdf.py <memo.md>` turns a Markdown
+memo into PDF.

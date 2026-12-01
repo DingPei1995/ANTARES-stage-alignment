@@ -299,8 +299,10 @@ def test_real_sample_calibration_full_mode(api, configs):
         r.answer_test(t["name"].split(" ")[0], found=True)
     assert r.guide()["step"] == "save"
     saved = r.save("agent test")
-    assert Path(saved["saved"]).exists() and CalibrationStore(configs).latest("capillary").config.st0 == \
-        pytest.approx(true.st0, abs=1e-4)
+    # read back the file just saved (not latest(): a configuration in configs/ stamped in beamline local time can be
+    # newer than this machine's clock)
+    record = next(r for r in CalibrationStore(configs).records() if r.path == Path(saved["saved"]))
+    assert record.config.st0 == pytest.approx(true.st0, abs=1e-4)
 
 
 def test_real_sample_optics_mode_needs_a_configuration(api, configs, tmp_path):

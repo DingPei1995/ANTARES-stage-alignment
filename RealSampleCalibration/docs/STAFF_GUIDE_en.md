@@ -92,7 +92,10 @@ recalibrated:
 In both modes, first enter the **reference feature**: one small, sharp feature that can be found with the beam (the
 corner of a reference sample, a mark), close to the plate centre so that it stays reachable when rotating. Enter its
 plate coordinates x, y (mm, from the centre of the back plate, front view, tab up) and its height H above the plate
-surface, and choose the **focusing optic**. **Show front / side view** draws the plate with the feature and lists
+surface, and choose the **focusing optic**. If the feature is a sample or a device of a QuickAlignment session,
+press **Load from session…** instead of typing: pick the session file and the sample or device, and the plate, x, y
+and H are filled in from it (a typed 4.068 for 4.608 shifts every expected SZ by 0.54 mm; the window says where the
+values come from, and when one was changed by hand since). **Show front / side view** draws the plate with the feature and lists
 where each set should find it with the current configuration (motor ranges checked):
 
 ![Front and side view of the reference feature](images/guide/ic_feature.png)

@@ -43,6 +43,8 @@ At start-up the program asks what was recalibrated:
 | 4 | 100 | 0 | check |
 | 5 | 120 | +10 | check |
 
+*Load from session…* takes the plate, x, y and H of the feature from a sample or device of a QuickAlignment session
+file instead of typing them (`core/session.py: session_features`; agent: `rsc_start(session=..., target=...)`).
 *Show front / side view* draws the plate with the entered feature to check its position:
 
 ![Feature view](docs/images/guide/ic_feature.png)

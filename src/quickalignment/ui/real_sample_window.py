@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import sys
 from dataclasses import replace
+from pathlib import Path
 
 import numpy as np
 from matplotlib.backends.backend_qtagg import FigureCanvasQTAgg
@@ -22,6 +23,7 @@ from ._qt import QtCore, QtGui, QtWidgets, exec_app, install_excepthook
 from .stage_panel import align_labels, equal_row, out_of_range, spin
 from ..core.calibration import CalibrationStore
 from ..core.geometry import PLATES
+from ..core.session import Session, plate_offset_note, session_features
 from ..realsample.fit import (
     FIT_PARAMS, FOUND_TOLERANCE, MODE_PARAMS, OPTIC_PARAM, PARAM_LABELS, MeasurementSet, NotEnoughData,
     TestPoint, fit_real_sample_calibration,
@@ -39,7 +41,7 @@ when samples are found far (≳ 0.3 mm, the same shift for several samples) from
 <p><b>Reference feature:</b> one small, sharp feature that you can find with the beam (e.g. the corner of
 a reference sample or a mark), close to the plate centre so that it stays reachable when rotating.
 Enter its plate coordinates x, y (mm, from the centre of the back plate, front view, tab up)
-and its height H above the plate surface, then press <i>Show front / side view</i> to check the
+and its height H above the plate surface (or <i>Load from session…</i>: from a QuickAlignment session, no typing), then press <i>Show front / side view</i> to check the
 position on the drawing. Use <b>the same feature in every set</b>.</p>
 <p><b>Optic:</b> choose the focusing optic mounted (zone plate + OSA or capillary); the configuration is
 saved for that optic and QuickAlignment loads it when that optic is chosen at start-up.
@@ -88,7 +90,7 @@ The beam then meets the plate elsewhere and the optic focus moves, but the mecha
 <b>Kept</b> from the newest configuration of the chosen optic: SN_f, the SRn axis and the SRz axis offsets.</p>
 <p><b>Reference feature:</b> one small, sharp feature that you can find with the beam, with known plate
 coordinates x, y (mm, from the centre of the back plate, front view, tab up) and height H above the plate
-surface. Check it with <i>Show front / side view</i>. Use <b>the same feature in every set</b>.</p>
+surface (or <i>Load from session…</i>: from a QuickAlignment session, no typing). Check it with <i>Show front / side view</i>. Use <b>the same feature in every set</b>.</p>
 <p><b>For every set</b> (as the stage is normally run):</p>
 <ol>
 <li>Set SRn and SRz to the values of the set; PIX = PIY = 150 µm.</li>
@@ -231,16 +233,28 @@ class RealSampleCalibrationWindow(QtWidgets.QMainWindow):
                             "the entered position, with the expected ST / SZ / SN of the sets.")
         view_btn.clicked.connect(self.show_feature)
         self.feature_dialog = None
+        load_btn = QtWidgets.QPushButton("Load from session…")
+        load_btn.setToolTip("Take the plate, x, y and H of a sample or device from a QuickAlignment session file\n"
+                            "(no typing: no typo).")
+        load_btn.clicked.connect(lambda: self.load_feature_from_session())
+        self.ref_source = QtWidgets.QLabel()  # where plate, x, y, H come from (a session), empty when typed
+        self.ref_source.setWordWrap(True)
+        self.ref_source.hide()
         ref_box = QtWidgets.QGroupBox("Reference feature (plate coordinates)")
         rf = QtWidgets.QFormLayout(ref_box)
+        rf.addRow(load_btn)
+        rf.addRow(self.ref_source)
         rf.addRow("Plate", self.plate_combo)
         rf.addRow("x", self.ref_x)
         rf.addRow("y", self.ref_y)
         rf.addRow("H above plate surface", self.ref_h)
         rf.addRow(view_btn)
+        self._loading_feature = False
         for box in (self.ref_x, self.ref_y, self.ref_h):
             box.valueChanged.connect(self._refresh_feature)
+            box.valueChanged.connect(self._feature_edited)
         self.plate_combo.currentIndexChanged.connect(self._refresh_feature)
+        self.plate_combo.currentIndexChanged.connect(self._feature_edited)
 
         # optic; results are compared with the newest configuration
         self.optic_type = QtWidgets.QComboBox()
@@ -453,6 +467,60 @@ class RealSampleCalibrationWindow(QtWidgets.QMainWindow):
             return self.result.config, "the current fit"
         prev = self.previous()
         return prev.config, f"the newest configuration ({prev.label})"
+
+    def load_feature_from_session(self, path: str | None = None, label: str | None = None) -> bool:
+        """Plate, x, y, H of the reference feature from a sample / device of a QuickAlignment session file, so the
+        position is not typed by hand. `path`, `label`: no dialog (None: asked). Returns True when loaded."""
+        if path is None:
+            path, _ = QtWidgets.QFileDialog.getOpenFileName(self, "Reference feature from a session", "",
+                                                            "Session (*.json)")
+            if not path:
+                return False
+        try:
+            layout = Session.load(path).layout
+            features = session_features(layout)
+        except (OSError, ValueError) as exc:
+            QtWidgets.QMessageBox.warning(self, "Session not used", f"{Path(path).name}: {exc}")
+            return False
+        by_label = {f.label: f for f in features}
+        if label is None:
+            if len(features) == 1:
+                label = features[0].label
+            else:
+                items = [f"{f.label}   (x {f.x:.3f}, y {f.y:.3f}, H {f.height:.3f} mm)" for f in features]
+                item, ok = QtWidgets.QInputDialog.getItem(self, "Reference feature",
+                                                          "Sample or device used as the reference feature:",
+                                                          items, 0, False)
+                if not ok:
+                    return False
+                label = features[items.index(item)].label
+        if label not in by_label:
+            QtWidgets.QMessageBox.warning(self, "Session not used",
+                                          f"{Path(path).name} has no sample or device {label!r}.")
+            return False
+        f = by_label[label]
+        self._loading_feature = True
+        try:
+            self.plate_combo.setCurrentIndex(self.plate_combo.findData(f.plate))
+            self.ref_x.setValue(f.x)
+            self.ref_y.setValue(f.y)
+            self.ref_h.setValue(f.height)
+        finally:
+            self._loading_feature = False
+        note = plate_offset_note(layout)
+        self.ref_source.setStyleSheet("color: #207020;")
+        self.ref_source.setText(f"<b>{f.label}</b> from {Path(path).name}"
+                                + (f"<br><span style='color:#b05000'>{note}</span>" if note else ""))
+        self.ref_source.show()
+        self._refresh_feature()
+        return True
+
+    def _feature_edited(self, *_) -> None:
+        """Plate, x, y or H changed by hand after a session was loaded: say so."""
+        if self._loading_feature or self.ref_source.isHidden() or "changed by hand" in self.ref_source.text():
+            return
+        self.ref_source.setStyleSheet("color: #b05000;")
+        self.ref_source.setText(self.ref_source.text() + "<br>changed by hand since")
 
     def show_feature(self) -> None:
         if self.feature_dialog is None:

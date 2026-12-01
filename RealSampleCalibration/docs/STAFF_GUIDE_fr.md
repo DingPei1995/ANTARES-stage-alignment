@@ -97,7 +97,11 @@ Double-cliquer sur **`RealSampleCalibration.py`** (Windows : `RealSampleCalibrat
 Dans les deux modes, entrer d'abord l'**élément de référence** : un petit élément net que l'on retrouve avec le
 faisceau (coin d'un échantillon de référence, une marque), proche du centre de la plaquette pour rester atteignable
 en tournant. Entrer ses coordonnées x, y sur la plaquette (mm, depuis le centre de la plaquette, vue de face,
-languette en haut) et sa hauteur H au-dessus de la surface, et choisir l'**optique**. **Show front / side view**
+languette en haut) et sa hauteur H au-dessus de la surface, et choisir l'**optique**. Si l'élément est un
+échantillon ou un device d'une session QuickAlignment, appuyer plutôt sur **Load from session…** : choisir le fichier
+de session et l'échantillon ou le device, la plaquette, x, y et H sont repris de la session sans rien taper (un 4,068
+tapé pour 4,608 décale tous les SZ attendus de 0,54 mm ; la fenêtre indique d'où viennent les valeurs, et si l'une a
+été modifiée à la main depuis). **Show front / side view**
 dessine la plaquette avec l'élément et indique où chaque série devrait le trouver avec la configuration actuelle
 (courses vérifiées) :
 

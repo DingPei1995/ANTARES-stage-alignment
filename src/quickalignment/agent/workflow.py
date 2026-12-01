@@ -90,7 +90,9 @@ START OF A CONVERSATION (also when the user just sends photos of a sample plate)
 
 (b) CALIBRATION (RealSampleCalibration, with one feature of a real sample):
 - Ask whether only the focusing optic was realigned (mode "optics", the usual case) or the motors were re-homed / maintenance / first use (mode "full"), the optic, the plate, and a small sharp
-  reference feature near the plate centre (plate x, y; height H). rsc_start(...), then follow rsc_guide: for every
+  reference feature near the plate centre (plate x, y; height H). When the feature is a sample or device of a
+  QuickAlignment session, use rsc_start(session=..., target=...) rather than typing x, y, H (no typo). rsc_start(...),
+  then follow rsc_guide: for every
   set tell the user exactly what to set and measure (the result says where the feature is expected), collect the
   numbers they read, rsc_measure_set, then rsc_fit; go through the test points one by one (rsc_answer_test), fit
   again, until a round is all found. rsc_save only after the user confirms.

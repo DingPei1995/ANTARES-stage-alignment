@@ -244,7 +244,8 @@ TOOLS = [
     # -- real-sample calibration ------------------------------------------------------------------------------
     tool("rsc_guide", "real_sample", "guide", "Real-sample calibration: where it stands and what to do next."),
     tool("rsc_start", "real_sample", "start",
-         "Start a real-sample calibration with one reference feature.",
+         "Start a real-sample calibration with one reference feature: plate, x, y, H, or a sample / device of a "
+         "QuickAlignment session file (session, target).",
          {"mode": d("'optics' (optic realigned, usual) or 'full' (optics + motors)", **STR), "optic": OPTIC,
           "plate": d("'standard' or 'gating'", **STR), "feature_x": d("plate x (mm)", **NUM),
           "feature_y": d("plate y (mm)", **NUM), "feature_height": d("H above the plate surface (mm)", **NUM),
@@ -252,8 +253,12 @@ TOOLS = [
                        "false: every set moved to the analyzer focus with SN", **BOOL),
           "configuration": d("keep the mechanics (SN_f, SRn / SRz axes) from this configuration, label or file name, "
                              "may be of the other optic (default: newest of the optic)", **STR),
-          "photon_energy": d("photon energy of the measurements, eV (default 95)", **NUM)},
-         ["mode", "optic", "plate", "feature_x", "feature_y", "feature_height"]),
+          "photon_energy": d("photon energy of the measurements, eV (default 95)", **NUM),
+          "session": d("QuickAlignment session file: take plate, x, y, H of the feature from it (instead of plate, "
+                       "feature_x, feature_y, feature_height; no typing)", **STR),
+          "target": d("with session: the sample or device used as the feature, e.g. 'S1/D1' (needed when the "
+                      "session has more than one)", **STR)},
+         ["mode", "optic"]),
     tool("rsc_status", "real_sample", "status", "The sets, what is measured, where the feature is expected."),
     tool("rsc_read_spem", "real_sample", "read_spem",
          "Motor and optic positions (ST, SZ, SN, SRn, SRz, ZPS, CPS, hv, scanned axes) recorded in a SPEM map file.",

@@ -26,6 +26,7 @@ from ..core.geometry import PLATES, SN_REFERENCE_W
 from ..core.photon_energy import REFERENCE_HV
 from ..core.motors import out_of_range
 from ..core.schematic import feature_warnings
+from ..core.session import Session, plate_offset_note, session_features
 from ..core.stage import MotorPositions, StageModel
 from ..realsample.fit import (
     FIT_PARAMS, FOUND_TOLERANCE, OPTIC_PARAM, PARAM_LABELS, WEAK_SIGMA, MeasurementSet, NotEnoughData, TestPoint,
@@ -65,9 +66,10 @@ class RealSampleCalibrationSession:
         self.base = None  # configuration chosen at start for the kept mechanics (None: the newest of the optic)
 
     # --------------------------------------------------------------------------------------------- setup
-    def start(self, mode: str = "optics", optic: str | None = None, plate: str = "standard",
-              feature_x: float = 0.0, feature_y: float = 0.0, feature_height: float = 0.0,
-              sn_kept: bool = True, configuration: str | None = None, photon_energy: float | None = None) -> dict:
+    def start(self, mode: str = "optics", optic: str | None = None, plate: str | None = None,
+              feature_x: float | None = None, feature_y: float | None = None, feature_height: float | None = None,
+              sn_kept: bool = True, configuration: str | None = None, photon_energy: float | None = None,
+              session: str | None = None, target: str | None = None) -> dict:
         """Begin a calibration: mode "optics" (optic realigned: ST0, SZ0, optic reference; the mechanics are kept
         from the newest configuration) or "full" (optics + motors: all constants), the optic, the plate and the
         reference feature (plate x, y in mm and its height H above the plate surface). `sn_kept` (full mode): the
@@ -76,13 +78,37 @@ class RealSampleCalibrationSession:
         the newest of the optic; it may be one of the other optic (e.g. the zone plate calibrated with the axes of a
         recent capillary calibration). The optic reference is still compared with the newest of the chosen optic.
         `photon_energy` (eV, default 95): the photon energy of the measurements; it is written with the optic
-        reference (the zone plate's working distance depends on it)."""
+        reference (the zone plate's working distance depends on it). `session` (a QuickAlignment session file) and
+        `target` (a sample or device in it, e.g. "S1/D1"): the plate, x, y and H are taken from it instead of
+        plate / feature_x / feature_y / feature_height (no typing, no typo)."""
         mode = str(mode).strip().lower()
         mode = "optics" if mode.startswith("opt") else "full" if mode in ("full", "all", "motors", "optics + motors") \
             else mode
         if mode not in ("optics", "full"):
             raise APIError("mode: 'optics' (only the focusing optic was realigned) or 'full' (optics + motors).")
         self.optic = optic_type(optic)
+        offset_note = ""
+        if session is not None:
+            if any(v is not None for v in (plate, feature_x, feature_y, feature_height)):
+                raise APIError("Give either session (+ target) or plate, feature_x, feature_y, feature_height.")
+            try:
+                layout = Session.load(Path(session).expanduser()).layout
+                features = session_features(layout)
+            except (OSError, ValueError) as exc:
+                raise APIError(f"Could not use {session}: {exc}") from None
+            labels = [f.label for f in features]
+            if target is None and len(features) > 1:
+                raise APIError(f"Name the target in {session}: one of {', '.join(labels)}.")
+            feature = features[0] if target is None else next((f for f in features if f.label == str(target)), None)
+            if feature is None:
+                raise APIError(f"No sample or device {target!r} in {session}: one of {', '.join(labels)}.")
+            plate, feature_x, feature_y, feature_height = feature.plate, feature.x, feature.y, feature.height
+            offset_note = plate_offset_note(layout)
+        elif target is not None:
+            raise APIError("target needs session (the QuickAlignment session file it is in).")
+        elif any(v is None for v in (plate, feature_x, feature_y, feature_height)):
+            raise APIError("Give plate, feature_x, feature_y, feature_height, or session (+ target) to take them "
+                           "from a QuickAlignment session file.")
         key = str(plate).strip().lower()
         key = "gating" if key.startswith("gat") else "standard" if key.startswith("st") else key
         if key not in PLATES:
@@ -103,7 +129,8 @@ class RealSampleCalibrationSession:
         out = {"mode": mode, "optic": self.optic, "plate": self.plate.name, "feature": {"x": x, "y": y, "H": h},
                "photon_energy_eV": self.photon_energy,
                "sn_kept": self.sn_kept,
-               "feature_warnings": feature_warnings(self.plate, x, y),
+               "feature_warnings": feature_warnings(self.plate, x, y) + ([offset_note] if offset_note else []),
+               **({"feature_from": f"{feature.label} in {Path(session).name}"} if session is not None else {}),
                "previous_configuration": prev.label,
                "optic_reference_compared_with": self._optic_record().label,
                "kept_from_previous": ([PARAM_LABELS[p] for p in FIT_PARAMS if p not in ("st0", "sz0")]

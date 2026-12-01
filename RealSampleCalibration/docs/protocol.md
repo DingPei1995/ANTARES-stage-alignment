@@ -98,7 +98,8 @@ test points were added was probably measured wrongly: untick it and correct agai
 
 ## In the program
 
-1. Choose the plate, enter x, y, H of the reference feature and check them with *Show front / side view*.
+1. Choose the plate, enter x, y, H of the reference feature (or *Load from session…*: take them from a sample or
+   device of a QuickAlignment session, no typing) and check them with *Show front / side view*.
 2. Choose the focusing optic (**zone plate + OSA** or **capillary**). Results are compared with the newest
    configuration; all 7 constants (and the optics reference) are fitted every time.
 3. Enter ST, SZ, SN and the optic position of every set (untick sets that were not measured; the optic

@@ -82,6 +82,8 @@ print(a.sample_positions())
 print(a.rotate(140, -10, target="SampleA"))
 
 r = api.real_sample.start("optics", "capillary", "standard", feature_x=0.5, feature_y=1.0, feature_height=0.3)
+# or the feature from a QuickAlignment session (no typing):
+# r = api.real_sample.start("optics", "capillary", session="session.json", target="S1/D1")
 print(api.real_sample.guide())
 ```
 
@@ -153,7 +155,7 @@ The same list, with the arguments, is in [`src/quickalignment/agent/API.md`](../
 | tool | what it does |
 |---|---|
 | `rsc_guide` | Real-sample calibration: where it stands and what to do next. |
-| `rsc_start` | Start a real-sample calibration with one reference feature. |
+| `rsc_start` | Start a real-sample calibration with one reference feature: plate, x, y, H, or a sample / device of a QuickAlignment session file (session, target). |
 | `rsc_status` | The sets, what is measured, where the feature is expected. |
 | `rsc_read_spem` | Motor and optic positions (ST, SZ, SN, SRn, SRz, ZPS, CPS, hv, scanned axes) recorded in a SPEM map file. |
 | `rsc_add_set` | Another measurement set at other angles. |

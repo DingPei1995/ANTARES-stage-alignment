@@ -28,7 +28,9 @@ OUT.mkdir(parents=True, exist_ok=True)
 plt.rcParams.update({"font.size": 8, "axes.titlesize": 9, "axes.formatter.use_locale": False})
 C = {"st": "#1f77b4", "sz": "#ff7f0e", "sn": "#9467bd", "opt": "#2ca02c", "red": "#d62728", "grey": "#7f7f7f"}
 
-recs = {r.path.name: r for r in CalibrationStore(ROOT / "configs").records()}
+# the retired 2026-10-24 configurations (compared with in the README) are kept in tests/data/old_configs
+recs = {r.path.name: r for folder in (ROOT / "configs", ROOT / "tests" / "data" / "old_configs")
+        for r in CalibrationStore(folder).records()}
 CAP = recs["calibration_2026-11-14_173743_capillary.json"]
 OLD_CAP = recs["calibration_2026-10-24_235500_capillary.json"]
 ZP = recs["calibration_2026-11-15_151356_zone_plate.json"]

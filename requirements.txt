@@ -1,5 +1,6 @@
 PyQt5>=5.15  # or PySide6
 numpy
 matplotlib>=3.5
+pillow  # agent photos (normally installed with matplotlib)
 h5py  # optional: reading SPEM .nxs files (RealSampleCalibration, OpticsGeometry)
-pytest  # tests only
+pytest  # tests only: pip install -r requirements.txt, then python -m pytest

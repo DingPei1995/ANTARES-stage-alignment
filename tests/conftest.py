@@ -1,4 +1,9 @@
+import os
+
 import pytest
+
+# the Qt tests run without a display (CI, cloud, ssh): Qt draws offscreen unless told otherwise
+os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
 
 @pytest.fixture(autouse=True)

@@ -117,4 +117,7 @@ measurement; **low** = long-term plan or documentation.
   3. on the standard plate, the bare riser top next to S4 should focus about 0.74 higher in ZPS than S4 (1.41 × 0.525);
   4. the 12-03 configuration has one set: check an SRn (e.g. 140) and an SRz (e.g. −20) test point;
   5. find the analyzer focus of S4 by the photoemission signal (not by eye) to fix SN_f;
-  6. then redo the capillary configuration on the same reference.
+  6. capillary: recomputed 2026-12-03 (configuration 2026-12-03 10:19:43 capillary: the 11-29 18:59:58 set refitted
+     with H 0.61 and the 12-03 mechanics, then translated to the 12-01 capillary position as 12-01 19:23:14 was;
+     ST0 −0.5999, SZ0 41.0684, CPS at the analyzer focus 60.4438 instead of −0.8936 / 41.0575 / 60.8617). Not measured:
+     check D1 with the capillary.

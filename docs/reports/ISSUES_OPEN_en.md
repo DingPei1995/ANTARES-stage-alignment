@@ -1,4 +1,4 @@
-# Open issues (as of 2026-11-29)
+# Open issues (as of 2026-12-03)
 
 Chinese version: [`ISSUES_OPEN_zh.md`](ISSUES_OPEN_zh.md)
 
@@ -33,7 +33,7 @@ measurement; **low** = long-term plan or documentation.
 
 ### 4. SN_f (analyzer focal plane, camera reference line) still the 11-20 value — medium
 - Sources: M11-20 §7.3 (0.23 mm from the SN_f of the 11-14 capillary), R11-14 §10 (measure again on a sample of known thickness), configurations 122044 / 215418, R11-29 §8.4.
-- State: not measured again after the new mounting of 11-27 nor after re-inserting the plate on 11-29. On 11-27, D2 at SN −0.052 was 0.044 mm off the analyzer focal plane.
+- State: not measured again after the new mounting of 11-27 nor after re-inserting the plate on 11-29. On 11-27, D2 at SN −0.052 was 0.044 mm off the analyzer focal plane. 12-03: the reference height behind it is in doubt (#17).
 
 ### 5. Plate tilt after re-inserting: only one component seen — medium
 - Sources: R11-29 §3, §8.3; configuration 215418 ("the tilt belongs to this mounting, re-check after re-inserting the plate").
@@ -93,3 +93,28 @@ measurement; **low** = long-term plan or documentation.
 ### 16. The 11-27 report is not in the repository — low
 - Source: R11-29 cites `2026-11-27_srn_srz_axes_report.pdf`.
 - State: the file is not in the repository; the 11-27 results are only in the `comment` of the configurations (122044, 185529, 205542, 212030, 215418). If the PDF exists, put it in `docs/reports/` (with the language suffix, `_en.pdf`).
+
+### 17. Height of the 20261201 reference sample: 1.0 taken as exact, the data give 0.61 — high
+- Sources: configuration 2026-12-03 10:06:17 zone plate (S4/D1, standard plate, Si wafer 0.525 mm with nothing under it,
+  H exact); configurations 2026-12-01 18:13:15 zone plate / 19:23:14 capillary and the 11-27 / 11-29 ones (reference
+  D1 of `20261129.json` / `20261201.json`, gating plate, H 1.0).
+- State: with the 12-01 configuration, S4/D1 (found at ST −1.1031, SZ 41.718, SN −0.301, PIY 90, ZPS 53.54) was off by
+  ST +0.345, SZ −0.098, ZPS −0.580; ZPS and ST both point to the same 0.39 mm height difference. The 12-03
+  configuration (optics mode, one set; ST0 +0.345, SZ0 −0.098, ZPS at the analyzer focus 53.8927 → 53.3124, SN_f and the
+  axes kept) predicts the three 12-01 sets on 20261201 S1/D1 to ST +0.02 … +0.06, ZPS +0.03 if that sample's H is
+  0.61, and off by ST −0.34, ZPS +0.58 if it is 1.0 (fit of H: 0.615). The H of `20261201.json` S1 was set to 0.61 on
+  2026-12-03 (taken from this fit, not measured): it looks like a 0.525 mm wafer on about 0.09 mm of glue / insulator.
+- Not separated yet: a ZPS reference that moved between 12-01 and 12-03 (the ZP was parked for the capillary), or a
+  different seat of the gating and standard plates along w (`PLATE_SEAT_V` covers v only), would look the same. The split
+  between SN_f and the ZPS reference is not measured either: the 12-03 configuration keeps SN_f, which gives the analyzer
+  focus of S4 at SN −0.432, while it was set by eye at −0.3 (see #4).
+- Affected: every configuration since 11-27 rests on H 1.0 for this reference (the 12-01 capillary one too); the H of
+  `20261129.json` (not in the repository) is probably wrong the same way; issue #15 quotes the old 53.893.
+- To do:
+  1. measure the 20261201 sample (riser top to sample surface, micrometer) or ask what is under it;
+  2. on the gating plate, the ZPS difference between that sample and the bare riser top next to it, ÷ 1.41 = its H,
+     whatever the configuration;
+  3. on the standard plate, the bare riser top next to S4 should focus about 0.74 higher in ZPS than S4 (1.41 × 0.525);
+  4. the 12-03 configuration has one set: check an SRn (e.g. 140) and an SRz (e.g. −20) test point;
+  5. find the analyzer focus of S4 by the photoemission signal (not by eye) to fix SN_f;
+  6. then redo the capillary configuration on the same reference.

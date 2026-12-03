@@ -33,7 +33,7 @@ measurement; **low** = long-term plan or documentation.
 
 ### 4. SN_f (analyzer focal plane, camera reference line) still the 11-20 value — medium
 - Sources: M11-20 §7.3 (0.23 mm from the SN_f of the 11-14 capillary), R11-14 §10 (measure again on a sample of known thickness), configurations 122044 / 215418, R11-29 §8.4.
-- State: not measured again after the new mounting of 11-27 nor after re-inserting the plate on 11-29. On 11-27, D2 at SN −0.052 was 0.044 mm off the analyzer focal plane. 12-03: the reference height behind it is in doubt (#17).
+- State: not measured again after the new mounting of 11-27 nor after re-inserting the plate on 11-29. On 11-27, D2 at SN −0.052 was 0.044 mm off the analyzer focal plane. 12-03: the reference height behind it is in doubt (#17); SN_f set by eye on S4 (H 0.525 exact): −0.7954, see #17.
 
 ### 5. Plate tilt after re-inserting: only one component seen — medium
 - Sources: R11-29 §3, §8.3; configuration 215418 ("the tilt belongs to this mounting, re-check after re-inserting the plate").
@@ -95,7 +95,7 @@ measurement; **low** = long-term plan or documentation.
 - State: the file is not in the repository; the 11-27 results are only in the `comment` of the configurations (122044, 185529, 205542, 212030, 215418). If the PDF exists, put it in `docs/reports/` (with the language suffix, `_en.pdf`).
 
 ### 17. Height of the 20261201 reference sample: 1.0 taken as exact, the data give 0.61 — high
-- Sources: configuration 2026-12-03 10:06:17 zone plate (S4/D1, standard plate, Si wafer 0.525 mm with nothing under it,
+- Sources: configuration 2026-12-03 12:07:14 zone plate (first 10:06:17, now removed; S4/D1, standard plate, Si wafer 0.525 mm with nothing under it,
   H exact); configurations 2026-12-01 18:13:15 zone plate / 19:23:14 capillary and the 11-27 / 11-29 ones (reference
   D1 of `20261129.json` / `20261201.json`, gating plate, H 1.0).
 - State: with the 12-01 configuration, S4/D1 (found at ST −1.1031, SZ 41.718, SN −0.301, PIY 90, ZPS 53.54) was off by
@@ -107,7 +107,13 @@ measurement; **low** = long-term plan or documentation.
 - Not separated yet: a ZPS reference that moved between 12-01 and 12-03 (the ZP was parked for the capillary), or a
   different seat of the gating and standard plates along w (`PLATE_SEAT_V` covers v only), would look the same. The split
   between SN_f and the ZPS reference is not measured either: the 12-03 configuration keeps SN_f, which gives the analyzer
-  focus of S4 at SN −0.432, while it was set by eye at −0.3 (see #4).
+  focus of S4 at SN −0.462 (−0.432 without the plate tilt), while it was set by eye at −0.3 (see #4).
+- SN_f set 2026-12-03 (configurations 2026-12-03 12:07:14 zone plate / capillary, which replace 10:06:17 zone plate
+  and 11:36:32 capillary, both removed from `configs/`): with H 0.525 exact the S4 top surface is on the camera
+  reference line at SN −0.3 (by eye, about ±0.05), so SN_f = −0.7954 (at D1, with the plate tilt; −0.8059 at the S4
+  centre) instead of −0.9574. The same two sets refitted with it: zone plate ST0 −0.6107, SZ0 40.7898, ZPS at the
+  analyzer focus 53.5414; capillary ST0 −0.5428, SZ0 40.8698, CPS at the analyzer focus 60.5029. The predictions at
+  S4 do not change (same data); the 12-01 sets on 20261201 S1/D1 are still met with H 0.61 (fit 0.615).
 - Affected: every configuration since 11-27 rests on H 1.0 for this reference (the 12-01 capillary one too); the H of
   `20261129.json` (not in the repository) is probably wrong the same way; issue #15 quotes the old 53.893.
 - To do:
@@ -116,12 +122,12 @@ measurement; **low** = long-term plan or documentation.
      whatever the configuration;
   3. on the standard plate, the bare riser top next to S4 should focus about 0.74 higher in ZPS than S4 (1.41 × 0.525);
   4. the 12-03 configuration has one set: check an SRn (e.g. 140) and an SRz (e.g. −20) test point;
-  5. find the analyzer focus of S4 by the photoemission signal (not by eye) to fix SN_f;
+  5. find the analyzer focus of S4 by the photoemission signal (not by eye) to confirm SN_f −0.7954 (set by eye);
   6. capillary: recomputed 2026-12-03 (configuration 2026-12-03 10:19:43 capillary: the 11-29 18:59:58 set refitted
      with H 0.61 and the 12-03 mechanics, then translated to the 12-01 capillary position as 12-01 19:23:14 was;
      ST0 −0.5999, SZ0 41.0684, CPS at the analyzer focus 60.4438 instead of −0.8936 / 41.0575 / 60.8617). Measured the
      same day on S4/D1 (ST −1.1042, SZ 41.828, SN −0.302, PIX 220, PIY 120, CPS 60.5): off by ST +0.219, SZ −0.199,
-     CPS −0.166 (ST / SZ partly the other plate mounting). New configuration 2026-12-03 11:36:32 capillary from that set
-     (ST0 −0.3809, SZ0 40.8698, CPS at the analyzer focus 60.2738; mechanics of the 12-03 zone plate one). The
+     CPS −0.166 (ST / SZ partly the other plate mounting). New configuration 2026-12-03 11:36:32 capillary (now 12:07:14) from that set
+     (ST0 −0.3809, SZ0 40.8698, CPS at the analyzer focus 60.2738 with the old SN_f; mechanics of the 12-03 zone plate one). The
      capillary spot is +0.068 in ST0 and +0.080 in SZ0 from the zone plate spot (same mounting); axes not checked
      with the capillary. The computed 10:19:43 configuration was removed from `configs/` (replaced by 11:36:32).

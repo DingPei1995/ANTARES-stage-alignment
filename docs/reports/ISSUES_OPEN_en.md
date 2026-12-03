@@ -113,6 +113,8 @@ measurement; **low** = long-term plan or documentation.
 - Source: R11-29 cites `2026-11-27_srn_srz_axes_report.pdf`.
 - State: the file is not in the repository; the 11-27 results are only in the `comment` of the configurations (122044, 185529, 205542, 212030, 215418). If the PDF exists, put it in `docs/reports/` (with the language suffix, `_en.pdf`).
 
+## Reference height, SN_f and optic working distances
+
 ### 17. Height of the 20261201 reference sample: 1.0 taken as exact, the data give 0.61 — high
 - Sources: configuration 2026-12-03 12:07:14 zone plate (first 10:06:17, now removed; S4/D1, standard plate, Si wafer 0.525 mm with nothing under it,
   H exact); configurations 2026-12-01 18:13:15 zone plate / 19:23:14 capillary and the 11-27 / 11-29 ones (reference
@@ -150,3 +152,32 @@ measurement; **low** = long-term plan or documentation.
      (ST0 −0.3809, SZ0 40.8698, CPS at the analyzer focus 60.2738 with the old SN_f; mechanics of the 12-03 zone plate one). The
      capillary spot is +0.068 in ST0 and +0.080 in SZ0 from the zone plate spot (same mounting); axes not checked
      with the capillary. The computed 10:19:43 configuration was removed from `configs/` (replaced by 11:36:32).
+
+### 18. Working distances of the zone plate and the capillary, and their difference — medium
+- Sources: all zone plate / capillary configurations since 11-14; C11-29 (memo 2026-11-29_capillary); #4, #17.
+- What is recorded: the optic position with its focus on the analyzer focus ("ZPS / CPS at the analyzer focus", from
+  each configuration). It is tied to the SN_f of its configuration (a different SN_f moves it), so only values with
+  the same SN_f compare directly; their difference CPS − ZPS does not depend on SN_f or on the reference height. The
+  capillary focus moves 1:1 with CPX (C11-29), so the difference is also given at CPX 57.14.
+  Physical working distances: zone plate f = 0.256 mm/eV × E = 24.32 mm at 95 eV (beamline coefficient,
+  `optics/geometry.py`); capillary: not known (`CapillaryReference.pivot_to_focus` not measured).
+
+  | Date (configurations) | SN_f | CPX | ZPS at the analyzer focus | CPS at the analyzer focus | CPS − ZPS | CPS − ZPS at CPX 57.14 |
+  |---|---|---|---|---|---|---|
+  | 11-14 / 11-15 (capillary 17:37, zone plate 15:13) | −0.7983 | 57.14 | 53.9158 | 61.5324 | 7.617 | 7.617 |
+  | 11-29 (zone plate 13:47, capillary 16:19) | −1.0517 | 57.14 | 53.8927 | 61.4323 | 7.540 | 7.540 |
+  | 11-29 (zone plate 13:47, capillary 18:59) | −1.0517 | 56.562 | 53.8927 | 60.8937 | 7.001 | 7.579 |
+  | 12-01 (zone plate 18:13; capillary 19:23 computed, SN_f −1.0517) | −0.9574 | 56.53 | 53.8927 | 60.858 | (6.965, mixed SN_f) | — |
+  | 12-03 (zone plate / capillary 12:07, both measured on S4) | −0.7954 | 56.53 | 53.5414 | 60.5029 | 6.962 | 7.572 |
+
+- Reading:
+  - The difference at CPX 57.14 is 7.54 … 7.62 on all days (spread 0.08), within the capillary focus reading
+    (±0.1): the capillary working distance relative to the zone plate has not changed since 11-14. 12-03 agrees with
+    the 12-01 translation rule (6.969 predicted, 6.962 measured).
+  - The zone plate value was never measured on its own after 11-27: 53.8927 was carried over (11-27 → 12-01, the ZP
+    taken as moved only across the beam on 12-01).
+  - Open: 11-15 and 12-03 have nearly the same SN_f (−0.798 / −0.795), yet both optics sit lower at the analyzer focus
+    on 12-03: ZPS −0.374, CPS −0.42 (at CPX 57.14). A common shift of both optics points to the reference (the 12-03
+    SN_f by eye, or the stage / plate mounting along the beam) rather than to the optics themselves; not separated.
+- To do: when SN_f is measured again (#4), refit both optics on the same point and the same day, and add a row here;
+  if the ZP is moved along the beam or the photon energy changes, note it in the configuration.

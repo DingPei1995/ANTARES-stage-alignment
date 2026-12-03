@@ -119,5 +119,9 @@ measurement; **low** = long-term plan or documentation.
   5. find the analyzer focus of S4 by the photoemission signal (not by eye) to fix SN_f;
   6. capillary: recomputed 2026-12-03 (configuration 2026-12-03 10:19:43 capillary: the 11-29 18:59:58 set refitted
      with H 0.61 and the 12-03 mechanics, then translated to the 12-01 capillary position as 12-01 19:23:14 was;
-     ST0 −0.5999, SZ0 41.0684, CPS at the analyzer focus 60.4438 instead of −0.8936 / 41.0575 / 60.8617). Not measured:
-     check D1 with the capillary.
+     ST0 −0.5999, SZ0 41.0684, CPS at the analyzer focus 60.4438 instead of −0.8936 / 41.0575 / 60.8617). Measured the
+     same day on S4/D1 (ST −1.042, SZ 41.828, SN −0.302, PIX 220, PIY 120, CPS 60.5): off by ST +0.281, SZ −0.199,
+     CPS −0.166 (ST / SZ partly the other plate mounting). New configuration 2026-12-03 capillary from that set
+     (ST0 −0.3187, SZ0 40.8698, CPS at the analyzer focus 60.2738; mechanics of the 12-03 zone plate one). The
+     capillary spot is +0.130 in ST0 and +0.080 in SZ0 from the zone plate spot (same mounting); axes not checked
+     with the capillary.

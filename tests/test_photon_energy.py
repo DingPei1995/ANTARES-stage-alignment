@@ -127,7 +127,8 @@ def test_a_measured_point_is_saved_only_when_asked(zp_session):
     t = OpticsEnergyTable.load(folder)
     assert [p.hv for p in t.optics["zone plate"].points] == [120.0]
     s.set_photon_energy(120.0)
-    assert s.bring_to_beam("A")["optic_position_for_focus"] == pytest.approx(predicted - 0.33, abs=1e-4)
+    # both optic positions are rounded to 4 decimals: up to 1e-4 apart besides any real difference
+    assert s.bring_to_beam("A")["optic_position_for_focus"] == pytest.approx(predicted - 0.33, abs=2e-4)
 
 
 def test_the_configuration_folder_is_not_mistaken_for_a_calibration():

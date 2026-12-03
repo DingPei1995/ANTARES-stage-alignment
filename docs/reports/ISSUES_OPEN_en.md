@@ -31,9 +31,28 @@ measurement; **low** = long-term plan or documentation.
 - State: SRz series with SN kept and with SN moved were done on 11-27 and 11-29 (ISSUES_RESOLVED #12), but the SRz series on **two points of different height** (H differing by ≥ 0.3 mm) was not, so the height-check rule of *Fine tunings by ZPS/CPS* after an SRz turn is not validated yet.
 - To decide: keep `HEIGHT_CHECK_OPTIC` (0.05 mm) and `HEIGHT_EXPLAIN_TOL` (0.03 mm) in `core/stage.py` or not.
 
-### 4. SN_f (analyzer focal plane, camera reference line) still the 11-20 value — medium
+### 4. SN_f (analyzer focal plane, camera reference line): 11-20 value about 0.25 mm off, to be measured again — high
 - Sources: M11-20 §7.3 (0.23 mm from the SN_f of the 11-14 capillary), R11-14 §10 (measure again on a sample of known thickness), configurations 122044 / 215418, R11-29 §8.4.
 - State: not measured again after the new mounting of 11-27 nor after re-inserting the plate on 11-29. On 11-27, D2 at SN −0.052 was 0.044 mm off the analyzer focal plane. 12-03: the reference height behind it is in doubt (#17); SN_f set by eye on S4 (H 0.525 exact): −0.7954, see #17.
+- History of SN_f in the configurations (SN putting the standard riser top, w = 5.0, on the analyzer focal plane):
+
+  | Configurations | SN_f | vs 12-03 | Where it came from |
+  |---|---|---|---|
+  | 11-14 17:22 capillary | −0.8233 | −0.028 | first full calibration on a device on Si (0.5 mm) |
+  | 11-14 17:37, 11-15 capillary / zone plate | −0.7983 | −0.003 | same, refined |
+  | 11-20 → 11-27 … 11-29, 12-01 19:23 capillary | **−1.0517** | **−0.256** | 11-20: Cav H 0.748 → 1.0 moved SN_f by −0.253 (M11-20); kept since, with the H 1.0 of 20261127 / 1129 / 1201 |
+  | 12-01 18:13 zone plate | −0.9574 | −0.162 | fitted on 20261201 S1/D1 with H 1.0 and the ZPS working distance of 11-29 kept (+0.094) |
+  | 12-03 12:07 zone plate / capillary | **−0.7954** | — | S4 (Si 0.525 mm, nothing under it, H exact) on the reference line at SN −0.3, by eye (±0.05) |
+
+- Reading: the 12-03 value agrees with 11-14 / 11-15 (Si ~0.5 mm) to 0.003 mm, while every value since 11-20 rests on an
+  H of 1.0 (Cav, then the Si substrates of 20261127 / 1129 / 1201) and is about 0.25 mm off. The 0.23 mm left aside in
+  M11-20 §7.3 is most likely this. For a given sample, the SN on the analyzer focus is about 0.26 larger than with the
+  11-20 … 12-01 configurations. Open: Cav's H 1.0 is noted as measured in M11-20; why it does not fit is not known.
+- To do (SN_f must be measured again; the 12-03 value is by eye):
+  1. on a sample of known thickness with nothing under it (e.g. S4, H 0.525), find the analyzer focus by the
+     photoemission signal (SN scan, sharpest / strongest spectrum), not by eye; compare with SN −0.300 at D1;
+  2. if possible a second point of another known height (bare riser top, H 0) to check that SN − H is constant;
+  3. then refit the zone plate and capillary configurations with that SN_f (same S4 sets) and check Cav's H.
 
 ### 5. Plate tilt after re-inserting: only one component seen — medium
 - Sources: R11-29 §3, §8.3; configuration 215418 ("the tilt belongs to this mounting, re-check after re-inserting the plate").
@@ -122,7 +141,7 @@ measurement; **low** = long-term plan or documentation.
      whatever the configuration;
   3. on the standard plate, the bare riser top next to S4 should focus about 0.74 higher in ZPS than S4 (1.41 × 0.525);
   4. the 12-03 configuration has one set: check an SRn (e.g. 140) and an SRz (e.g. −20) test point;
-  5. find the analyzer focus of S4 by the photoemission signal (not by eye) to confirm SN_f −0.7954 (set by eye);
+  5. find the analyzer focus of S4 by the photoemission signal (not by eye) to confirm SN_f −0.7954 (set by eye; history and plan in #4);
   6. capillary: recomputed 2026-12-03 (configuration 2026-12-03 10:19:43 capillary: the 11-29 18:59:58 set refitted
      with H 0.61 and the 12-03 mechanics, then translated to the 12-01 capillary position as 12-01 19:23:14 was;
      ST0 −0.5999, SZ0 41.0684, CPS at the analyzer focus 60.4438 instead of −0.8936 / 41.0575 / 60.8617). Measured the

@@ -1,10 +1,10 @@
 {
-  "created": "2026-12-03 10:06:17",
-  "comment": "Standard plate + zone plate + OSA, 95 eV, optics mode on device D1 of sample S4 (Si wafer 0.525 mm, nothing under it: H 0.525 exact; plate x 0.491, y -0.974), one set at SRn 120 / SRz 0: ST -1.1031, SZ 41.718, SN -0.301, PIX 150, PIY 90, ZPS 53.54. Fitted ST0 (+0.345), SZ0 (-0.098) and the ZPS at the analyzer focus (53.8927 -> 53.3124, -0.580); SN_f and the SRn / SRz axes kept from 2026-12-01 18:13:15 zone plate. The 12-01 configuration rested on S1/D1 of 20261201.json (gating plate) with H 1.0 taken as exact: the S4 data say that reference was about 0.39 mm lower (ZPS and ST agree), or the ZPS reference moved; the split between SN_f and the ZPS reference is not measured (SN of S4 set by eye at -0.3, the kept SN_f gives -0.432). One set: no redundancy, axes not checked, test points not checked yet.",
+  "created": "2026-12-03 12:07:14",
+  "comment": "Standard plate + zone plate + OSA, 95 eV, optics mode on device D1 of sample S4 (Si wafer 0.525 mm, nothing under it: H 0.525 exact; plate x 0.491, y -0.974), one set at SRn 120 / SRz 0: ST -1.1031, SZ 41.718, SN -0.301, PIX 150, PIY 90, ZPS 53.54. Same data as 2026-12-03 10:06:17 zone plate, refitted with a new SN_f -0.7954 (was -0.9574): with H 0.525 exact, the S4 top surface was on the camera reference line (analyzer focal plane) at SN -0.3, SRn 120, SRz 0, by eye (about +-0.05), worked out at D1 with the plate tilt (at the S4 centre: -0.8059). SRn / SRz axes and plate tilt kept from 2026-12-03 10:06:17 zone plate. ST0 -0.6107, SZ0 40.7898, ZPS at the analyzer focus 53.5414 (2026-12-03 10:06:17 zone plate: -0.4488 / 40.7898). One set: axes not checked.",
   "stage_config": {
-    "st0": -0.4487618252430358,
+    "st0": -0.6107122081081542,
     "sz0": 40.78982556847555,
-    "sn_f": -0.9573503828651178,
+    "sn_f": -0.7954,
     "srn_ref": 120.0,
     "pi_center": 150.0,
     "srn_axis_u": -0.2807,
@@ -36,7 +36,7 @@
     "type": "real-sample calibration",
     "mode": "optics",
     "kept": {
-      "sn_f": -0.9573503828651178,
+      "sn_f": -0.7954,
       "srn_axis_u": -0.2807,
       "srn_axis_v": 0.0676,
       "srz_offset_t": -0.2825,
@@ -68,11 +68,16 @@
       "sz0",
       "optic_focus"
     ],
-    "optic_focus": 53.312410833234225,
+    "optic_focus": 53.54144326111359,
     "rms_mm": 0.0,
     "test_rounds": 0,
     "test_points": [],
     "test_points_fitted": 0,
-    "previous": "2026-12-01 18:13:15 zone plate"
+    "previous": "2026-12-03 10:06:17 zone plate",
+    "sn_f_from": {
+      "value": -0.7954,
+      "previous": -0.9573503828651178,
+      "how": "SN_f -0.7954 (was -0.9574): with H 0.525 exact, the S4 top surface was on the camera reference line (analyzer focal plane) at SN -0.3, SRn 120, SRz 0, by eye (about +-0.05), worked out at D1 with the plate tilt (at the S4 centre: -0.8059). SRn / SRz axes and plate tilt kept from 2026-12-03 10:06:17 zone plate."
+    }
   }
 }

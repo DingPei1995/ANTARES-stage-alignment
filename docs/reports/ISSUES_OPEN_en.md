@@ -86,6 +86,12 @@ measurement; **low** = long-term plan or documentation.
 ### 10. Rotation axes not checked with the capillary — medium
 - Sources: configurations 161927 / 185958 ("one point only"), R11-15 §7.
 - State: the SRn / SRz axes and the tilt of the capillary configuration are kept from ZP 13:47:47. Whether the two beams are parallel (test T6, or step 5 of C11-29 §5.2, a ZPS walk) is not measured either.
+- 12-03, first rotated point with the capillary (configuration 2026-12-03 12:07:14 capillary, axes kept from the zone
+  plate): S4/D1 at SRn 150, SRz −10, 95 eV, found at ST −1.9196, SZ 41.326, SN −0.55, PIX 180, PIY 80, CPS 60.5;
+  predicted ST −1.9091, SZ 41.2539, CPS 60.5008: off by ST −0.011, SZ +0.072, CPS −0.001. ST and the focus agree (the
+  SRz axis across the beam is fine); SZ is 0.07 off, above the 0.05 "found" tolerance and not explained by a height
+  error. Not fitted (optics mode would only shift SZ0). Possible: the SRn axis position (about 0.14 mm along u would
+  give it at SRn +30), or the reading. Next: SRn 150 / SRz 0 and SRn 90 / SRz 0 on D1 to separate SRn from SRz.
 
 ### 11. Wolter RZ at the end of its travel — medium
 - Sources: C11-29 §7, configuration 185958.
@@ -179,5 +185,8 @@ measurement; **low** = long-term plan or documentation.
   - Open: 11-15 and 12-03 have nearly the same SN_f (−0.798 / −0.795), yet both optics sit lower at the analyzer focus
     on 12-03: ZPS −0.374, CPS −0.42 (at CPX 57.14). A common shift of both optics points to the reference (the 12-03
     SN_f by eye, or the stage / plate mounting along the beam) rather than to the optics themselves; not separated.
+- Capillary against photon energy, 12-03: same point (S4/D1, SRn 150, SRz −10, stage not moved) in focus at CPS 60.5
+  at 95 eV and CPS 60.48 at 70 eV: −0.02, within the reading (±0.1). Agrees with the achromatic model of
+  `configs/optics_vs_hv.json` (no shift); not added as a point there.
 - To do: when SN_f is measured again (#4), refit both optics on the same point and the same day, and add a row here;
   if the ZP is moved along the beam or the photon energy changes, note it in the configuration.

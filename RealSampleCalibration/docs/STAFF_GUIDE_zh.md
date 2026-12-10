@@ -154,7 +154,7 @@ QuickAlignment 和 RealSampleCalibration 读取**所有**配置（capillary 和 
 
 ### 防碰撞实体模型
 
-分析器前端、zone plate 与 OSA、capillary 用简单实体表示（见 QuickAlignment/README.md 的 *Anti-collision*）。zone plate / OSA 的尺寸是 **占位值**（capillary 的工作距离 7.2 mm 为线站给出的值）：请测量（各前端到焦点的距离、宽度、厚度；OSA 还需对应的 OSA_S 位置），写入配置文件的 `"collision"` 项（修改副本后另存为新文件）。RealSampleCalibration 会沿用同一元件上一份配置中的实体模型。
+分析器前端、zone plate 与 OSA、capillary 用简单实体表示（见 QuickAlignment/README.md 的 *Anti-collision*）。zone plate / OSA 的尺寸是 **占位值**（capillary 的工作距离 7.4 mm 为厂家给出的值）：请测量（各前端到焦点的距离、宽度、厚度；OSA 还需对应的 OSA_S 位置），写入配置文件的 `"collision"` 项（修改副本后另存为新文件）。RealSampleCalibration 会沿用同一元件上一份配置中的实体模型。
 
 ## 2026 年 11 月标定的结论
 

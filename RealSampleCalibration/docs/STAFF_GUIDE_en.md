@@ -194,7 +194,7 @@ the test points and their residuals, for the record.
 ### Anti-collision solids
 
 The analyzer nose, the zone plate and OSA and the capillary are modelled as simple solids (QuickAlignment/README.md, *Anti-collision*).
-The zone plate / OSA dimensions are **placeholders** (the capillary working distance, 7.2 mm, is the beamline value): measure them
+The zone plate / OSA dimensions are **placeholders** (the capillary working distance, 7.4 mm, is the vendor's value): measure them
 (distance of each front from the focus, width, thickness; for the OSA, the OSA_S position they belong to) and put
 them in the configuration under `"collision"` (edit a copy, then save it as a new file). RealSampleCalibration keeps the
 solids of the previous configuration of the same optic.

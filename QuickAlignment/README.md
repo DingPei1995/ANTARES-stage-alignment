@@ -212,10 +212,12 @@ is checked against simple solids:
   (lengths estimated). The zone plate moves with its motor (ZP_ZS); the **OSA is not moved when the
   zone plate refocuses** (OSA_S stays at ≈ 80.00 in the SampleC / S2 metadata while ZP_ZS changes): it is placed
   before the focus at the configuration's optics reference (≈ the analyzer focus);
-- **capillary** (Sigray): working distance 7.2 mm. Shape from the design top and side views, sizes from the chamber
-  top view (scale from the plate, ±10 %), from the focus: a round nose 3.7 mm wide (front at 7.2 mm, 0.7 mm long),
-  the head chamfered on both sides from 5.4 mm wide at 7.9 mm to 10 mm at 11.4 mm, the body (10 mm wide, 8 mm tall)
-  to 18.3 mm and a ring 6.8 mm wide. The post and base plate about 20 mm below the beam are not modelled. The
+- **capillary** (Sigray achromatic ellipsoidal X-ray mirror lens, 30 nm Pt; vendor data: source-to-sample 1.5 m,
+  semi-minor axis 4.3 mm, mirror length 14 mm, working distance 7.4 mm, entrance / exit aperture Ø2.01 / Ø1.18 mm;
+  `CAPILLARY_SPEC` in `core/collision.py`; 7.2 mm before 2026-12-10): working distance 7.4 mm. Shape from the design
+  top and side views, sizes from the chamber top view (scale from the plate, ±10 %), from the focus: a round nose
+  3.7 mm wide (front at 7.4 mm, 0.7 mm long), the head chamfered on both sides from 5.4 mm wide at 8.1 mm to 10 mm at
+  11.6 mm, the body (10 mm wide, 8 mm tall) to 18.5 mm and a ring 6.8 mm wide. The post and base plate about 20 mm below the beam are not modelled. The
   capillary is one assembly (`group`): one working distance, its front, and all its parts move together.
 
 The optic solids must also stay out of the **analyzer acceptance cone** (±15° about the analyzer axis, i.e. within 30°

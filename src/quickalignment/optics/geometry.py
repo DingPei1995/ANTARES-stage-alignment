@@ -39,6 +39,7 @@ from pathlib import Path
 
 import numpy as np
 
+from ..core.collision import CAPILLARY_SPEC
 from ..core.stage import N_HAT, T_HAT, Z_HAT
 
 X_HAT = np.array([1.0, 0.0, 0.0])
@@ -162,6 +163,8 @@ class CapillaryReference:
     parked: tuple = (0.0, 0.0)  # CPS, CPX when the capillary is out
     source: str = ("CPS: configs/calibration_2026-11-15_151356_capillary.json (optic_position); "
                    "CPX, ZPZ, Cap Rz, Cap Rx: Cav/Cav_2026-11-14_19-48-34.nxs")
+    # the product's data (vendor, 2026-12-10): Sigray achromatic ellipsoidal mirror lens, working distance 7.4 mm
+    spec: dict = field(default_factory=lambda: dict(CAPILLARY_SPEC))
 
 
 @dataclass

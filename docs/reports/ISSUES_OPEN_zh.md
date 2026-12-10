@@ -1,4 +1,4 @@
-# 还没有解决的问题（截至 2026-12-03）
+# 还没有解决的问题（截至 2026-12-10）
 
 英文版：[`ISSUES_OPEN_en.md`](ISSUES_OPEN_en.md)
 
@@ -159,7 +159,11 @@
   SN_f 绑定（SN_f 变了它也跟着变），所以只有 SN_f 相同的值才能直接比较；两者之差 CPS − ZPS 不受 SN_f 和参考高度影响。
   capillary 的焦点随 CPX 1:1 移动（C11-29），所以表中也给出换算到 CPX 57.14 的差值。
   物理工作距离：zone plate f = 0.256 mm/eV × E，95 eV 时 24.32 mm（光束线给的系数，`optics/geometry.py`）；
-  capillary：未知（`CapillaryReference.pivot_to_focus` 没有测）。
+  capillary：从镜子出口端起 7.4 mm（厂家数据，2026-12-10：Sigray 消色差椭球 X 射线反射镜透镜，源到样品 1.5 m，
+  半短轴 4.3 mm，镜长 14 mm，入口 / 出口孔径 Ø2.01 / Ø1.18 mm，30 nm Pt 镀层；见 `core/collision.py` 的
+  `CAPILLARY_SPEC` 和 `OpticsGeometry/optics_geometry.json` 的 `capillary.spec`；碰撞模型之前用 7.2 mm）。椭圆与孔径
+  在 3 % 以内一致（7.4 mm 处 Ø1.21，21.4 mm 处 Ø2.04）：出射光是离轴 2.7° … 4.7° 的空心锥。
+  Rz / Rx 的转轴位置（`CapillaryReference.pivot_to_focus`）仍未测量（#8）。
 
   | 日期（config） | SN_f | CPX | 分析器焦点处的 ZPS | 分析器焦点处的 CPS | CPS − ZPS | 换算到 CPX 57.14 |
   |---|---|---|---|---|---|---|

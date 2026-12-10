@@ -32,7 +32,17 @@
       0.0,
       0.0
     ],
-    "source": "CPS: configs/calibration_2026-11-15_151356_capillary.json (optic_position); CPX, ZPZ, Cap Rz, Cap Rx: Cav/Cav_2026-11-14_19-48-34.nxs"
+    "source": "CPS: configs/calibration_2026-11-15_151356_capillary.json (optic_position); CPX, ZPZ, Cap Rz, Cap Rx: Cav/Cav_2026-11-14_19-48-34.nxs",
+    "spec": {
+      "product": "Sigray achromatic ellipsoidal X-ray mirror lens",
+      "source_to_sample_mm": 1500.0,
+      "semi_minor_axis_mm": 4.3,
+      "mirror_length_mm": 14.0,
+      "working_distance_mm": 7.4,
+      "entrance_aperture_mm": 2.01,
+      "exit_aperture_mm": 1.18,
+      "coating": "30 nm Pt"
+    }
   },
   "comment": "ZP beam = reference line (+y through the analyzer focus); capillary beam taken parallel to it. Cap Rz sign provisional.",
   "osa": {

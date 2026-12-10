@@ -783,7 +783,7 @@ def test_working_distances_only_from_the_configuration(window):
     assert not hasattr(st, "distance_boxes") and not hasattr(st, "limits_label")
     assert not [w for w in st.findChildren(QtWidgets.QLabel) if "working distance" in w.text()]
     st.optic_type.setCurrentText("capillary")  # another optic: its own (default) solids
-    assert [b.distance for b in st.record.collision_geometry().optics] == pytest.approx([7.2, 7.9, 11.4, 18.3])
+    assert [b.distance for b in st.record.collision_geometry().optics] == pytest.approx([7.4, 8.1, 11.6, 18.5])
 
 
 def test_found_device_corrects_its_sample(window, monkeypatch):

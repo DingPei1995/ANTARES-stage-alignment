@@ -1,4 +1,4 @@
-# Open issues (as of 2026-12-03)
+# Open issues (as of 2026-12-10)
 
 Chinese version: [`ISSUES_OPEN_zh.md`](ISSUES_OPEN_zh.md)
 
@@ -166,7 +166,12 @@ measurement; **low** = long-term plan or documentation.
   the same SN_f compare directly; their difference CPS − ZPS does not depend on SN_f or on the reference height. The
   capillary focus moves 1:1 with CPX (C11-29), so the difference is also given at CPX 57.14.
   Physical working distances: zone plate f = 0.256 mm/eV × E = 24.32 mm at 95 eV (beamline coefficient,
-  `optics/geometry.py`); capillary: not known (`CapillaryReference.pivot_to_focus` not measured).
+  `optics/geometry.py`); capillary: 7.4 mm from the exit end of the mirror (vendor data, 2026-12-10: Sigray
+  achromatic ellipsoidal X-ray mirror lens, source-to-sample 1.5 m, semi-minor axis 4.3 mm, mirror 14 mm, entrance /
+  exit aperture Ø2.01 / Ø1.18 mm, 30 nm Pt; `CAPILLARY_SPEC` in `core/collision.py`, `capillary.spec` in
+  `OpticsGeometry/optics_geometry.json`; the collision model used 7.2 mm before). The ellipse agrees with the
+  apertures within 3 % (Ø1.21 at 7.4 mm, Ø2.04 at 21.4 mm): the beam leaves as a hollow cone 2.7° … 4.7° from the axis.
+  The Rz / Rx pivot (`CapillaryReference.pivot_to_focus`) is still not measured (#8).
 
   | Date (configurations) | SN_f | CPX | ZPS at the analyzer focus | CPS at the analyzer focus | CPS − ZPS | CPS − ZPS at CPX 57.14 |
   |---|---|---|---|---|---|---|

@@ -407,18 +407,26 @@ def test_two_corner_registration(app, tmp_path):
 # -- top view: the corners found from a box drawn around the riser (riser_finder.py) --------------------------------
 
 def test_riser_finder_turn_and_box(app):
-    """Turn the photo upright with the slider, drag a box around the riser: the corners are found and drawn; the
-    user confirms (Use these corners), redraws, or clicks by hand."""
+    """Turn the photo upright with the rotation handle, drag a box around the riser: the corners are found and drawn;
+    the user confirms (Use these corners), redraws, or cancels."""
     from quickalignment.ui.riser_finder import RiserFinderDialog
     from test_riser_edges import REAL_RISER
     rgb = np.asarray(__import__("PIL.Image", fromlist=["Image"]).open(REAL_PHOTO).convert("RGB"))
     f = RiserFinderDialog(rgb)
-    assert not hasattr(f, "fine") and not f.use_btn.isEnabled() and not f.redraw_btn.isEnabled()
-    f.slider.setValue(-955)  # the slider turns the photo, the angle box follows
-    assert f.angle() == pytest.approx(-95.5) and f.spin.value() == pytest.approx(-95.5)
-    assert f.item.rotation() == pytest.approx(-95.5)
-    f.spin.setValue(170.0)  # typed: the slider follows
-    assert f.slider.value() == 1700 and f.angle() == pytest.approx(170.0)
+    assert not hasattr(f, "slider") and not hasattr(f, "manual_btn")
+    assert not f.use_btn.isEnabled() and not f.redraw_btn.isEnabled()
+    # the handle sits above the middle of the photo's top edge and turns with it
+    h, w = rgb.shape[:2]
+    centre = f.item.mapToScene(f.item.transformOriginPoint())
+    assert f.handle.pos().x() == pytest.approx(centre.x()) and f.handle.pos().y() < f.item.sceneBoundingRect().top()
+    # dragged to the right of the centre: a quarter turn clockwise
+    f.set_angle(90.0)
+    knob = f.item.mapToScene(QtCore.QPointF(w / 2, -0.08 * h))
+    assert f.handle.pos().x() == pytest.approx(knob.x()) and f.handle.pos().x() > centre.x()
+    f.set_angle(-95.5)
+    assert f.item.rotation() == pytest.approx(-95.5) and f.spin.value() == pytest.approx(-95.5)
+    f.spin.setValue(170.0)  # typed
+    assert f.angle() == pytest.approx(170.0)
     f.set_angle(190.0)  # brought into -180 .. 180
     assert f.angle() == pytest.approx(-170.0)
     top = np.degrees(np.arctan2(*(REAL_RISER[1] - REAL_RISER[0])[::-1]))
@@ -448,8 +456,47 @@ def test_riser_finder_turn_and_box(app):
     assert g.corners is None and not g.use_btn.isEnabled() and "No riser found" in g.status.text()
     g.view.dragged.emit(20.0, 20.0, 25.0, 25.0)
     assert "too small" in g.status.text()
-    g.manual_btn.click()
+    g.cancel_btn.click()
     assert g.result() == QtWidgets.QDialog.Rejected
+
+
+def test_rotation_handle_drag(app):
+    """Dragging the handle around the centre turns the photo (Shift: 15° steps)."""
+    from quickalignment.ui.riser_finder import RiserFinderDialog
+    f = RiserFinderDialog(np.full((300, 400, 3), 100, np.uint8))
+    f.resize(800, 700)
+    f.show()
+    app.processEvents()
+    centre = f.item.mapToScene(f.item.transformOriginPoint())
+
+    class Event:  # what the handle reads from a scene mouse event
+        def __init__(self, pos=QtCore.QPointF(), shift=False):
+            self._pos, self._mod = pos, (Qt.ShiftModifier if shift else Qt.NoModifier)
+
+        def scenePos(self):
+            return self._pos
+
+        def modifiers(self):
+            return self._mod
+
+        def accept(self):
+            pass
+
+    def drag_to(angle_deg, shift=False):
+        a = np.radians(angle_deg - 90.0)  # the handle points up at 0°
+        f.handle.mouseMoveEvent(Event(QtCore.QPointF(centre.x() + 200 * np.cos(a), centre.y() + 200 * np.sin(a)),
+                                      shift))
+
+    f.handle.mousePressEvent(Event())
+    assert f.dragging
+    drag_to(32.3)
+    assert f.angle() == pytest.approx(32.3, abs=0.06)
+    drag_to(37.0, shift=True)
+    assert f.angle() == pytest.approx(30.0)
+    drag_to(-120.0)
+    assert f.angle() == pytest.approx(-120.0, abs=0.06)
+    f.handle.mouseReleaseEvent(Event())
+    assert not f.dragging
 
 
 def test_open_photo_finds_corners_then_correct_or_discard(app, monkeypatch):

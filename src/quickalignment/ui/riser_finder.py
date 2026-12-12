@@ -1,11 +1,12 @@
 """Find the riser corners on a plate photo from a box drawn around it (alignment.riser_edges).
 
 Opened after a top-view plate photo is opened (Samples from a photo):
-1. the user turns the photo until the plate is upright (tab up, its edges along x and y): 90° buttons and a fine
-   angle;
+1. the user turns the photo until the plate is upright (tab up, its edges along x and y): a slider (and the angle
+   typed beside it);
 2. the user drags a box hugging the riser (the sample area);
-3. on release the program finds the four corners from the riser edges near the box sides; found, the window closes
-   and the photo window places them (the user checks them, drags them, or discards them and clicks by hand).
+3. on release the program finds the four corners from the riser edges near the box sides and draws them; the user
+   then presses "Use these corners" (the photo window places them, to be dragged or discarded there), or
+   "Redraw box" (or simply drags another box), or turns the photo again.
 "Click corners by hand" closes the window without corners.
 """
 
@@ -34,6 +35,7 @@ class RiserFinderDialog(QtWidgets.QDialog):
         self.box: Box | None = None
         self._box_item = None
         self._found_item = None
+        self._marks: list = []
 
         self.instruction = QtWidgets.QLabel()
         self.instruction.setWordWrap(True)
@@ -50,51 +52,72 @@ class RiserFinderDialog(QtWidgets.QDialog):
         self.item.setTransformOriginPoint(w / 2, h / 2)
         self.scene.addItem(self.item)
 
-        left = QtWidgets.QPushButton("Turn 90° left")
-        left.clicked.connect(lambda: self.set_angle(self.angle() - 90))
-        right = QtWidgets.QPushButton("Turn 90° right")
-        right.clicked.connect(lambda: self.set_angle(self.angle() + 90))
-        self.fine = QtWidgets.QDoubleSpinBox()
-        self.fine.setRange(-45.0, 45.0)
-        self.fine.setDecimals(1)
-        self.fine.setSingleStep(0.5)
-        self.fine.setSuffix(" °")
-        self.fine.setToolTip("Fine turn: until the riser edges run along the dashed grid lines")
-        self.fine.valueChanged.connect(self._turn)
-        self._quarter = 0  # number of 90° turns (clockwise on screen)
+        # turning: a slider (0.1° steps) and the angle typed beside it, kept together
+        self.slider = QtWidgets.QSlider(Qt.Horizontal)
+        self.slider.setRange(-1800, 1800)
+        self.slider.setSingleStep(1)
+        self.slider.setPageStep(50)
+        self.slider.setMinimumWidth(360)
+        self.slider.setToolTip("Drag to turn the photo until the plate is upright: tab up, its edges along the dashed "
+                               "lines (arrow keys: 0.1°, Page Up / Down: 5°)")
+        self.spin = QtWidgets.QDoubleSpinBox()
+        self.spin.setRange(-180.0, 180.0)
+        self.spin.setDecimals(1)
+        self.spin.setSingleStep(0.5)
+        self.spin.setSuffix(" °")
+        self.spin.setToolTip("Turn of the photo (clockwise on screen); type it or use the slider")
+        self.slider.valueChanged.connect(lambda v: self.set_angle(v / 10.0))
+        self.spin.valueChanged.connect(self.set_angle)
+        self._angle = 0.0
+        self.redraw_btn = QtWidgets.QPushButton("Redraw box")
+        self.redraw_btn.setToolTip("Remove the box and the corners found, and drag a new box")
+        self.redraw_btn.clicked.connect(self.redraw)
+        self.use_btn = QtWidgets.QPushButton("Use these corners")
+        self.use_btn.setStyleSheet("font-weight: bold;")
+        self.use_btn.setToolTip("Place the corners found on the photo (they can still be dragged there)")
+        self.use_btn.clicked.connect(self.accept)
         self.manual_btn = QtWidgets.QPushButton("Click corners by hand")
         self.manual_btn.setToolTip("Close this window and click the four corners on the photo, as before")
         self.manual_btn.clicked.connect(self.reject)
+        for b in (self.redraw_btn, self.use_btn, self.manual_btn):
+            b.setAutoDefault(False)
         self.status = QtWidgets.QLabel()
         self.status.setWordWrap(True)
 
         row = QtWidgets.QHBoxLayout()
-        row.addWidget(QtWidgets.QLabel("<b>1. Turn the photo:</b>"))
-        row.addWidget(left)
-        row.addWidget(right)
-        row.addWidget(QtWidgets.QLabel("fine"))
-        row.addWidget(self.fine)
-        row.addStretch(1)
-        row.addWidget(self.manual_btn)
+        row.addWidget(QtWidgets.QLabel("<b>1. Turn the photo upright:</b>"))
+        row.addWidget(self.slider, 1)
+        row.addWidget(self.spin)
+        row.addSpacing(20)
+        row.addWidget(QtWidgets.QLabel("<b>2. Drag a box around the riser</b>"))
+        bottom = QtWidgets.QHBoxLayout()
+        bottom.addWidget(self.status, 1)
+        bottom.addWidget(self.redraw_btn)
+        bottom.addWidget(self.use_btn)
+        bottom.addWidget(self.manual_btn)
         box = QtWidgets.QVBoxLayout(self)
         box.addWidget(self.instruction)
         box.addLayout(row)
         box.addWidget(self.view, 1)
-        box.addWidget(self.status)
+        box.addLayout(bottom)
         self._grid: list = []
         self._turn()
 
     # -- turning ---------------------------------------------------------------------------------------------------
     def angle(self) -> float:
         """Rotation of the photo on screen, degrees (clockwise)."""
-        return 90.0 * self._quarter + self.fine.value()
+        return self._angle
 
     def set_angle(self, degrees: float) -> None:
-        q = int(np.round(degrees / 90.0))
-        self._quarter = q % 4
-        self.fine.blockSignals(True)
-        self.fine.setValue(float(np.clip(degrees - 90.0 * q, -45.0, 45.0)))
-        self.fine.blockSignals(False)
+        """Turn the photo (degrees, clockwise on screen; brought into -180 .. 180, 0.1° steps)."""
+        a = round(((float(degrees) + 180.0) % 360.0 - 180.0) * 10.0) / 10.0
+        if a == self._angle and self.slider.value() == round(a * 10):
+            return
+        self._angle = a
+        for w, v in ((self.slider, int(round(a * 10))), (self.spin, a)):
+            w.blockSignals(True)
+            w.setValue(v)
+            w.blockSignals(False)
         self._turn()
 
     def _turn(self, *_) -> None:
@@ -104,6 +127,7 @@ class RiserFinderDialog(QtWidgets.QDialog):
         self._draw_grid()
         self.view.fit()
         self._update_instruction()
+        self._update_buttons()
 
     def _draw_grid(self) -> None:
         """Dashed lines along x and y over the photo, to judge when the plate is upright."""
@@ -123,11 +147,23 @@ class RiserFinderDialog(QtWidgets.QDialog):
 
     # -- the box ---------------------------------------------------------------------------------------------------
     def _clear_box(self) -> None:
-        for it in (self._box_item, self._found_item):
+        for it in [self._box_item, self._found_item] + self._marks:
             if it is not None:
                 self.scene.removeItem(it)
         self._box_item = self._found_item = None
+        self._marks = []
         self.box = self.corners = None
+
+    def redraw(self) -> None:
+        """Remove the box and the corners found: drag a new box."""
+        self._clear_box()
+        self.status.setText("Drag a new box close around the riser.")
+        self.status.setStyleSheet("")
+        self._update_buttons()
+
+    def _update_buttons(self) -> None:
+        self.use_btn.setEnabled(self.corners is not None)
+        self.redraw_btn.setEnabled(self._box_item is not None)
 
     def box_from_scene(self, x0: float, y0: float, x1: float, y1: float) -> Box:
         """The box drawn on the turned photo (scene coordinates) as a Box on the original photo."""
@@ -146,11 +182,13 @@ class RiserFinderDialog(QtWidgets.QDialog):
         self.find(self.box_from_scene(x0, y0, x1, y1))
 
     def find(self, box: Box) -> bool:
-        """Find the corners for a box; found: accept (the window closes), else say why and wait for another box."""
+        """Find the corners for a box and draw them (the user then confirms with "Use these corners"); not found:
+        say why and wait for another box."""
         self.box = box
         if box.w < 20 or box.h < 20:
             self.status.setText("The box is too small: drag a box around the whole riser.")
             self.status.setStyleSheet("color: #c00000;")
+            self._update_buttons()
             return False
         QtWidgets.QApplication.setOverrideCursor(Qt.WaitCursor)
         try:
@@ -161,19 +199,33 @@ class RiserFinderDialog(QtWidgets.QDialog):
                                 "close around the riser (each side a few pixels outside its edge), or click the "
                                 "corners by hand.")
             self.status.setStyleSheet("color: #c00000;")
+            self._update_buttons()
             return False
         finally:
             QtWidgets.QApplication.restoreOverrideCursor()
-        poly = QtGui.QPolygonF([self.item.mapToScene(QtCore.QPointF(x, y)) for x, y in self.corners])
-        self._found_item = self.scene.addPolygon(poly, cosmetic_pen(COLOR_FOUND, 2))
+        pts = [self.item.mapToScene(QtCore.QPointF(x, y)) for x, y in self.corners]
+        self._found_item = self.scene.addPolygon(QtGui.QPolygonF(pts), cosmetic_pen(COLOR_FOUND, 2))
         self._found_item.setZValue(11)
-        self.accept()
+        r = 6
+        for k, p in enumerate(pts):  # the corners, numbered in the plate's click order
+            mark = self.scene.addEllipse(-r, -r, 2 * r, 2 * r, cosmetic_pen(COLOR_FOUND, 2))
+            mark.setFlag(QtWidgets.QGraphicsItem.ItemIgnoresTransformations)
+            mark.setPos(p)
+            label = QtWidgets.QGraphicsSimpleTextItem(str(k + 1), mark)
+            label.setBrush(QtGui.QBrush(COLOR_FOUND))
+            label.setPos(r + 1, -r - 14)
+            mark.setZValue(12)
+            self._marks.append(mark)
+        self.status.setText("Corners found (green). Check them against the riser edges (wheel = zoom), then “Use "
+                            "these corners”; or “Redraw box” / drag another box; or turn the photo again.")
+        self.status.setStyleSheet("color: #18802a; font-weight: bold;")
+        self._update_buttons()
         return True
 
     def _update_instruction(self) -> None:
         self.instruction.setText(
-            "Find the corners of the riser (sample area) from its edges. 1. Turn the photo until the plate is upright: "
-            "tab up, its edges along the dashed lines. 2. Drag a box close around the riser: each side a few pixels "
-            "outside its edge (the edge is looked for just inside the box line). On release the corners are found "
-            "and placed on the photo, where you can check and drag them. Wheel = zoom, middle drag = pan, right "
-            "click = whole photo.")
+            "Find the corners of the riser (sample area) from its edges. 1. Turn the photo with the slider until the "
+            "plate is upright: tab up, its edges along the dashed lines. 2. Drag a box close around the riser: each "
+            "side a few pixels outside its edge (the edge is looked for just inside the box line). The corners found "
+            "are drawn in green: check them, then “Use these corners” (they can still be dragged on the photo). "
+            "Wheel = zoom, middle drag = pan, right click = whole photo.")

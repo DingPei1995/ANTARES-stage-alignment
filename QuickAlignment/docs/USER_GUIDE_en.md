@@ -166,19 +166,22 @@ For a top view, after *Open photo…* a window opens to find the four corners fo
 
 ![Find the riser corners](images/guide/photo_find_riser.png)
 
-1. **Turn the photo until the plate is upright**: tab up, its edges along the dashed lines (*Turn 90° left / right*,
-   then the *fine* angle).
+1. **Turn the photo until the plate is upright** with the slider: tab up, its edges along the dashed lines. The angle
+   can also be typed beside it; the arrow keys turn by 0.1°.
 2. **Drag a box close around the riser** (the sample area): each side a few pixels outside its edge. The edge is looked
    for just inside the box line, as the strongest edge that runs straight along the whole side, so paint, samples
    and wires do not mislead it. The plate outline outside the box and the edges of a sample further inside are left
    out.
-3. On release the corners are found (a fraction of a pixel on the photos tested) and the window closes. They are
-   placed on the photo, and the plate model is mapped as with clicked corners. **Check them**: drag a corner to
-   correct it, or press **Discard found corners** to click the four corners by hand. *Find corners from a box…*
-   opens the window again.
+3. On release the corners are found (a fraction of a pixel on the photos tested) and drawn in green, numbered in the
+   click order. Check them against the riser edges (wheel = zoom).
+   - **Use these corners**: the window closes, and the corners are placed on the photo, where the plate model is
+     mapped as with clicked corners. Drag a corner there to correct it, or press **Discard found corners** to click
+     the four corners by hand. *Find corners from a box…* opens the window again.
+   - **Redraw box**, or drag another box, or turn the photo again: the box and the corners found are removed.
+   - **Click corners by hand**: the window closes and you click the corners as described in step 1 below.
 
-If no riser is found in the box, the window says so: draw the box again, closer to the riser, after checking that the
-plate is upright. **Click corners by hand** closes the window and you click the corners as described in step 1 below.
+If no riser is found in the box, the window says so: check that the plate is upright and draw the box again, closer to
+the riser.
 
 #### Top view showing only part of the riser
 

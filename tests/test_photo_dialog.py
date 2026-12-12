@@ -407,13 +407,20 @@ def test_two_corner_registration(app, tmp_path):
 # -- top view: the corners found from a box drawn around the riser (riser_finder.py) --------------------------------
 
 def test_riser_finder_turn_and_box(app):
-    """Turn the photo upright, drag a box around the riser: the corners are found and the window closes."""
+    """Turn the photo upright with the slider, drag a box around the riser: the corners are found and drawn; the
+    user confirms (Use these corners), redraws, or clicks by hand."""
     from quickalignment.ui.riser_finder import RiserFinderDialog
     from test_riser_edges import REAL_RISER
     rgb = np.asarray(__import__("PIL.Image", fromlist=["Image"]).open(REAL_PHOTO).convert("RGB"))
     f = RiserFinderDialog(rgb)
-    f.set_angle(-95.0)  # quarter turns and the fine angle
-    assert f._quarter == 3 and f.fine.value() == pytest.approx(-5.0) and f.angle() == pytest.approx(265.0)
+    assert not hasattr(f, "fine") and not f.use_btn.isEnabled() and not f.redraw_btn.isEnabled()
+    f.slider.setValue(-955)  # the slider turns the photo, the angle box follows
+    assert f.angle() == pytest.approx(-95.5) and f.spin.value() == pytest.approx(-95.5)
+    assert f.item.rotation() == pytest.approx(-95.5)
+    f.spin.setValue(170.0)  # typed: the slider follows
+    assert f.slider.value() == 1700 and f.angle() == pytest.approx(170.0)
+    f.set_angle(190.0)  # brought into -180 .. 180
+    assert f.angle() == pytest.approx(-170.0)
     top = np.degrees(np.arctan2(*(REAL_RISER[1] - REAL_RISER[0])[::-1]))
     f.set_angle(-top)  # upright: the riser's top edge along x
     scene = np.array([[f.item.mapToScene(QtCore.QPointF(x, y)).x(), f.item.mapToScene(QtCore.QPointF(x, y)).y()]
@@ -421,16 +428,28 @@ def test_riser_finder_turn_and_box(app):
     x0, y0 = scene.min(axis=0) - 6
     x1, y1 = scene.max(axis=0) + 6
     box = f.box_from_scene(x0, y0, x1, y1)
-    assert np.degrees(box.angle) == pytest.approx(top, abs=0.05)  # the fine angle is set to 0.1°
-    f.view.dragged.emit(x0, y0, x1, y1)  # released: found, accepted
-    assert f.result() == QtWidgets.QDialog.Accepted
+    assert np.degrees(box.angle) == pytest.approx(top, abs=0.05)  # the angle is set to 0.1°
+    f.view.dragged.emit(x0, y0, x1, y1)  # released: found and drawn, the window stays open
+    assert f.result() != QtWidgets.QDialog.Accepted and f.corners is not None and len(f._marks) == 4
     assert np.linalg.norm(f.corners - REAL_RISER, axis=1).max() < 2.0
-    # a box with no riser: said, the window stays
+    assert f.use_btn.isEnabled() and f.redraw_btn.isEnabled() and "Use these corners" in f.status.text()
+    f.redraw_btn.click()  # redraw: box and corners gone
+    assert f.corners is None and f._box_item is None and f._marks == [] and not f.use_btn.isEnabled()
+    f.view.dragged.emit(x0, y0, x1, y1)
+    f.set_angle(f.angle() + 1.0)  # turning again also removes the box
+    assert f.corners is None and not f.use_btn.isEnabled()
+    f.set_angle(-top)
+    f.view.dragged.emit(x0, y0, x1, y1)
+    f.use_btn.click()  # confirmed
+    assert f.result() == QtWidgets.QDialog.Accepted and f.corners is not None
+    # a box with no riser: said, nothing to confirm
     g = RiserFinderDialog(np.full((200, 200, 3), 100, np.uint8))
     g.view.dragged.emit(20.0, 20.0, 180.0, 180.0)
-    assert g.corners is None and g.result() != QtWidgets.QDialog.Accepted and "No riser found" in g.status.text()
+    assert g.corners is None and not g.use_btn.isEnabled() and "No riser found" in g.status.text()
     g.view.dragged.emit(20.0, 20.0, 25.0, 25.0)
     assert "too small" in g.status.text()
+    g.manual_btn.click()
+    assert g.result() == QtWidgets.QDialog.Rejected
 
 
 def test_open_photo_finds_corners_then_correct_or_discard(app, monkeypatch):

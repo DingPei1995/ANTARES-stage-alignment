@@ -1,8 +1,13 @@
 """Samples from a photo: the plate photographed from above (sample side).
 
-1. open the photo
+1. open the photo; say whether it is a top view (default) or taken at an angle
+   (3D correction: 8 points at two heights)
 2. click on it the four corners of the sample area in the order of the
-   numbers shown in the right view (the next one in red); drag them to refine
+   numbers shown in the right view (the next one in red); drag them to refine.
+   A top view that does not show the whole riser: "Riser not all on the
+   photo?" picks two neighbouring corners; after clicking them the two side
+   edges are drawn on the photo (points a, b) and can be dragged onto the real
+   edges (rotation + scale + shift fitted to all of them)
 3. the photo is mapped onto the plate model (right view); the user draws a box
    on each sample there (on by default), deletes wrong ones, merges pieces
 4. enter the sample height H (not visible on a photo from above)
@@ -25,7 +30,7 @@ import numpy as np
 from ._qt import QtCore, QtGui, QtWidgets
 from .device_match import DeviceMatchPanel, container
 from .photo_cache import PLATE, photo_cache
-from .photo_widgets import STEP_COLORS, PhotoRegistration, color_tabs, step_style
+from .photo_widgets import STEP_COLORS, PhotoRegistration, TwoCornerChooser, color_tabs, step_style
 from .plate_editor import COLOR_SAMPLE, cosmetic_pen
 from .wafer_presets import WaferPresetCombo
 from ..core.geometry import Device, PlateGeometry, Sample
@@ -75,13 +80,25 @@ class PhotoImportDialog(QtWidgets.QDialog):
         reset_btn = QtWidgets.QPushButton("Clear all points")
         reset_btn.setToolTip("Remove all the points clicked on the photo and start again")
         reset_btn.clicked.connect(lambda: self.reg.clear_corners())
-        self.use_3d = QtWidgets.QCheckBox("3D correction")
-        self.use_3d.setChecked(False)
+        # is the photo a top view? yes (default): the 4 sample-area corners (or 2, see partial_btn); no: 3D correction
+        self.view_question = QtWidgets.QLabel("<b>Is the photo a top view?</b>")
+        self.top_view = QtWidgets.QRadioButton("Yes, from straight above")
+        self.top_view.setToolTip("The 4 sample-area corners are enough (or 2 neighbouring ones with the side edges, "
+                                 "when the photo does not show the whole riser).")
+        self.use_3d = QtWidgets.QRadioButton("No, at an angle (3D correction)")
         self.use_3d.setToolTip("For a photo not taken from straight above: click 8 points at two heights (the 4 "
                                "sample-area corners on the riser, 2 top corners of the back plate, 2 top corners of "
-                               "the tab).\nA camera model then corrects the perspective at every height. Off: the 4 "
-                               "sample-area corners only (enough for a photo from about straight above).")
+                               "the tab).\nA camera model then corrects the perspective at every height.")
+        self.top_view.setChecked(True)  # the two are exclusive (same parent): set_3d() picks one in code
         self.use_3d.toggled.connect(self._on_3d)
+        self.partial_btn = QtWidgets.QPushButton("Riser not all on the photo?…")
+        self.partial_btn.setToolTip("Top view that shows only part of the riser: choose two neighbouring corners "
+                                    "that are on the photo; the two side edges then complete the outline.")
+        self.partial_btn.clicked.connect(self.choose_two_corners)
+        self.four_btn = QtWidgets.QPushButton("Back to 4 corners")
+        self.four_btn.setToolTip("The whole riser is on the photo: click its four corners")
+        self.four_btn.clicked.connect(lambda: self.set_two_corners(None))
+        self.four_btn.setVisible(False)
         self.file_label = QtWidgets.QLabel("no photo")
         self.file_label.setStyleSheet("color: #555;")
         self.instruction = QtWidgets.QLabel()
@@ -149,8 +166,15 @@ class PhotoImportDialog(QtWidgets.QDialog):
         top.addWidget(self.recent)
         top.addWidget(undo_btn)
         top.addWidget(reset_btn)
-        top.addWidget(self.use_3d)
         top.addWidget(self.file_label, 1)
+        view_row = QtWidgets.QHBoxLayout()
+        view_row.addWidget(self.view_question)
+        view_row.addWidget(self.top_view)
+        view_row.addWidget(self.partial_btn)
+        view_row.addWidget(self.four_btn)
+        view_row.addSpacing(20)
+        view_row.addWidget(self.use_3d)
+        view_row.addStretch(1)
         params = QtWidgets.QHBoxLayout()
         params.addWidget(self.draw_btn)
         params.addStretch(1)
@@ -188,6 +212,7 @@ class PhotoImportDialog(QtWidgets.QDialog):
         tab1 = QtWidgets.QWidget()
         t1 = QtWidgets.QVBoxLayout(tab1)
         t1.addLayout(top)
+        t1.addLayout(view_row)
         t1.addLayout(params)
         t1.addWidget(split, 1)
         self.tabs = QtWidgets.QTabWidget()
@@ -241,8 +266,9 @@ class PhotoImportDialog(QtWidgets.QDialog):
         self.source = c.source
         self.file_label.setText(f"{c.source} (kept copy)")
         if c.corners and c.plate == self.plate.key:
-            if self.use_3d.isChecked() != c.use_3d:
-                self.use_3d.setChecked(c.use_3d)
+            self.set_3d(c.use_3d)
+            if not c.use_3d and self.reg.two_corners != c.two_corners:
+                self.set_two_corners(c.two_corners)
             self.reg.set_corners(c.corners)
         return True
 
@@ -255,8 +281,8 @@ class PhotoImportDialog(QtWidgets.QDialog):
     def remember(self) -> None:
         """Keep the photo with its points for this run (Device from photo, From photo again)."""
         if self.source and self.reg.photo is not None:
-            photo_cache().remember_registration(self.source, self.plate.key, self.reg.corner_positions(),
-                                                self.reg.use_3d, self.reg.h)
+            photo_cache().remember_registration(self.source, self.plate.key, self.reg.all_positions(),
+                                                self.reg.use_3d, self.reg.h, self.reg.two_corners)
 
     def done(self, result: int) -> None:
         self.remember()  # also on Cancel: the points clicked are not lost
@@ -268,9 +294,43 @@ class PhotoImportDialog(QtWidgets.QDialog):
     def set_corners(self, points) -> None:
         self.reg.set_corners(points)
 
+    def set_3d(self, on: bool) -> None:
+        """Photo taken at an angle (3D correction, 8 points) or a top view (False)."""
+        (self.use_3d if on else self.top_view).setChecked(True)
+
     def _on_3d(self, on: bool) -> None:
         self.reg.set_3d(on)
+        self._update_view_buttons()
         self._update_instruction()
+
+    def choose_two_corners(self) -> bool:
+        """Ask which two neighbouring corners of the riser are on the photo (top view that does not show it all);
+        False if cancelled."""
+        chooser = TwoCornerChooser(self.reg.ref_rect, self.reg.two_corners, self)
+        ok = chooser.exec() if hasattr(chooser, "exec") else chooser.exec_()
+        if ok and chooser.pair is not None:
+            self.set_two_corners(chooser.pair)
+            return True
+        return False
+
+    def set_two_corners(self, pair: tuple[int, int] | None) -> None:
+        """Two neighbouring corners of the riser (indices: 0 top left, 1 top right, 2 bottom right, 3 bottom left)
+        and its side edges instead of the four corners; None: the four corners. Clears the points."""
+        if pair is not None:
+            self.set_3d(False)
+        self.reg.set_two_corners(pair)
+        self._update_view_buttons()
+        self._update_instruction()
+
+    def _update_view_buttons(self) -> None:
+        two = self.reg.two_corners
+        self.partial_btn.setEnabled(not self.reg.use_3d)
+        self.four_btn.setVisible(two is not None)
+        if two is None:
+            self.partial_btn.setText("Riser not all on the photo?…")
+        else:
+            names = [self.reg.ref_points[k][0].split(" (")[0] for k in range(2)]
+            self.partial_btn.setText(f"Two corners: {names[0]} + {names[1]} (change…)")
 
     def _on_registration(self) -> None:
         self.devices_panel.set_source(self.reg.photo, self.reg.h)
@@ -295,11 +355,28 @@ class PhotoImportDialog(QtWidgets.QDialog):
                     + "click a box to select it, then Merge or Delete.")
             if self.reg.camera is not None:
                 text += f" 3D correction: the points fit the camera model within {self.reg.camera_rms:.1f} px (rms)."
+            if self.reg.two_corners is not None:
+                text = self._two_corner_text() + " " + text
         if not (error and text == error):
             text = "Step 1: " + text
         color = "#c00000" if error and text == error else STEP_COLORS[0]
         self.instruction.setStyleSheet(f"font-weight: bold; color: {color};")
         self.instruction.setText(text)
+
+    def _two_corner_text(self) -> str:
+        """Instruction once the two corners are clicked: check the side edges, and how well the points agree."""
+        edges = [p is not None for p in self.reg.edge_positions()]
+        if not any(edges):
+            return ("Only the two corners: rotation + scale + shift, nothing to check them against (no side edge on "
+                    "the photo).")
+        letters = " and ".join(label for label, on in zip("ab", edges) if on)
+        text = (f"Check the orange side edge{'s' if sum(edges) > 1 else ''} ({letters}): if the blue outline does not "
+                f"follow the riser edges on the photo, drag the point{'s' if sum(edges) > 1 else ''} {letters} onto "
+                f"the real edge (anywhere along it) or the corners 1, 2. Corners and edges agree within "
+                f"{1000 * self.reg.fit_rms:.0f} µm (rms).")
+        if self.reg.fit_rms > 0.05:
+            text += " Large: check the points."
+        return text
 
     # -- tools (what a click does) --------------------------------------------------
     def _on_tool_toggled(self, _on: bool = True) -> None:

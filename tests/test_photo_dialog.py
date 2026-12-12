@@ -264,3 +264,115 @@ def test_plate_editor_zoom_kept(app):
     app.processEvents()
     assert ed.view.transform().m11() > 2 * fit
     ed.close()
+
+
+# -- top view that does not show the whole riser: two corners + side edges ------------------------------------------
+
+def _top_view_photo(plate=STANDARD_PLATE, rows=500, cols=900):
+    """A photo from straight above (turned 10°, 40 px/mm) of which only the top part of the riser is on the image:
+    grey riser on a dark plate. Returns the image and plate mm -> photo px."""
+    from test_photo import _similarity
+    u0, v0, u1, v1 = plate.riser_bounds()
+    h = _similarity(angle_deg=10.0, px_per_mm=40.0, shift=(450.0, 60.0 + 40.0 * v1))
+    yy, xx = np.mgrid[0:rows, 0:cols]
+    uv = apply_homography(np.linalg.inv(h), np.c_[xx.ravel() + 0.5, yy.ravel() + 0.5])
+    inside = (uv[:, 0] > u0) & (uv[:, 0] < u1) & (uv[:, 1] > v0) & (uv[:, 1] < v1)
+    img = np.where(inside, 170, 40).reshape(rows, cols).astype(np.uint8)
+    return np.repeat(img[:, :, None], 3, axis=2), h
+
+
+def test_photo_window_asks_whether_top_view(app):
+    dlg = PhotoImportDialog(STANDARD_PLATE, 0.5)
+    assert dlg.top_view.isChecked() and not dlg.use_3d.isChecked()  # top view, 4 corners by default
+    assert len(dlg.reg.ref_points) == 4 and dlg.reg.two_corners is None
+    assert dlg.partial_btn.isEnabled() and not dlg.four_btn.isVisibleTo(dlg)
+    dlg.set_3d(True)
+    assert len(dlg.reg.ref_points) == 8 and not dlg.partial_btn.isEnabled()
+    dlg.set_two_corners((1, 0))  # two corners: back to a top view
+    assert dlg.top_view.isChecked() and dlg.reg.two_corners == (0, 1) and len(dlg.reg.ref_points) == 2
+    assert dlg.four_btn.isVisibleTo(dlg) and "top left + top right" in dlg.partial_btn.text()
+    dlg.set_3d(True)
+    assert dlg.reg.two_corners is None and len(dlg.reg.ref_points) == 8
+    dlg.set_3d(False)
+    assert len(dlg.reg.ref_points) == 4
+
+
+def test_two_corner_chooser(app):
+    from quickalignment.ui.photo_widgets import TwoCornerChooser
+    ok = QtWidgets.QDialogButtonBox.Ok
+    c = TwoCornerChooser(STANDARD_PLATE.riser_bounds())
+    assert c.pair is None and not c.buttons.button(ok).isEnabled()
+    c.toggle(0)
+    c.toggle(2)  # opposite corners
+    assert c.pair is None and not c.buttons.button(ok).isEnabled() and "opposite" in c.note.text()
+    c.toggle(3)  # a third click replaces the oldest: 2 + 3 (bottom edge)
+    assert c.pair == (2, 3) and c.buttons.button(ok).isEnabled()
+    c.toggle(3)
+    assert c.pair is None
+    c.resize(320, 380)
+    c.canvas.resize(300, 340)
+    pts = c.canvas._corner_px()
+    for k in (3, 0):  # clicks on the drawing (left edge)
+        ev = qt.QtGui.QMouseEvent(QtCore.QEvent.MouseButtonPress, pts[k], Qt.LeftButton, Qt.LeftButton,
+                                  Qt.NoModifier)
+        c.canvas.mousePressEvent(ev)
+    assert c.pair == (3, 0)
+    c.canvas.grab()  # paints without error
+
+
+def test_two_corner_registration(app, tmp_path):
+    from quickalignment.ui.photo_cache import PLATE, photo_cache
+    img, h = _top_view_photo()
+    dlg = PhotoImportDialog(STANDARD_PLATE, 0.5)
+    path = str(tmp_path / "partial.png")
+    qt.QtGui.QImage(img.data, img.shape[1], img.shape[0], 3 * img.shape[1],
+                    qt.QtGui.QImage.Format_RGB888).save(path)
+    assert dlg.load_photo(path)
+    dlg.set_two_corners((0, 1))
+    reg = dlg.reg
+    corners = apply_homography(h, [p for _, p in reg.ref_points])
+    reg._add_corner(*corners[0])
+    reg._registration_changed()
+    assert reg.h is None and reg.edge_items == [] and "point 2" in dlg.instruction.text()
+    reg._add_corner(*corners[1])
+    reg._registration_changed()
+    assert reg.h is not None and reg.rectified is not None
+    assert np.allclose(reg.h / reg.h[2, 2], h / h[2, 2], atol=1e-6)
+    # the side-edge points are placed on the edges, on the photo; everything agrees
+    edges = reg.side_edges()
+    assert len(reg.edge_items) == 2 and all(it is not None for it in reg.edge_items)
+    for (x, y), e in zip(reg.edge_positions(), edges):
+        u, v = reg.photo_to_plate(x, y)
+        assert abs((u - e.corner[0]) * e.normal[0] + (v - e.corner[1]) * e.normal[1]) < 1e-6
+        assert 0 < x < img.shape[1] and 0 < y < img.shape[0]
+    assert reg.fit_rms < 1e-6 and "agree within 0 µm" in dlg.instruction.text()
+    # a corner moved: the edge points not dragged follow it
+    first = reg.edge_positions()
+    reg.corners[1].setPos(corners[1][0] + 3, corners[1][1])
+    assert reg.edge_positions() != first and reg.fit_rms < 1e-6
+    reg.corners[1].setPos(*corners[1])
+    # the user drags edge point a off its edge (20 px across): it stays there and the fit shows it
+    xa, ya = reg.edge_positions()[0]
+    reg.edge_items[0].setPos(xa - 20, ya)
+    assert reg.edge_items[0].moved and reg.fit_rms > 0.05 and "Large" in dlg.instruction.text()
+    reg.corners[0].setPos(corners[0][0] + 1, corners[0][1])
+    assert reg.edge_positions()[0] == (xa - 20, ya)  # a dragged point is kept
+    reg.edge_items[0].setPos(xa, ya)
+    reg.corners[0].setPos(*corners[0])
+    assert reg.fit_rms < 1e-6
+    # boxes drawn on the plate model work as with four corners
+    dlg.reg.plateDragged.emit(-2.0, 3.0, 1.0, 6.0)
+    assert len(dlg.detections) == 1
+    # kept with its points for the run: they come back in the two-corner mode
+    h_done = reg.h.copy()
+    dlg.done(0)
+    c = next(p for p in photo_cache().of_kind(PLATE, STANDARD_PLATE.key) if p.two_corners == (0, 1))
+    assert len(c.corners) == 4
+    dlg2 = PhotoImportDialog(STANDARD_PLATE, 0.5)
+    assert dlg2.load_recent(c)
+    assert dlg2.reg.two_corners == (0, 1) and np.allclose(dlg2.reg.h, h_done)
+    assert all(it.moved for it in dlg2.reg.edge_items)
+    # undo the last corner: the edge points go too
+    assert dlg2.reg.undo_corner() and dlg2.reg.edge_items == [] and dlg2.reg.h is None
+    dlg2.set_two_corners(None)
+    assert len(dlg2.reg.ref_points) == 4 and not dlg2.four_btn.isVisibleTo(dlg2)

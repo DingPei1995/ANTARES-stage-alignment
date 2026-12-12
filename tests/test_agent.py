@@ -490,7 +490,8 @@ def test_photo_window_3d_mode(qapp):
     assert len(dlg.reg.ref_points) == 8
     dlg.set_corners(CORNERS + [(92, 203), (617, 333), (330, 68), (455, 80)])
     assert dlg.reg.camera is not None and dlg.reg.camera_rms < 15 and dlg.reg.h is not None
-    dlg.use_3d.setChecked(False)
+    dlg.set_3d(False)
+    assert dlg.top_view.isChecked() and not dlg.use_3d.isChecked()
     assert dlg.reg.camera is None and len(dlg.reg.ref_points) == 4
 
 

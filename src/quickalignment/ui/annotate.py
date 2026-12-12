@@ -48,7 +48,7 @@ def main(argv: list[str] | None = None) -> int:
         return 1
     pts3d = _points(args.points_3d)
     if pts3d:
-        dialog.use_3d.setChecked(True)
+        dialog.set_3d(True)
         dialog.set_corners(pts3d)
     elif args.corners:
         dialog.set_corners(_points(args.corners))
@@ -65,7 +65,8 @@ def main(argv: list[str] | None = None) -> int:
         # session's photo matches the samples measured here.
         reg = dialog.reg
         pts = [[float(x), float(y)] for x, y in reg.corner_positions()]
-        if len(pts) == len(reg.ref_points):
+        # two corners only (top view not showing the whole riser): no four corners to give back
+        if len(pts) == len(reg.ref_points) and reg.two_corners is None:
             if reg.use_3d:
                 result["points_3d"] = [{"name": name, "plate_mm": [float(u), float(v), float(w)], "px": px}
                                        for (name, (u, v)), w, px in zip(reg.ref_points, reg.ref_heights, pts)]

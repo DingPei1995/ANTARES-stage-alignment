@@ -29,6 +29,7 @@ class CachedPhoto:
     plate: str | None = None  # plate key (plate photos)
     corners: list[tuple[float, float]] = field(default_factory=list)  # clicked points (plate photos)
     use_3d: bool = False
+    two_corners: tuple[int, int] | None = None  # top view showing two neighbouring corners only (their indices)
     h: np.ndarray | None = None  # plate -> photo homography of the sample-area plane (plate photos)
 
     @property
@@ -73,11 +74,14 @@ class PhotoCache:
         return entry
 
     def remember_registration(self, source: str, plate: str | None, corners, use_3d: bool,
-                              h: np.ndarray | None) -> CachedPhoto | None:
-        """A plate photo and the points clicked on it (with the registration they give)."""
+                              h: np.ndarray | None, two_corners: tuple[int, int] | None = None) -> CachedPhoto | None:
+        """A plate photo and the points clicked on it (with the registration they give). Two-corner mode: the two
+        corners, then the point of each side edge (None: that edge is not on the photo)."""
         entry = self.add(PLATE, source)
         if entry is not None:
-            entry.plate, entry.corners, entry.use_3d = plate, [tuple(map(float, c)) for c in corners], bool(use_3d)
+            entry.plate, entry.use_3d = plate, bool(use_3d)
+            entry.corners = [None if c is None else tuple(map(float, c)) for c in corners]
+            entry.two_corners = None if two_corners is None else tuple(two_corners)
             entry.h = None if h is None else np.array(h, float)
         return entry
 

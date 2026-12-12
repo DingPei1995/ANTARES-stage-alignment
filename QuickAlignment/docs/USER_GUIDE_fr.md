@@ -173,19 +173,20 @@ En vue de dessus, après *Open photo…* une fenêtre s'ouvre pour trouver les q
 ![Trouver les coins de la rehausse](images/guide/photo_find_riser.png)
 
 1. **Tourner la photo jusqu'à ce que la plaquette soit droite** (languette en haut, ses bords le long des lignes
-   pointillées) : faire tourner la **poignée ronde** au-dessus de la photo, comme dans un éditeur de diapositives ;
-   Maj pour des pas de 15°. L'angle peut aussi être tapé en haut.
-2. **Tracer un cadre serré autour de la rehausse** (la zone d'échantillons) : chaque côté quelques pixels hors de son
-   bord. Le bord est cherché juste à l'intérieur de la ligne du cadre, comme le bord le plus fort qui reste droit
+   pointillées) : **faire glisser sur la photo**, comme on tourne un bouton ; Maj pour des pas de 15°. L'angle peut
+   aussi être tapé en haut.
+2. Appuyer sur **Draw box**, puis **tracer un cadre serré autour de la rehausse** (la zone d'échantillons) : chaque côté
+   quelques pixels hors de son bord. Le bord est cherché juste à l'intérieur de la ligne du cadre, comme le bord le plus fort qui reste droit
    sur toute la longueur du côté. La peinture, les échantillons et les fils ne le trompent donc pas. Le contour de la
    plaquette hors du cadre et les bords d'un échantillon plus à l'intérieur sont exclus.
 3. Au relâchement les coins sont trouvés (à une fraction de pixel sur les photos testées) et dessinés en vert,
-   numérotés dans l'ordre des clics. Les vérifier par rapport aux bords de la rehausse (molette = zoom).
+   numérotés dans l'ordre des clics ; glisser sur la photo la tourne de nouveau, et le bouton devient **Redraw box**.
+   Vérifier les coins par rapport aux bords de la rehausse (molette = zoom).
    - **Use these corners** : la fenêtre se ferme et les coins sont placés sur la photo, où le modèle est recalé comme
      avec des coins cliqués. Y faire glisser un coin pour le corriger, ou **Discard found corners** pour cliquer les
      quatre coins à la main. *Find corners from a box…* rouvre la fenêtre.
-   - **Redraw box**, un autre cadre tracé, ou une nouvelle rotation de la photo : le cadre et les coins trouvés sont
-     effacés.
+   - **Redraw box** (puis tracer un nouveau cadre), ou une nouvelle rotation de la photo : le cadre et les coins
+     trouvés sont effacés.
    - **Cancel** : la fenêtre se ferme sans coins ; ils se cliquent alors comme à l'étape 1 ci-dessous.
 
 Si aucune rehausse n'est trouvée dans le cadre, la fenêtre le dit : vérifier que la plaquette est droite, puis tracer

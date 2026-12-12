@@ -406,97 +406,92 @@ def test_two_corner_registration(app, tmp_path):
 
 # -- top view: the corners found from a box drawn around the riser (riser_finder.py) --------------------------------
 
+def _mouse_drag(app, view, points, modifiers=None):
+    """Press at points[0], move through the others, release at the last (viewport pixels)."""
+    QtGui = qt.QtGui
+    mod = modifiers if modifiers is not None else Qt.NoModifier
+    vp = view.viewport()
+
+    def send(kind, p, buttons):
+        app.sendEvent(vp, QtGui.QMouseEvent(kind, QtCore.QPointF(*p), Qt.LeftButton, buttons, mod))
+
+    send(QtCore.QEvent.MouseButtonPress, points[0], Qt.LeftButton)
+    for p in points[1:]:
+        send(QtCore.QEvent.MouseMove, p, Qt.LeftButton)
+    send(QtCore.QEvent.MouseButtonRelease, points[-1], Qt.NoButton)
+
+
+def _vp(view, scene_point):
+    p = view.mapFromScene(scene_point)
+    return (p.x(), p.y())
+
+
 def test_riser_finder_turn_and_box(app):
-    """Turn the photo upright with the rotation handle, drag a box around the riser: the corners are found and drawn;
-    the user confirms (Use these corners), redraws, or cancels."""
+    """A drag on the photo turns it (Shift: 15° steps); "Draw box" makes the next drag a box around the riser; the
+    corners found are drawn; "Redraw box", "Use these corners", "Cancel"."""
     from quickalignment.ui.riser_finder import RiserFinderDialog
     from test_riser_edges import REAL_RISER
     rgb = np.asarray(__import__("PIL.Image", fromlist=["Image"]).open(REAL_PHOTO).convert("RGB"))
     f = RiserFinderDialog(rgb)
-    assert not hasattr(f, "slider") and not hasattr(f, "manual_btn")
-    assert not f.use_btn.isEnabled() and not f.redraw_btn.isEnabled()
-    # the handle sits above the middle of the photo's top edge and turns with it
-    h, w = rgb.shape[:2]
-    centre = f.item.mapToScene(f.item.transformOriginPoint())
-    assert f.handle.pos().x() == pytest.approx(centre.x()) and f.handle.pos().y() < f.item.sceneBoundingRect().top()
-    # dragged to the right of the centre: a quarter turn clockwise
-    f.set_angle(90.0)
-    knob = f.item.mapToScene(QtCore.QPointF(w / 2, -0.08 * h))
-    assert f.handle.pos().x() == pytest.approx(knob.x()) and f.handle.pos().x() > centre.x()
-    f.set_angle(-95.5)
-    assert f.item.rotation() == pytest.approx(-95.5) and f.spin.value() == pytest.approx(-95.5)
+    f.resize(1000, 900)
+    f.show()
+    app.processEvents()
+    assert not hasattr(f, "handle") and not hasattr(f, "redraw_btn") and not hasattr(f, "manual_btn")
+    assert f.box_btn.text() == "Draw box" and not f.box_btn.isChecked() and not f.use_btn.isEnabled()
+    # a drag a quarter of the way round the centre: the photo turns by 90° (no box)
+    c = f.item.mapToScene(f.item.transformOriginPoint())
+    r = 150.0
+
+    def at(deg):
+        return _vp(f.view, QtCore.QPointF(c.x() + r * np.cos(np.radians(deg)), c.y() + r * np.sin(np.radians(deg))))
+
+    _mouse_drag(app, f.view, [at(a) for a in np.linspace(-90, 0, 10)])
+    assert f.angle() == pytest.approx(90.0, abs=1.0) and f._box_item is None
+    _mouse_drag(app, f.view, [at(-90), at(-70)], Qt.ShiftModifier)  # about +20°: in 15° steps
+    assert f.angle() % 15 == pytest.approx(0.0, abs=1e-6) and f.angle() != pytest.approx(90.0, abs=1.0)
     f.spin.setValue(170.0)  # typed
-    assert f.angle() == pytest.approx(170.0)
+    assert f.angle() == pytest.approx(170.0) and f.item.rotation() == pytest.approx(170.0)
     f.set_angle(190.0)  # brought into -180 .. 180
     assert f.angle() == pytest.approx(-170.0)
+    # upright: the riser's top edge along x
     top = np.degrees(np.arctan2(*(REAL_RISER[1] - REAL_RISER[0])[::-1]))
-    f.set_angle(-top)  # upright: the riser's top edge along x
-    scene = np.array([[f.item.mapToScene(QtCore.QPointF(x, y)).x(), f.item.mapToScene(QtCore.QPointF(x, y)).y()]
-                      for x, y in REAL_RISER])
-    x0, y0 = scene.min(axis=0) - 6
-    x1, y1 = scene.max(axis=0) + 6
-    box = f.box_from_scene(x0, y0, x1, y1)
-    assert np.degrees(box.angle) == pytest.approx(top, abs=0.05)  # the angle is set to 0.1°
-    f.view.dragged.emit(x0, y0, x1, y1)  # released: found and drawn, the window stays open
-    assert f.result() != QtWidgets.QDialog.Accepted and f.corners is not None and len(f._marks) == 4
-    assert np.linalg.norm(f.corners - REAL_RISER, axis=1).max() < 2.0
-    assert f.use_btn.isEnabled() and f.redraw_btn.isEnabled() and "Use these corners" in f.status.text()
-    f.redraw_btn.click()  # redraw: box and corners gone
-    assert f.corners is None and f._box_item is None and f._marks == [] and not f.use_btn.isEnabled()
-    f.view.dragged.emit(x0, y0, x1, y1)
-    f.set_angle(f.angle() + 1.0)  # turning again also removes the box
-    assert f.corners is None and not f.use_btn.isEnabled()
     f.set_angle(-top)
+    scene = [f.item.mapToScene(QtCore.QPointF(x, y)) for x, y in REAL_RISER]
+    x0, y0 = min(p.x() for p in scene) - 6, min(p.y() for p in scene) - 6
+    x1, y1 = max(p.x() for p in scene) + 6, max(p.y() for p in scene) + 6
+    assert np.degrees(f.box_from_scene(x0, y0, x1, y1).angle) == pytest.approx(top, abs=0.05)  # set to 0.1°
+    # Draw box: the drag draws a box, the corners are found and drawn, the drag turns the photo again
+    f.box_btn.click()
+    assert f.box_btn.isChecked() and f.view.drag_enabled
+    _mouse_drag(app, f.view, [_vp(f.view, QtCore.QPointF(x0, y0)), _vp(f.view, QtCore.QPointF(x1, y1))])
+    angle = f.angle()
+    assert f._box_item is not None and f.corners is not None and len(f._marks) == 4
+    assert np.linalg.norm(f.corners - REAL_RISER, axis=1).max() < 2.5  # the box went through screen pixels
+    assert not f.box_btn.isChecked() and f.box_btn.text() == "Redraw box" and f.use_btn.isEnabled()
+    assert f.result() != QtWidgets.QDialog.Accepted and "Use these corners" in f.status.text()
+    # Redraw box: box and corners removed, the next drag draws a box
+    f.box_btn.click()
+    assert f.box_btn.isChecked() and f.corners is None and f._box_item is None and not f.use_btn.isEnabled()
+    assert f.box_btn.text() == "Draw box" and f.angle() == angle
+    _mouse_drag(app, f.view, [_vp(f.view, QtCore.QPointF(x0, y0)), _vp(f.view, QtCore.QPointF(x1, y1))])
+    assert f.corners is not None
+    f.set_angle(f.angle() + 1.0)  # turning again also removes the box
+    assert f.corners is None and not f.use_btn.isEnabled() and f.box_btn.text() == "Draw box"
+    f.set_angle(-top)
+    f.box_btn.click()
     f.view.dragged.emit(x0, y0, x1, y1)
     f.use_btn.click()  # confirmed
-    assert f.result() == QtWidgets.QDialog.Accepted and f.corners is not None
+    assert f.result() == QtWidgets.QDialog.Accepted and np.linalg.norm(f.corners - REAL_RISER, axis=1).max() < 2.0
     # a box with no riser: said, nothing to confirm
     g = RiserFinderDialog(np.full((200, 200, 3), 100, np.uint8))
+    g.box_btn.click()
     g.view.dragged.emit(20.0, 20.0, 180.0, 180.0)
     assert g.corners is None and not g.use_btn.isEnabled() and "No riser found" in g.status.text()
+    g.box_btn.click()
     g.view.dragged.emit(20.0, 20.0, 25.0, 25.0)
     assert "too small" in g.status.text()
     g.cancel_btn.click()
     assert g.result() == QtWidgets.QDialog.Rejected
-
-
-def test_rotation_handle_drag(app):
-    """Dragging the handle around the centre turns the photo (Shift: 15° steps)."""
-    from quickalignment.ui.riser_finder import RiserFinderDialog
-    f = RiserFinderDialog(np.full((300, 400, 3), 100, np.uint8))
-    f.resize(800, 700)
-    f.show()
-    app.processEvents()
-    centre = f.item.mapToScene(f.item.transformOriginPoint())
-
-    class Event:  # what the handle reads from a scene mouse event
-        def __init__(self, pos=QtCore.QPointF(), shift=False):
-            self._pos, self._mod = pos, (Qt.ShiftModifier if shift else Qt.NoModifier)
-
-        def scenePos(self):
-            return self._pos
-
-        def modifiers(self):
-            return self._mod
-
-        def accept(self):
-            pass
-
-    def drag_to(angle_deg, shift=False):
-        a = np.radians(angle_deg - 90.0)  # the handle points up at 0°
-        f.handle.mouseMoveEvent(Event(QtCore.QPointF(centre.x() + 200 * np.cos(a), centre.y() + 200 * np.sin(a)),
-                                      shift))
-
-    f.handle.mousePressEvent(Event())
-    assert f.dragging
-    drag_to(32.3)
-    assert f.angle() == pytest.approx(32.3, abs=0.06)
-    drag_to(37.0, shift=True)
-    assert f.angle() == pytest.approx(30.0)
-    drag_to(-120.0)
-    assert f.angle() == pytest.approx(-120.0, abs=0.06)
-    f.handle.mouseReleaseEvent(Event())
-    assert not f.dragging
 
 
 def test_open_photo_finds_corners_then_correct_or_discard(app, monkeypatch):

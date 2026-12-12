@@ -119,8 +119,16 @@ sample area (gating plate: 11 × 10.5 mm above the contact block).
 
 ### Samples from a photo
 
-Instead of drawing, the samples can be found on a photo of the plate taken from straight above (sample side; a phone
-photo is fine). Press **From photo…**:
+Instead of drawing, the samples can be found on a photo of the plate (sample side; a phone photo is fine). Press
+**From photo…**. The program first asks whether the photo is a **top view** (taken from straight above) or taken **at an
+angle**, and opens the window for that case:
+
+![Is the plate photo a top view?](images/guide/photo_question.png)
+
+- **Top view**: the four corners of the riser register the photo (steps below). If the photo does not show the whole
+  riser, see [Top view showing only part of the riser](#top-view-showing-only-part-of-the-riser).
+- **At an angle**: the four riser corners, then at least two other corners of the plate; see
+  [Photo at an angle](#photo-at-an-angle).
 
 ![Samples from a photo](images/guide/photo_dialog.png)
 
@@ -132,13 +140,6 @@ photo is fine). Press **From photo…**:
    to refine. *Undo last point* (Ctrl+Z) removes the last one, *Clear all points* starts again.
 2. The photo is mapped onto the plate model (right view, blue outlines). Check that the outlines lie on the plate.
    The cursor shows plate coordinates (x, y in mm) in the right view and on the photo.
-   **3D correction (optional, off by default).** Four corners map the plane of the sample area exactly, from any
-   angle. On a photo that is clearly not taken from straight above, things at other heights (a thick sample, the back
-   plate) appear shifted. Tick **3D correction** before clicking: the program then asks for eight points at two
-   heights (the four sample-area corners on the riser, then the two top corners of the back plate and the two top
-   corners of the tab, 1.1 mm above the back face), fits a camera model to them and corrects the perspective at every
-   height; the back plate outline is then drawn at its own height, and the instruction line gives how well the points
-   fit (rms in pixels). For a photo from about straight above leave it off.
 3. **Draw a box on each sample** in the right view (*Draw box on plate model*, on by default): drag from one corner of
    the sample to the opposite one, on the photo now lying under the plate model (*photo opacity* fades it). Boxes are
    rounded to 0.05 mm. A click selects a box (Ctrl + click: several); **Delete selected** (or Del) removes it,
@@ -158,6 +159,46 @@ Stage & Optics tab corrects the rest. Everything runs on the computer, nothing i
 wider back plate below it. A worn or rounded corner is placed where the two straight edges, extended, meet. Check in
 the right view that the blue outline follows the riser edges and the back plate all round: if one corner is off, the
 whole plate is distorted.
+
+#### Top view showing only part of the riser
+
+When the photo is taken from straight above but does not show the whole riser (a close-up, a microscope at low
+magnification), press **Riser not all on the photo?…** and click, on the drawing of the riser, the **two neighbouring
+corners** that are on the photo (the two ends of one edge; opposite corners are refused). Back in the window, click
+them on the photo in the order **1, 2**: while you place point 2 a dashed line follows the cursor from point 1, so it
+can be laid along the edge first.
+
+![Top view with two riser corners](images/guide/photo_two_corners.png)
+
+The two **side edges** that start at these corners are then drawn on the photo (orange, dashed), each with a point
+**a**, **b**, placed where the two corners predict the edge; the blue outline shows the whole riser. If the outline or
+a side edge does not follow the riser on the photo, drag **a** or **b** onto the real edge (anywhere along it: only
+its distance across the edge counts) or drag the corners. The photo is turned, scaled and shifted (never distorted)
+so that the corners and the edge points agree as well as possible (least squares); the instruction line gives how well
+they agree (µm rms, *Large: check the points* above 50 µm). A point you dragged stays where you put it; the others
+follow the corners. **Back to 4 corners** returns to the usual four corners.
+
+This only works for a photo really taken from above (a camera on a stand or the microscope): a tilt of a few degrees
+is not corrected and moves the positions by up to about 0.1 mm at the far end of the riser.
+
+#### Photo at an angle
+
+Four corners map the plane of the riser top exactly, from any angle, but on an oblique photo things at other heights
+(a thick sample, the back plate) appear shifted (by about h·tan θ, e.g. 0.4 mm for 0.5 mm at 40°). For such a photo
+answer **At an angle**: after the four riser corners, mark **at least two other corners of the plate** at other heights,
+each **first on the photo, then on the plate model** (right view). Only the known plate corners can be picked on the
+model: back plate, tab, chamfer ends, tab shoulders, contact block; they are the small **grey circles** (their names
+and heights in the tooltips), and a click picks the nearest one not used yet. The pairs are numbered 5, 6, … (magenta)
+on both views; before the second view is clicked, a new click on the photo moves the point. *Undo last point* removes
+the model point of the last pair, then its photo point; *Clear corner pairs* removes them all (the riser corners stay).
+
+![Photo at an angle](images/guide/photo_angle.png)
+
+With two pairs or more a camera model is fitted to all the points; it corrects the perspective at every height (the
+back plate outline is then drawn at its own height), and the instruction line gives how well the points fit (rms and
+worst pair, in pixels). Until then only the riser top plane is registered. More pairs average the clicking errors.
+The sample height **H** must still be entered: one photo cannot measure it, and an error in H moves the positions by
+about ΔH·tan θ.
 
 #### Tab 2: devices from a second photo
 
@@ -450,6 +491,16 @@ reference.
    50 µm); and, with **Correct SN** ticked, SN, ST, SZ and the optic that put it on the analyzer focus. A position
    out of range or where the plate would touch something is written in red.
 4. **Sample seen off the piezo centre**, as in the Rotate sample tab (no *Send* button: the tab stays on its own).
+
+**Save the sample found as a sample configuration.** Once the sample is found (step 1 filled in: on the beam, in
+focus), **Save as sample configuration…** (under step 1) asks for its name and saves a sample configuration (a session
+file, as *Save*) with this sample on the plate, at the plate position x, y and height H that the optic position in
+focus gives (the same estimate as step 3), and the motor positions of step 1. When the plate already has samples, it
+asks whether to add the new one to them or to make a configuration of this sample only. The new session is then the
+one in use: the window goes to **Stage && Optics** with the sample chosen as target, so *Rotate sample*, *Fine tunings
+by ZPS/CPS* and the anti-collision readouts work on it as on a prepared plate (as the Beamtime Assistant of ANTARES-srv
+does after *Read the motors now*). Its x, y and H are the estimate of this tab: correct them with *Found here* once the
+sample is centred.
 
 Beyond SRz ±15° the result also reminds that the copper braid can pull the stage (see the Rotate sample tab, step 7).
 Here the sample is located by the optic anyway: enter the position where it is found in focus and its optic position

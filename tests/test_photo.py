@@ -4,7 +4,7 @@ import pytest
 from quickalignment.core.geometry import GATING_PLATE, STANDARD_PLATE
 from quickalignment.alignment.photo import (
     apply_homography, check_corners, corner_points, detect_samples, homography, label_regions, plate_view_bounds,
-    rectify, rgb_to_lab,
+    rect_corners, rectify, rgb_to_lab,
 )
 
 SAMPLES = [  # (u0, v0, u1, v1), RGB
@@ -152,3 +152,76 @@ def test_line_transform():
         line_transform([(0, 0), (0, 0)], line_mm, photo, plate)
     with pytest.raises(ValueError):
         line_transform(line_px, line_mm, [(1, 1), (1, 1)], plate[:2])
+
+
+# -- top view with two corners of the sample area only --------------------------------------------------------------
+
+def _similarity(angle_deg=15.0, px_per_mm=40.0, shift=(500.0, 420.0)):
+    """Plate mm -> photo px of a photo from straight above (not mirrored: image y down, plate v up)."""
+    a = px_per_mm * np.exp(1j * np.radians(angle_deg))
+    return np.array([[a.real, a.imag, shift[0]], [a.imag, -a.real, shift[1]], [0, 0, 1.0]])
+
+
+def test_adjacent_pair_and_side_edges():
+    from quickalignment.alignment.photo import adjacent_pair, side_edges
+    assert adjacent_pair(0, 1) == (0, 1) and adjacent_pair(1, 0) == (0, 1) and adjacent_pair(0, 3) == (3, 0)
+    with pytest.raises(ValueError):
+        adjacent_pair(0, 2)  # opposite corners
+    rect = STANDARD_PLATE.riser_bounds()
+    u0, v0, u1, v1 = rect
+    left, right = side_edges(rect, (0, 1))  # top edge clicked: the side edges go down from its ends
+    assert left.corner == (u0, v1) and left.direction == (0.0, -1.0) and left.length == pytest.approx(v1 - v0)
+    assert right.corner == (u1, v1) and right.direction == (0.0, -1.0)
+    a, b = side_edges(rect, (1, 2))  # right edge clicked: the side edges go left
+    assert a.corner == (u1, v1) and a.direction == (-1.0, 0.0) and b.corner == (u1, v0)
+    assert a.length == pytest.approx(u1 - u0)
+
+
+def test_two_corner_transform_recovers_a_top_view():
+    from quickalignment.alignment.photo import edge_handle, side_edges, two_corner_transform
+    rect = STANDARD_PLATE.riser_bounds()
+    h = _similarity()
+    corners = [p for _, p in rect_corners(rect)][:2]
+    px = apply_homography(h, corners)
+    t, rms, res = two_corner_transform(px, corners)
+    assert rms < 1e-9 and len(res) == 2
+    assert np.allclose(t / t[2, 2], np.linalg.inv(h) / np.linalg.inv(h)[2, 2])
+    # the side-edge points: on the edges, inside the photo; with them the fit is the same and agrees exactly
+    edges = side_edges(rect, (0, 1))
+    handles = [edge_handle(h, e, (900, 1000)) for e in edges]
+    assert all(p is not None and 0 < p[0] < 1000 and 0 < p[1] < 900 for p in handles)
+    t2, rms2, res2 = two_corner_transform(px, corners, handles, edges)
+    assert rms2 < 1e-9 and len(res2) == 4 and np.allclose(t2, t)
+    # a point anywhere along an edge gives the same condition
+    q = apply_homography(h, [(edges[0].corner[0], edges[0].corner[1] - 2.0)])
+    assert two_corner_transform(px, corners, [q[0], handles[1]], edges)[1] < 1e-9
+
+
+def test_two_corner_edges_reduce_the_error_of_a_badly_clicked_corner():
+    from quickalignment.alignment.photo import side_edges, two_corner_transform
+    rect = STANDARD_PLATE.riser_bounds()
+    h = _similarity()
+    corners = [p for _, p in rect_corners(rect)][:2]
+    px = apply_homography(h, corners)
+    px[1] += (0.0, 12.0)  # second corner clicked 0.3 mm off, across the edge: the photo turns by ~1.6°
+    edges = side_edges(rect, (0, 1))
+    far = [apply_homography(h, [np.add(e.corner, 12.0 * np.asarray(e.direction))])[0] for e in edges]
+    test_pt = [(0.0, -6.0)]  # near the far end of the sample area
+    truth = apply_homography(h, test_pt)
+    err_2 = np.linalg.norm(apply_homography(np.linalg.inv(two_corner_transform(px, corners)[0]), test_pt) - truth)
+    t, rms, res = two_corner_transform(px, corners, far, edges)
+    err_e = np.linalg.norm(apply_homography(np.linalg.inv(t), test_pt) - truth)
+    assert err_e < 0.6 * err_2 and rms > 0.02  # better, and the residual shows the bad click
+
+
+def test_edge_handle_off_the_photo():
+    from quickalignment.alignment.photo import edge_handle, side_edges
+    rect = STANDARD_PLATE.riser_bounds()
+    left = side_edges(rect, (0, 1))[0]  # goes down from the top left corner
+    top = rect[3]
+    h = _similarity(angle_deg=0.0, shift=(500.0, 100.0 + 40.0 * top))  # top edge at row 100, 40 px/mm
+    x, y = edge_handle(h, left, (300, 1000))  # the photo ends at row 300: 4.9 mm of the edge on it
+    assert x == pytest.approx(500.0 + 40.0 * rect[0]) and 200.0 < y < 300.0
+    assert edge_handle(h, left, (1000, 1000))[1] == pytest.approx(100.0 + 0.75 * 40.0 * (rect[3] - rect[1]))
+    h_low = _similarity(angle_deg=0.0, shift=(500.0, 297.0 + 40.0 * top))  # corner at the bottom border
+    assert edge_handle(h_low, left, (300, 1000)) is None

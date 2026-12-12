@@ -38,18 +38,21 @@ def main(argv: list[str] | None = None) -> int:
     args = p.parse_args(sys.argv[1:] if argv is None else argv)
 
     from .photo_dialog import PhotoImportDialog
+    from ..alignment.photo import reference_points_3d
 
     app = QtWidgets.QApplication.instance() or QtWidgets.QApplication(sys.argv[:1])  # noqa: F841
     install_excepthook("QuickAlignment – manual annotation")
     layout = SampleLayout.from_dict(read_json(args.layout))
-    dialog = PhotoImportDialog(layout.plate, args.height, [s.name for s in layout.samples])
+    pts3d = _points(args.points_3d)
+    # the assistant's photo was registered at an angle: the window for a photo at an angle
+    dialog = PhotoImportDialog(layout.plate, args.height, [s.name for s in layout.samples], top_view=not pts3d)
     dialog.setWindowTitle("Samples from a photo — manual annotation (OK sends the result back to the assistant)")
     if not dialog.load_photo(args.photo):
         return 1
-    pts3d = _points(args.points_3d)
-    if pts3d:
-        dialog.use_3d.setChecked(True)
-        dialog.set_corners(pts3d)
+    if pts3d:  # the points of reference_points_3d, in order: the 4 riser corners, then plate corners to pair
+        dialog.set_corners(pts3d[:4])
+        others = [xyz for _, xyz in reference_points_3d(layout.plate)[4:]]
+        dialog.reg.set_pairs(list(zip(others, pts3d[4:])))
     elif args.corners:
         dialog.set_corners(_points(args.corners))
     # started from a background process (the assistant's server): bring the window to the front
@@ -65,10 +68,13 @@ def main(argv: list[str] | None = None) -> int:
         # session's photo matches the samples measured here.
         reg = dialog.reg
         pts = [[float(x), float(y)] for x, y in reg.corner_positions()]
-        if len(pts) == len(reg.ref_points):
+        # two corners only (top view not showing the whole riser): no four corners to give back
+        if len(pts) == len(reg.ref_points) and reg.two_corners is None:
             if reg.use_3d:
                 result["points_3d"] = [{"name": name, "plate_mm": [float(u), float(v), float(w)], "px": px}
                                        for (name, (u, v)), w, px in zip(reg.ref_points, reg.ref_heights, pts)]
+                result["points_3d"] += [{"name": name, "plate_mm": [float(c) for c in xyz], "px": [float(x), float(y)]}
+                                        for name, xyz, (x, y) in reg.pair_list()]
             else:
                 result["corners_px"] = pts
     write_json(args.out, result)

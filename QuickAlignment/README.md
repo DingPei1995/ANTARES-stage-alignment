@@ -49,9 +49,13 @@ y up, front view (sample side) with the tab up), not motor positions; the plate 
 - *Status* column: `ok`, or what is wrong with the placement (outside the sample area / substrate, overlapping).
 - wheel = zoom, middle drag = pan, right click = whole plate again
 - **From photo…** (`src/quickalignment/alignment/photo.py`): samples found on a photo of the
-  plate taken from above (sample side). The four sample area corners are numbered in the plate model (next one in
-  red) and clicked in that order on the photo; a homography maps the photo onto the plate model (cursor read-out in
-  plate mm). The samples are boxes the user draws on the plate model over the mapped photo (rounded to 0.05 mm), then
+  plate (sample side). It first asks whether the photo is a top view or taken at an angle (`ask_top_view` in
+  `ui/plate_editor.py`) and opens the window for that case. Top view: the four sample area corners are numbered in
+  the plate model (next one in red) and clicked in that order on the photo; a homography maps the photo onto the plate
+  model (cursor read-out in plate mm). A top view that does not show the whole riser (*Riser not all on the photo?*):
+  two neighbouring corners, then a point on each of the two side edges starting at them (placed by the program,
+  dragged onto the real edges by the user); rotation + scale + shift fitted by least squares
+  (`two_corner_transform`). The samples are boxes the user draws on the plate model over the mapped photo (rounded to 0.05 mm), then
   deletes / merges; finding them by colour (`detect_samples`, CIELAB ΔE) is left to the agent (`align_detect_samples`).
   H is entered by the user (not visible from above). Photos used while the program runs are kept with their points
   (*recent photos…*, `ui/photo_cache.py`). Tab 2 (`src/quickalignment/ui/device_match.py`): devices located on a second photo
@@ -60,9 +64,9 @@ y up, front view (sample side) with the tab up), not motor positions; the plate 
   point pairs marked on both set the scale and the shift by least squares
   (`line_transform` in `alignment/photo.py`: rotation + scale + shift only, the photo is never distorted, more pairs
   average the clicking errors; residual per pair shown); devices have no height and are added to the sample they
-  lie on. Optional **3D correction** (off by default) for oblique photos: 8 points at two heights (sample-area
-  corners, back plate and tab top corners) give a camera model (`camera_matrix` in `alignment/photo.py`) that corrects
-  the perspective at every height. Only numpy + Qt, everything local. Test photo: `tests/data/gating_plate_photo.jpg` (repository root) (SampleA, gating plate).
+  lie on. Photo at an angle: the four sample-area corners, then at least two plate corners at other heights (back
+  plate, tab, chamfer, contact block: `reference_points_3d`), each clicked on the photo and then picked on the plate
+  model, give a camera model (`camera_matrix` in `alignment/photo.py`) that corrects the perspective at every height. Only numpy + Qt, everything local. Test photo: `tests/data/gating_plate_photo.jpg` (repository root) (SampleA, gating plate).
 - **Device from photo…**: devices added to a substrate already on the plate from a device photo, matched (same direction,
   then point pairs) on the substrate edges / corners and the devices already on it (or on a plate photo registered earlier in the run);
   `DeviceFromPhotoDialog` in `ui/device_match.py`.
@@ -155,7 +159,10 @@ position after the rotation is computed about it (`rotation.relocate(..., point=
 the out-of-range and anti-collision checks, and the piezo step 4 (without *Send*). The tab reads only the
 configuration and the plate mounted: no samples, no *Fine tunings by ZPS/CPS* plate offset, and changes nothing in the other tabs.
 It is an estimate: an error δ of the optics reference moves the point by δ along the beam (Cav, 2026-11-14: 0.12 mm
-from the full prediction, which was found within 27 µm).
+from the full prediction, which was found within 27 µm). *Save as sample configuration…* (main window
+`save_found_sample`): the sample found as a sample of the plate at that point (optionally added to the samples already
+drawn), saved as a session and then used, so Stage & Optics and Rotate sample work on it (as ANTARES-srv's Beamtime
+Assistant does after *Read the motors now*).
 
 ![Quick sample rotation tab](docs/images/guide/quick_rotation_tab.png)
 

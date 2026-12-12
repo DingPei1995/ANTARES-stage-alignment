@@ -1,4 +1,4 @@
-# Open issues (as of 2026-12-10)
+# Open issues (as of 2026-12-12)
 
 Chinese version: [`ISSUES_OPEN_zh.md`](ISSUES_OPEN_zh.md)
 
@@ -68,6 +68,18 @@ measurement; **low** = long-term plan or documentation.
   - add a circle / line-fit point-pair function to the program?
   - measure the working distance L of the microscope to estimate the perspective term?
 - Meanwhile: after finding a device in SPEM, write its position back; the beam-measured position is used from then on.
+- 2026-12-12 (M12-12): the plate window has a top-view mode with two riser corners whose side edges are fitted as lines
+  (a step towards the line-fit pairs above, for the plate photo only); for a microscope photo the magnification of a
+  plane h higher (1 + h/L) is the main error there: still to measure L.
+
+### 19. Plate photo modes of 12-12 not yet tried on real photos — medium
+- Source: M12-12.
+- State: the top view with two riser corners (side edges a, b) and the photo at an angle (4 riser corners + at least
+  2 plate corners picked on the model, camera model) are tested on synthetic photos and the gating plate photo of the
+  tests only. Expected (simulation, 100 px/mm, σ 1.5 px): two corners 18–24 µm from straight above, about 0.1 mm with
+  a few degrees of tilt; at an angle 25 µm at 40° with H known.
+- To do: one phone photo of each kind of a plate with known positions (or with devices found by the beam), compare;
+  check the lens distortion of the phone at the plate's place in the frame.
 
 ### 7. Thickness of the 11-17 test sample — low
 - Source: R11-17 §5.2 (test T9).

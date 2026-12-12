@@ -611,6 +611,46 @@ def test_quick_sample_rotation_tab(window):
     panel.compute()
     assert panel.located is None and panel.result is None and "check the positions" in panel.locate_label.text()
 
+def test_quick_rotation_saves_the_sample_found(window, monkeypatch, tmp_path):
+    """Quick sample rotation, Save as sample configuration…: the sample found (on the beam, in focus) becomes a
+    sample of the plate at the point the optic focus gives, in a session saved to a file and then used (as
+    ANTARES-srv's Beamtime Assistant does after Read the motors now)."""
+    from quickalignment.core.session import Session
+    win, panel, st = window, window.quick_rotation, window.stage
+    model, cal = panel.model(), st.calibration()
+    point = (1.2, -2.5, model.plate.total_thickness + 0.31)
+    m = model.motors_for_target(*point, srn=120, srz=0)
+    panel.measured.set_value(m)
+    panel.measured_optic.setValue(cal.position_for_focus(model, model.beam_position(m, *point)))
+    path = tmp_path / "found.json"
+    monkeypatch.setattr(win, "ask_found_sample", lambda default: ("Flake A", False))
+    monkeypatch.setattr(win, "ask_save_path", lambda default: str(path))
+    assert panel.save_btn.text() == "Save as sample configuration…"
+    panel.save_btn.click()
+    saved = Session.load(str(path))
+    s, = saved.layout.samples
+    assert s.name == "Flake A" and (s.u, s.v, s.height) == pytest.approx((1.2, -2.5, 0.31), abs=1e-4)
+    assert saved.motors.st == pytest.approx(m.st, abs=1e-4)
+    # it is the session in use, Stage & Optics on it
+    assert [x.name for x in win.editor.layout_model.samples] == ["Flake A"] and win._path == str(path)
+    assert win.tabs.currentWidget() is st and st.target_combo.currentText() == "Flake A"
+    assert "Flake A" in win.statusBar().currentMessage()
+    # again, added to the samples already there (the same name made unique)
+    monkeypatch.setattr(win, "ask_found_sample", lambda default: ("Flake A", True))
+    monkeypatch.setattr(win, "ask_save_path", lambda default: str(tmp_path / "two.json"))
+    win.save_found_sample()
+    assert [x.name for x in win.editor.layout_model.samples] == ["Flake A", "Flake A_1"]
+    # not saved: cancelled, or the focus is not on the plate
+    monkeypatch.setattr(win, "ask_found_sample", lambda default: None)
+    assert win.save_found_sample() is None
+    warned = []
+    monkeypatch.setattr(QtWidgets.QMessageBox, "warning", lambda *a, **k: warned.append(a[2]))
+    monkeypatch.setattr(win, "ask_found_sample", lambda default: ("B", False))
+    panel.measured_optic.setValue(panel.measured_optic.value() + 500.0)
+    assert win.save_found_sample() is None and "Not saved" in warned[0]
+    assert len(win.editor.layout_model.samples) == 2
+
+
 def test_custom_plate_dialog_and_focus(window, monkeypatch):
     from quickalignment.core.geometry import custom_plate
     from quickalignment.ui.plate_choice import PlateChoiceDialog

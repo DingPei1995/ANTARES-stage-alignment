@@ -364,6 +364,51 @@ def calibration_shots(app, store: CalibrationStore) -> None:
     win.close()
 
 
+def photo_mode_shots(app) -> None:
+    """Samples from a photo: the question asked first, a top view showing two riser corners only (synthetic photo
+    of the tests), and a photo at an angle (the gating plate photo: riser corners, then plate corners paired)."""
+    from quickalignment.core.geometry import GATING_PLATE
+    from quickalignment.alignment.photo import apply_homography, reference_points_3d
+    from quickalignment.ui.photo_dialog import PhotoImportDialog
+    from quickalignment.ui.plate_editor import top_view_question
+
+    sys.path.insert(0, str(HERE / "tests"))
+    from test_photo_dialog import REAL_CORNERS, REAL_PHOTO, _top_view_photo
+
+    box, _, _ = top_view_question()
+    box.show()
+    save(box, "photo_question", app)
+    box.close()
+
+    img, h = _top_view_photo()
+    two = PhotoImportDialog(STANDARD_PLATE, 0.525)
+    two.resize(1400, 760)
+    two.show()
+    two.set_photo(img)
+    two.file_label.setText("top view, top part of the riser only")
+    two.set_two_corners((0, 1))
+    two.set_corners(apply_homography(h, [p for _, p in two.reg.ref_points]))
+    settle(app)
+    two.reg.photo_view.fit()
+    two.reg.plate_view.fit()
+    save(two, "photo_two_corners", app)
+    two.close()
+
+    angle = PhotoImportDialog(GATING_PLATE, 0.525, top_view=False)
+    angle.resize(1400, 760)
+    angle.show()
+    angle.load_photo(str(REAL_PHOTO))
+    angle.file_label.setText(REAL_PHOTO.name)
+    angle.set_corners(REAL_CORNERS)
+    others = [xyz for _, xyz in reference_points_3d(GATING_PLATE)[4:8]]
+    angle.reg.set_pairs(list(zip(others, [(92, 203), (617, 333), (330, 68), (455, 80)])))
+    settle(app)
+    angle.reg.photo_view.fit()
+    angle.reg.plate_view.fit()
+    save(angle, "photo_angle", app)
+    angle.close()
+
+
 def main() -> int:
     USER_OUT.mkdir(parents=True, exist_ok=True)
     STAFF_OUT.mkdir(parents=True, exist_ok=True)
@@ -380,6 +425,7 @@ def main() -> int:
                 path.unlink()
         store = CalibrationStore(folder)
         quickalignment_shots(app, store)
+        photo_mode_shots(app)
         calibration_shots(app, store)
     return 0
 

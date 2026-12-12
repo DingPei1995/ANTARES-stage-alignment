@@ -481,17 +481,42 @@ def test_3d_correction_of_an_oblique_photo(api):
 
 
 def test_photo_window_3d_mode(qapp):
+    """Photo at an angle: the 4 riser corners, then plate corners marked on the photo and on the model."""
     from quickalignment.ui.photo_dialog import PhotoImportDialog
     from quickalignment.core.geometry import GATING_PLATE
-    dlg = PhotoImportDialog(GATING_PLATE, 0.525)
-    assert not dlg.use_3d.isChecked() and len(dlg.reg.ref_points) == 4  # off by default
+    from quickalignment.alignment.photo import reference_points_3d
+    dlg = PhotoImportDialog(GATING_PLATE, 0.525, top_view=False)
+    reg = dlg.reg
+    assert reg.use_3d and len(reg.ref_points) == 4 and not dlg.partial_btn.isVisibleTo(dlg)
+    assert dlg.clear_pairs_btn.isVisibleTo(dlg) and len(reg._choice_items) == len(reg.corner_choices())
     assert dlg.load_photo(str(PHOTO))
-    dlg.use_3d.setChecked(True)
-    assert len(dlg.reg.ref_points) == 8
-    dlg.set_corners(CORNERS + [(92, 203), (617, 333), (330, 68), (455, 80)])
-    assert dlg.reg.camera is not None and dlg.reg.camera_rms < 15 and dlg.reg.h is not None
-    dlg.use_3d.setChecked(False)
-    assert dlg.reg.camera is None and len(dlg.reg.ref_points) == 4
+    dlg.set_corners(CORNERS)
+    assert reg.h is not None and reg.camera is None and "Point 5" in dlg.instruction.text()
+    others = reference_points_3d(GATING_PLATE)[4:8]  # back plate top corners, tab top corners
+    px = [(92, 203), (617, 333), (330, 68), (455, 80)]
+    # clicked: photo, then the model; a click off any corner, or on one already used, is refused
+    reg._on_photo_click(*px[0])
+    assert len(reg.pairs) == 1 and not reg.pairs[0].done and "same corner 5" in dlg.instruction.text()
+    reg._on_photo_click(*px[0])  # a second click moves the unpaired point
+    assert len(reg.pairs) == 1
+    reg._on_plate_view_click(0.0, 0.0)  # middle of the riser: no corner near
+    assert not reg.pairs[0].done and "grey circle" in reg.camera_note
+    (name, (u, v, w)) = others[0]
+    reg._on_plate_view_click(u + 0.05, v - 0.05)  # near: picks the corner exactly
+    assert reg.pairs[0].done and reg.pairs[0].plate == (u, v, w) and reg.pairs[0].name == name
+    reg._on_photo_click(*px[1])
+    reg._on_plate_view_click(u, v)  # the same corner again: refused (the next one is too far)
+    assert not reg.pairs[1].done
+    assert reg.undo_corner() and len(reg.pairs) == 1  # the unpaired photo point goes
+    assert reg.camera is None and "1 of 2" in dlg.instruction.text()
+    # the others placed at once: camera model
+    reg.set_pairs([(xyz, p) for (_, xyz), p in zip(others, px)])
+    assert reg.camera is not None and reg.camera_rms < 15 and reg.h is not None and len(reg.pair_residuals) == 4
+    assert [n for n, _, _ in reg.pair_list()] == [n for n, _ in others]
+    assert "3D correction" in dlg.instruction.text()
+    assert reg.undo_corner() and not reg.pairs[-1].done  # the model point of the last pair
+    dlg.clear_pairs_btn.click()
+    assert reg.pairs == [] and reg.camera is None and len(reg.corners) == 4
 
 
 def test_manual_annotation_round_trip(api, tmp_path, monkeypatch, qapp):

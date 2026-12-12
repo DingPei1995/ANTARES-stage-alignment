@@ -172,7 +172,55 @@ used as a **prior**:
 - use the colour of the region only to break ties between parallel edges;
 - show the result, which the user can drag.
 
+## Box drawn on the plate turned upright: works
+
+The owner's procedure (`box_prior.py`, `evaluate_box.py`, `evaluate_box_results.txt`):
+
+1. **The user turns the photo so that the plate is upright** (tab up, its edges along x and y).
+2. **The user drags a box hugging the riser.**
+3. **The program, on each side of the box**, scores straight lines in a band from 3 px outside to 25 px inside the
+   box line, within ±5° of it. The score is the **median along the whole length** of the gradient across the line, so
+   a real edge is straight over its full length, while paint, samples and specks cover only parts of it. Lines within
+   6 px of a better one count as the same edge.
+4. **It keeps the strongest edge per side and refines it** to a fraction of a pixel. No proportions are used.
+
+The band does what no rule found before: the edges that won wrongly lie outside it. The plate outline lies outside the
+box, and the edge of a large sample tens of px inside. Simulated user: turn ±2° off, each side of the box 3–12 px
+outside the riser, 8 boxes per photo:
+
+| photo | all 4 corners within 2 px of the corners judged by eye | median deviation |
+|---|---|---|
+| plate mounted in the chamber | **100 %** | 0.1–0.2 px |
+| gating plate, tilted | **100 %** | 0.1–0.4 px |
+| box, middle plate | **100 %** | 0.0–0.2 px |
+| box, bottom-left plate (was 18–20 px off) | 0 % (88 % within 5 px) | 0.1–4.6 px |
+| gating plate photo of the tests (was 30–120 px off) | **100 %** | 0.2–0.5 px |
+
+On the bottom-left box plate the outline found is right by eye. The 4.6 px at its top-left corner is mostly the error
+of the reference corner there.
+
+![Test photo: the box (red) and the corners found (green); right, the corners enlarged](src/riser_edges_2026-12-12/figures/band_test_photo.png)
+
+**The box must hug the riser.** With each side 5–30 px outside, a riser edge can lie beyond the 25 px band and the
+result is right only 0–25 % of the time.
+
+Other rules tested for comparison:
+- **the clear edge nearest the box line:** 0–12 % right; shadows and the back plate just outside the riser are
+  nearer;
+- **the strongest edge in a wide band** (35 % of the box inside): the sample edges win on the test photo.
+
 ## Conclusion
+
+**Feasible: the box drawn on the plate turned upright is the recommended way.**
+- The user turns the plate upright, drags a box hugging the riser, and checks the outline found.
+- The program finds each riser edge as the strongest straight edge in a band along the box line, then the corners, to
+  a fraction of a pixel (median 0.1–0.5 px on four of the five plates tested), in about 0.1 s.
+- The box tells the program where the riser is, which neither a rule on the steps nor the colour of the region could
+  do. The program draws the outline, and the user can drag a corner.
+
+The findings below led to it.
+
+### Earlier findings
 
 **Feasible, with the user saying which edge.** Where the wanted step is the clear one, the corners come out to a
 fraction of a pixel:

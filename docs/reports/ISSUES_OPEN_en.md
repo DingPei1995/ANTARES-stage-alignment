@@ -93,6 +93,9 @@ measurement; **low** = long-term plan or documentation.
 - Follow-up (E12-12): the colour of the region (one edge at a time, or a box dragged around the riser) does not
   separate riser and surroundings on the gating photos (same metal, light gradient); the box is better used as a prior
   for the edge search with the rectangle shape. Prototypes region_fit.py, box_fit.py (work in progress).
+- Box drawn on the plate turned upright (box_prior.py): the strongest straight edge (median along its length) in a
+  band 3 px outside to 25 px inside each side of a box hugging the riser: 4 of 5 test plates right to 0.1-0.5 px,
+  the fifth within 5 px. Recommended; the box must hug the riser (each side within about 20 px).
 
 ### 7. Thickness of the 11-17 test sample — low
 - Source: R11-17 §5.2 (test T9).

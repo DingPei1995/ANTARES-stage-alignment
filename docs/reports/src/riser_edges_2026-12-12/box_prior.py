@@ -1,5 +1,10 @@
 """Prototype: riser corners from a box the user drags around it, judged as one does by eye.
 
+Result (2026-12-12, evaluate_box.py): with the plate turned upright and a box hugging the riser (each side 3-12 px
+outside), the strongest edge per side in a band from 3 px outside to 25 px inside the box (corners_from_box(...,
+clear=1.0, inner=25, outer=3)) is right on 4 of 5 test plates to 0.1-0.5 px, the fifth within 5 px. The "nearest
+clear edge" choice (pick_nearest with clear < 1) is kept for comparison: 0-12 % right.
+
 0. Before drawing the box the user turns the photo so that the plate is upright (tab up, its edges about along x
    and y), so the box can hug the riser; here: a box turned by the same angle on the original photo (class Box).
 1. Candidate edges. For each side of the box, straight lines near it (from 10 px outside to 35 % of the box size
@@ -50,7 +55,7 @@ class Box:
 def side_candidates(img: Image, box: Box, side: int, keep: int = 6, angle: float = 5.0, inner: float = 0.35,
                     outer: float = 10.0, d_angle: float = 0.5, d_off: float = 1.0, same: float = 6.0):
     """Candidate lines (point, direction, score) near one side of the box (0 top, 1 right, 2 bottom, 3 left): from
-    `outer` px outside to `inner` of the box size inside, within ±angle of the side."""
+    `outer` px outside to `inner` inside (px if > 1, else a fraction of the box size), within ±angle of the side."""
     if side in (0, 2):
         along_dir, perp, length, depth = box.e1, box.e2, box.w, box.h
         base = box.c + (-1 if side == 0 else 1) * box.h / 2 * box.e2
@@ -59,7 +64,7 @@ def side_candidates(img: Image, box: Box, side: int, keep: int = 6, angle: float
         along_dir, perp, length, depth = box.e2, box.e1, box.h, box.w
         base = box.c + (1 if side == 1 else -1) * box.w / 2 * box.e1
         inward = -1.0 if side == 1 else 1.0
-    offs = np.arange(-outer, inner * depth + 1e-9, d_off) * inward
+    offs = np.arange(-outer, (inner if inner > 1 else inner * depth) + 1e-9, d_off) * inward
     t = np.linspace(-0.4 * length, 0.4 * length, 80)
     found = []
     th0 = np.arctan2(along_dir[1], along_dir[0])
@@ -108,14 +113,15 @@ def pick_nearest(cands, box: Box, clear: float = 0.25):
     return q, lines
 
 
-def corners_from_box(rgb: np.ndarray, box, refine: bool = True, img: Image | None = None):
+def corners_from_box(rgb: np.ndarray, box, refine: bool = True, img: Image | None = None, clear: float = 1.0,
+                     inner: float = 0.35, outer: float = 10.0):
     """Box around the riser, drawn after turning the photo upright (a Box, or (x0, y0, x1, y1) on a photo already
     upright) -> corners (clockwise on screen from the top left) and the four lines."""
     if not isinstance(box, Box):
         box = Box.from_corners(*box)
     img = img or Image(rgb)
-    cands = [side_candidates(img, box, s) for s in range(4)]
-    q, lines = pick_nearest(cands, box)
+    cands = [side_candidates(img, box, s, inner=inner, outer=outer) for s in range(4)]
+    q, lines = pick_nearest(cands, box, clear=clear)  # clear = 1: the strongest edge per side
     if refine:
         inside = q.mean(axis=0)
         new = []

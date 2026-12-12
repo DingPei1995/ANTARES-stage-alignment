@@ -90,6 +90,9 @@ measurement; **low** = long-term plan or documentation.
   and 3 edges at another height; one wrong line spoils the camera.
 - To decide: in which modes; the rule for parallel edges (nearest the click, or the user choosing among candidates);
   for the line pairs, show each line found at once and leave out pairs that do not agree.
+- Follow-up (E12-12): the colour of the region (one edge at a time, or a box dragged around the riser) does not
+  separate riser and surroundings on the gating photos (same metal, light gradient); the box is better used as a prior
+  for the edge search with the rectangle shape. Prototypes region_fit.py, box_fit.py (work in progress).
 
 ### 7. Thickness of the 11-17 test sample — low
 - Source: R11-17 §5.2 (test T9).

@@ -136,6 +136,42 @@ Two prototypes (`model_fit.py`):
      check the residual of each line, and leave out a pair that does not agree. Simulated clicks cannot reproduce
      this correction, so this result is the worst case.
 
+## Follow-ups: colour of the region instead of the strongest step
+
+Two prototypes judge, as the eye does, **where the riser colour ends** instead of where the grey level jumps most.
+Both are kept as work in progress.
+
+- **One edge at a time** (`region_fit.py`): on each profile the colour just inside is the riser's, and the edge is the
+  first place where the colour stays unlike it. The profiles are averaged along the edge (±15 px) so the specks fade,
+  and the search goes coarse (σ 4 px) then fine.
+  - It puts the bottom edge of the box plate (bottom left) on the riser / back plate boundary.
+  - On the gating photos and the mounted plate it goes 10–70 px off: samples, paint and the speckled surface spoil
+    the riser colour taken next to the edge.
+- **A box dragged around the riser** (`box_fit.py`, the owner's proposal):
+  1. colour models of the inside of the box (a ring 8–25 % in from its sides, where the riser surface is) and of a
+     ring just outside it;
+  2. the pixels go to the nearer model; the riser is the region containing the box centre;
+  3. its outline is fitted by four lines, then refined on the sharp image.
+
+  ![The region found from a box (green): test photo, gating plate tilted, box plate bottom left](src/riser_edges_2026-12-12/figures/box_regions.png)
+
+  Clean on the box plate (even colour, different from the back plate). On the gating photos the light changes the
+  riser colour more than the riser differs from the back plate and the tab. Only the speckled upper half is found on
+  the tilted plate, and the region runs into the tab, back plate and contact block on the photo of the tests.
+
+**Why the eye does better**:
+- it tells the plate surface from samples and paint;
+- it judges a boundary along the whole straight edge, not profile by profile;
+- it expects four edges forming a rectangle of known proportions.
+
+On these photos riser and surroundings are the same metal: what separates them is the line of light and shade along
+the edge, and the shape. A box is a good start for the user (quick, no corners to click, any rotation), but it is best
+used as a **prior**:
+- look for straight edges along the whole length near each side of the box;
+- keep the four that form a quadrilateral of the riser's proportions inside the box;
+- use the colour of the region only to break ties between parallel edges;
+- show the result, which the user can drag.
+
 ## Conclusion
 
 **Feasible, with the user saying which edge.** Where the wanted step is the clear one, the corners come out to a

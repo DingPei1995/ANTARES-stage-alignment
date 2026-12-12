@@ -281,21 +281,47 @@ def _top_view_photo(plate=STANDARD_PLATE, rows=500, cols=900):
     return np.repeat(img[:, :, None], 3, axis=2), h
 
 
-def test_photo_window_asks_whether_top_view(app):
-    dlg = PhotoImportDialog(STANDARD_PLATE, 0.5)
-    assert dlg.top_view.isChecked() and not dlg.use_3d.isChecked()  # top view, 4 corners by default
-    assert len(dlg.reg.ref_points) == 4 and dlg.reg.two_corners is None
-    assert dlg.partial_btn.isEnabled() and not dlg.four_btn.isVisibleTo(dlg)
-    dlg.set_3d(True)
-    assert len(dlg.reg.ref_points) == 8 and not dlg.partial_btn.isEnabled()
-    dlg.set_two_corners((1, 0))  # two corners: back to a top view
-    assert dlg.top_view.isChecked() and dlg.reg.two_corners == (0, 1) and len(dlg.reg.ref_points) == 2
-    assert dlg.four_btn.isVisibleTo(dlg) and "top left + top right" in dlg.partial_btn.text()
-    dlg.set_3d(True)
-    assert dlg.reg.two_corners is None and len(dlg.reg.ref_points) == 8
-    dlg.set_3d(False)
-    assert len(dlg.reg.ref_points) == 4
+def test_load_from_photo_asks_whether_top_view(app, monkeypatch):
+    """Load from photo asks first; the window opens for a top view or for a photo at an angle."""
+    from quickalignment.ui import plate_editor
+    opened = []
 
+    def run(dialog):
+        opened.append(dialog)
+        return 0
+
+    monkeypatch.setattr(PhotoImportDialog, "exec", run, raising=False)
+    monkeypatch.setattr(PhotoImportDialog, "exec_", run, raising=False)
+    editor = PlateEditor()
+    for answer in (True, False, None):
+        monkeypatch.setattr(plate_editor, "ask_top_view", lambda parent=None, a=answer: a)
+        editor.samples_from_photo()
+    assert [d.top_view for d in opened] == [True, False]  # cancelled: no window
+    top, angle = opened
+    assert not top.reg.use_3d and len(top.reg.ref_points) == 4 and top.reg.two_corners is None
+    assert top.partial_btn.isVisibleTo(top) and not top.four_btn.isVisibleTo(top)
+    assert not top.clear_pairs_btn.isVisibleTo(top) and "Top view" in top.mode_label.text()
+    top.set_two_corners((1, 0))
+    assert top.reg.two_corners == (0, 1) and len(top.reg.ref_points) == 2
+    assert top.four_btn.isVisibleTo(top) and "top left + top right" in top.partial_btn.text()
+    top.set_two_corners(None)
+    assert len(top.reg.ref_points) == 4
+    assert angle.reg.use_3d and not angle.partial_btn.isVisibleTo(angle) and "at an angle" in angle.mode_label.text()
+    with pytest.raises(ValueError):
+        angle.set_two_corners((0, 1))
+
+
+def test_ask_top_view_buttons(app, monkeypatch):
+    from quickalignment.ui.plate_editor import ask_top_view
+    for label, expected in (("Top view", True), ("At an angle", False), (None, None)):
+        def run(box, label=label):
+            for b in box.buttons():
+                if (b.text() == label) or (label is None and box.buttonRole(b) == QtWidgets.QMessageBox.RejectRole):
+                    b.click()
+            return 0
+        monkeypatch.setattr(QtWidgets.QMessageBox, "exec", run, raising=False)
+        monkeypatch.setattr(QtWidgets.QMessageBox, "exec_", run, raising=False)
+        assert ask_top_view() is expected
 
 def test_two_corner_chooser(app):
     from quickalignment.ui.photo_widgets import TwoCornerChooser

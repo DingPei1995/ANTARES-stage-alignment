@@ -30,6 +30,7 @@ class CachedPhoto:
     corners: list[tuple[float, float]] = field(default_factory=list)  # clicked points (plate photos)
     use_3d: bool = False
     two_corners: tuple[int, int] | None = None  # top view showing two neighbouring corners only (their indices)
+    pairs: list = field(default_factory=list)  # photo at an angle: plate corners paired [(name, (u, v, w), (x, y))]
     h: np.ndarray | None = None  # plate -> photo homography of the sample-area plane (plate photos)
 
     @property
@@ -74,7 +75,8 @@ class PhotoCache:
         return entry
 
     def remember_registration(self, source: str, plate: str | None, corners, use_3d: bool,
-                              h: np.ndarray | None, two_corners: tuple[int, int] | None = None) -> CachedPhoto | None:
+                              h: np.ndarray | None, two_corners: tuple[int, int] | None = None,
+                              pairs=()) -> CachedPhoto | None:
         """A plate photo and the points clicked on it (with the registration they give). Two-corner mode: the two
         corners, then the point of each side edge (None: that edge is not on the photo)."""
         entry = self.add(PLATE, source)
@@ -82,6 +84,7 @@ class PhotoCache:
             entry.plate, entry.use_3d = plate, bool(use_3d)
             entry.corners = [None if c is None else tuple(map(float, c)) for c in corners]
             entry.two_corners = None if two_corners is None else tuple(two_corners)
+            entry.pairs = [(str(n), tuple(map(float, xyz)), tuple(map(float, px))) for n, xyz, px in pairs]
             entry.h = None if h is None else np.array(h, float)
         return entry
 

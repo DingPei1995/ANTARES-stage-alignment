@@ -527,9 +527,9 @@ def detect_samples(rect: Rectified, area_rect: Rect, threshold: float = 12.0, mi
 # photos taken from about straight above.
 
 def reference_points_3d(plate: PlateGeometry) -> list[tuple[str, tuple[float, float, float]]]:
-    """Points that can be clicked on a plate photo, with their plate coordinates (u, v, w) in mm, w = height above
-    the back face. The first eight (sample-area corners, back-plate top corners, tab top corners) are the ones the
-    photo window asks for in 3D mode; the others are optional extras."""
+    """Corners of the plate that can be clicked on a plate photo, with their plate coordinates (u, v, w) in mm, w =
+    height above the back face: the four sample-area corners first, then corners at other heights (back plate,
+    tab, chamfer, contact block). New ones are added at the end (the assistant refers to them by number)."""
     top = plate.total_thickness
     base = plate.base_thickness
     w, h = plate.width / 2, plate.height / 2
@@ -546,10 +546,16 @@ def reference_points_3d(plate: PlateGeometry) -> list[tuple[str, tuple[float, fl
         b0, c0, b1, _ = plate.contact_block
         out += [("contact block bottom left", (b0, c0, plate.contact_block_top)),
                 ("contact block bottom right", (b1, c0, plate.contact_block_top))]
+    nw, neck_top = plate.neck_width / 2, h + plate.neck_height
+    out += [("back plate left side, start of the chamfer", (-w, -h + plate.chamfer_height, base)),
+            ("back plate right side, start of the chamfer", (w, -h + plate.chamfer_height, base)),
+            ("neck top left (inner corner of the tab shoulder)", (-nw, neck_top, base)),
+            ("neck top right (inner corner of the tab shoulder)", (nw, neck_top, base))]
     return out
 
 
-GUI_POINTS_3D = 8  # the photo window asks for the first eight of reference_points_3d
+GUI_POINTS_3D = 8  # the assistant's manual annotation passes the first eight of reference_points_3d to the window
+
 
 
 def project(p: np.ndarray, pts3d) -> np.ndarray:

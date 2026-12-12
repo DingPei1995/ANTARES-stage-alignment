@@ -123,8 +123,16 @@ dispositif D1 (sélectionné, repère bleu). La croix rouge est le centre de la 
 
 ### Échantillons depuis une photo
 
-Au lieu de les dessiner, les échantillons peuvent être trouvés sur une photo de la plaquette prise d'en haut (côté
-échantillons ; une photo de téléphone suffit). Appuyer sur **From photo…** :
+Au lieu de les dessiner, les échantillons peuvent être trouvés sur une photo de la plaquette (côté échantillons ; une
+photo de téléphone suffit). Appuyer sur **From photo…**. Le programme demande d'abord si la photo est une **vue de
+dessus** (prise à la verticale) ou prise **de biais**, puis ouvre la fenêtre pour ce cas :
+
+![La photo est-elle une vue de dessus ?](images/guide/photo_question.png)
+
+- **Top view** (vue de dessus) : les quatre coins de la rehausse recalent la photo (étapes ci-dessous). Si la photo ne
+  montre pas toute la rehausse, voir [Vue de dessus ne montrant qu'une partie de la rehausse](#vue-de-dessus-ne-montrant-quune-partie-de-la-rehausse).
+- **At an angle** (de biais) : les quatre coins de la rehausse, puis au moins deux autres coins de la plaquette ; voir
+  [Photo prise de biais](#photo-prise-de-biais).
 
 ![Échantillons depuis une photo](images/guide/photo_dialog.png)
 
@@ -137,14 +145,6 @@ Au lieu de les dessiner, les échantillons peuvent être trouvés sur une photo 
    retire le dernier point, *Clear all points* recommence.
 2. La photo est projetée sur le modèle de la plaquette (vue de droite, contours bleus). Vérifier que les contours sont
    sur la plaquette. Le curseur donne les coordonnées plaquette (x, y en mm) dans la vue de droite et sur la photo.
-   **Correction 3D (optionnelle, désactivée par défaut).** Quatre coins projettent exactement le plan de la zone
-   d'échantillons, quel que soit l'angle. Sur une photo nettement prise de biais, ce qui est à une autre hauteur (un
-   échantillon épais, la plaque de base) apparaît décalé. Cocher **3D correction** avant de cliquer : le programme
-   demande alors huit points à deux hauteurs (les quatre coins de la zone sur la rehausse, puis les deux coins hauts de
-   la plaque de base et les deux coins hauts de la languette, à 1,1 mm de la face arrière), ajuste un modèle de caméra
-   et corrige la perspective à toutes les hauteurs ; le contour de la plaque de base est alors dessiné à sa hauteur et
-   la ligne d'instructions indique l'accord des points (rms en pixels). Pour une photo prise à peu près à la verticale,
-   la laisser désactivée.
 3. **Dessiner un cadre sur chaque échantillon** dans la vue de droite (*Draw box on plate model*, actif par défaut) :
    glisser d'un coin de l'échantillon au coin opposé, sur la photo placée sous le modèle (*photo opacity* règle sa
    transparence). Les cadres sont arrondis à 0,05 mm. Un clic sélectionne un cadre (Ctrl + clic : plusieurs) ;
@@ -165,6 +165,48 @@ l'ordinateur, rien n'est envoyé.
 pas ceux de la plaque de fond, plus large, en dessous. Un coin usé ou arrondi se place à l'intersection des deux bords
 droits prolongés. Vérifier dans la vue de droite que le contour bleu suit les bords de la rehausse et la plaque de
 fond tout autour : si un coin est faux, toute la plaquette est déformée.
+
+#### Vue de dessus ne montrant qu'une partie de la rehausse
+
+Quand la photo est prise à la verticale mais ne montre pas toute la rehausse (gros plan, microscope à faible
+grossissement), appuyer sur **Riser not all on the photo?…** et cliquer, sur le dessin de la rehausse, les **deux coins
+voisins** qui sont sur la photo (les deux bouts d'un bord ; des coins opposés sont refusés). De retour dans la fenêtre,
+les cliquer sur la photo dans l'ordre **1, 2** : pendant le placement du point 2, une ligne pointillée suit le curseur
+depuis le point 1, pour la poser d'abord le long du bord.
+
+![Vue de dessus, deux coins de la rehausse](images/guide/photo_two_corners.png)
+
+Les deux **bords latéraux** qui partent de ces coins sont alors dessinés sur la photo (orange, pointillés), chacun avec
+un point **a**, **b**, placé là où les deux coins prédisent le bord ; le contour bleu montre toute la rehausse. Si le
+contour ou un bord latéral ne suit pas la rehausse sur la photo, faire glisser **a** ou **b** sur le vrai bord (n'importe
+où le long de celui-ci : seule la distance à travers le bord compte) ou déplacer les coins. La photo est tournée, mise à
+l'échelle et décalée (jamais déformée) pour que les coins et les points des bords s'accordent au mieux (moindres
+carrés) ; la ligne d'instructions donne cet accord (µm rms, *Large: check the points* au-delà de 50 µm). Un point
+déplacé à la main reste où il est ; les autres suivent les coins. **Back to 4 corners** revient aux quatre coins.
+
+Seulement pour une photo vraiment prise d'en haut (appareil sur pied ou microscope) : une inclinaison de quelques
+degrés n'est pas corrigée et déplace les positions jusqu'à environ 0,1 mm au bout de la rehausse.
+
+#### Photo prise de biais
+
+Quatre coins projettent exactement le plan du dessus de la rehausse, quel que soit l'angle, mais sur une photo de biais
+ce qui est à une autre hauteur (un échantillon épais, la plaque de base) apparaît décalé (d'environ h·tan θ, par ex.
+0,4 mm pour 0,5 mm à 40°). Pour une telle photo, répondre **At an angle** : après les quatre coins de la rehausse,
+marquer **au moins deux autres coins de la plaquette** à d'autres hauteurs, chacun **d'abord sur la photo, puis sur le
+modèle** (vue de droite). Seuls les coins connus de la plaquette peuvent être choisis sur le modèle : plaque de base,
+languette, bouts des chanfreins, épaulements de la languette, bloc de contacts ; ce sont les petits **cercles gris**
+(nom et hauteur dans les infobulles), et un clic choisit le plus proche pas encore utilisé. Les paires sont numérotées
+5, 6, … (magenta) dans les deux vues ; avant le clic sur le modèle, un nouveau clic sur la photo déplace le point. *Undo
+last point* retire le point du modèle de la dernière paire, puis son point de la photo ; *Clear corner pairs* les retire
+toutes (les coins de la rehausse restent).
+
+![Photo prise de biais](images/guide/photo_angle.png)
+
+Avec deux paires ou plus, un modèle de caméra est ajusté à tous les points ; il corrige la perspective à toutes les
+hauteurs (le contour de la plaque de base est alors dessiné à sa hauteur), et la ligne d'instructions donne l'accord des
+points (rms et pire paire, en pixels). Avant cela, seul le plan du dessus de la rehausse est recalé. Plus de paires
+moyennent les erreurs de clic. La hauteur **H** de l'échantillon doit toujours être entrée : une photo ne peut pas la
+mesurer, et une erreur sur H déplace les positions d'environ ΔH·tan θ.
 
 #### Onglet 2 : dispositifs sur une deuxième photo
 
@@ -475,6 +517,17 @@ utilisées.
    l'analyseur. Une position hors course ou où la plaquette toucherait quelque chose est écrite en rouge.
 4. **Sample seen off the piezo centre**, comme dans l'onglet Rotate sample (sans bouton *Send* : l'onglet reste
    indépendant).
+
+**Enregistrer l'échantillon trouvé comme configuration d'échantillons.** Une fois l'échantillon trouvé (étape 1
+remplie : sur le faisceau, au point), **Save as sample configuration…** (sous l'étape 1) demande son nom et enregistre
+une configuration d'échantillons (un fichier de session, comme *Save*) avec cet échantillon sur la plaquette, à la
+position x, y et à la hauteur H que donne la position de l'optique au point (la même estimation qu'à l'étape 3), et
+avec les positions moteurs de l'étape 1. Si la plaquette a déjà des échantillons, il demande s'il faut l'ajouter à
+eux ou faire une configuration de cet échantillon seul. La nouvelle session est alors celle en usage : la fenêtre passe
+à **Stage && Optics** avec l'échantillon choisi comme cible, de sorte que *Rotate sample*, *Fine tunings by ZPS/CPS*
+et l'anticollision fonctionnent dessus comme sur une plaquette préparée (comme le Beamtime Assistant d'ANTARES-srv
+après *Read the motors now*). Ses x, y et H sont l'estimation de cet onglet : les corriger avec *Found here* une fois
+l'échantillon centré.
 
 Au-delà de SRz ±15° le résultat rappelle aussi que la tresse de cuivre peut tirer la platine (voir l'onglet Rotate
 sample, étape 7). Ici l'échantillon est de toute façon localisé par l'optique : entrer à l'étape 1 la position où il

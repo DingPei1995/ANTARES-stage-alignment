@@ -38,6 +38,7 @@ class MainWindow(QtWidgets.QMainWindow):
         self.rotation = RotationPanel(self.stage, lambda: self.editor.layout_model, self.editor.default_height)
         # on its own: reads only the configuration in use and the plate mounted
         self.quick_rotation = QuickRotationPanel(self.stage, lambda: self.editor.layout_model.plate)
+        self.quick_rotation.saveRequested.connect(self.save_found_sample)
         self.cal_dialog = CalibrationDialog(self.store, self.stage, self)
         self.cal_dialog.recordChanged.connect(self._on_record)
         self.cal_dialog.limitsChanged.connect(self._on_limits)
@@ -171,6 +172,85 @@ class MainWindow(QtWidgets.QMainWindow):
             return
         self._path = path
         self.statusBar().showMessage(f"Saved {self._path}")
+
+
+    # -- a sample found without pre-setup (Quick sample rotation) -----------------------------------------------
+    def ask_found_sample(self, default: str) -> tuple[str, bool] | None:
+        """Name of the sample found, and whether to add it to the samples already drawn (False: a configuration of
+        this sample only); None: not saved. Tests replace it."""
+        name, ok = QtWidgets.QInputDialog.getText(self, "Save as sample configuration", "Name of the sample:",
+                                                  text=default)
+        name = name.strip() if ok else ""
+        if not name:
+            return None
+        add = False
+        others = [s.name for s in self.editor.layout_model.samples]
+        if others:
+            box = QtWidgets.QMessageBox(QtWidgets.QMessageBox.Question, "Save as sample configuration",
+                                        f"The plate already has {len(others)} sample(s) ({', '.join(others[:5])}"
+                                        f"{', …' if len(others) > 5 else ''}).\n\nAdd {name} to them, or make a "
+                                        f"configuration of {name} only?", parent=self)
+            add_btn = box.addButton("Add to the plate", QtWidgets.QMessageBox.YesRole)
+            only = box.addButton(f"{name} only", QtWidgets.QMessageBox.NoRole)
+            box.addButton(QtWidgets.QMessageBox.Cancel)
+            box.exec() if hasattr(box, "exec") else box.exec_()
+            if box.clickedButton() not in (add_btn, only):
+                return None
+            add = box.clickedButton() is add_btn
+        return name, add
+
+    def ask_save_path(self, default: str) -> str | None:
+        """File of the new sample configuration; None: cancelled. Tests replace it."""
+        path, _ = QtWidgets.QFileDialog.getSaveFileName(self, "Save sample configuration", default, "Session (*.json)")
+        return path or None
+
+    def save_found_sample(self) -> str | None:
+        """Quick sample rotation, "Save as sample configuration…": the sample found at 1. Current position (on the
+        beam, in focus) as a sample of the plate, at the point the optic focus gives (QuickRotationPanel.locate), in a
+        session saved to a file and then used, so that Stage & Optics and Rotate sample work on it (as ANTARES-srv's
+        Beamtime Assistant does after Read the motors now). Returns the file, or None."""
+        import re
+        import time
+        from ..core.geometry import SampleLayout
+        quick = self.quick_rotation
+        layout = self.editor.layout_model
+        answer = self.ask_found_sample(layout.unique_name("Sample_"))
+        if answer is None:
+            return None
+        name, add = answer
+        try:
+            sample = quick.found_sample(name)
+        except ValueError as exc:
+            QtWidgets.QMessageBox.warning(self, "Save as sample configuration", f"Not saved: {exc}")
+            return None
+        if add:
+            if name in {s.name for s in layout.samples}:
+                sample.name = layout.unique_name(name + "_")
+            new = SampleLayout(plate=layout.plate, samples=list(layout.samples) + [sample],
+                               plate_offset_v=layout.plate_offset_v)
+        else:
+            new = SampleLayout(plate=layout.plate, samples=[sample])
+        session = Session(layout=new, motors=quick.measured.value())
+        safe = re.sub(r"[^A-Za-z0-9_.\-]", "_", sample.name)[:40] or "sample"
+        path = self.ask_save_path(f"{safe}_{time.strftime('%Y-%m-%d_%H%M%S')}.json")
+        if not path:
+            return None
+        try:
+            session.save(path)
+        except OSError as exc:
+            QtWidgets.QMessageBox.critical(self, "Save failed", f"Not saved to\n{path}:\n\n{exc}")
+            return None
+        self.set_session(session)
+        self.stage.optic_pos.setValue(quick.measured_optic.value())  # the optic as it is now (in focus)
+        self._path = path
+        index = self.stage.target_combo.findText(sample.name)
+        if index >= 0:
+            self.stage.target_combo.setCurrentIndex(index)
+        self.tabs.setCurrentWidget(self.stage)
+        h = sample.height
+        self.statusBar().showMessage(f"Sample configuration saved: {sample.name} at x = {sample.u:.3f}, "
+                                     f"y = {sample.v:.3f} mm, H = {h:.3f} mm ({path}). It is the session in use.")
+        return path
 
 
 def main(argv: list[str] | None = None) -> int:

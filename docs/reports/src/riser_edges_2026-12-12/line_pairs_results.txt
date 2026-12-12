@@ -1,0 +1,13 @@
+1. right at the first click (within 2 deg and 2 px of the hand-clicked camera's edge), 30 clicks each
+    0 riser top        21/30
+    1 riser top        30/30
+    2 riser top        21/30
+    3 riser top        20/30
+    6 back plate top   6/30
+    7 back plate top   1/30
+   11 back plate top   30/30
+2. camera from 7 line pairs (back plate directions predicted from the riser-top lines)
+success 7 /30
+riser corners vs 2-D edge fit: median [18.8 35.  26.   3.3] p90 [20.1 39.7 29.8  4.6]
+fit rms px median 6.92
+back plate / tab corners vs hand clicks: median [ 3.1 75.9 62.1 73.3]

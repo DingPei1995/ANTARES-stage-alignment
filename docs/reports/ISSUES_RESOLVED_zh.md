@@ -15,6 +15,7 @@
 - **C11-29**：`2026-11-29_capillary_memo_zh.md`（英文版 `2026-11-29_capillary_memo_en.md`）
 - **P11-29**：`2026-11-29_photo_registration_memo_zh.md`（英文版 `2026-11-29_photo_registration_memo_en.md`）
 - **M12-12**：`2026-12-12_photo_modes_memo_zh.md`（英文版 `2026-12-12_photo_modes_memo_en.md`）
+- **E12-12**：`2026-12-12_riser_edges_memo_zh.md`（英文版 `2026-12-12_riser_edges_memo_en.md`）
 - config 的说明在 `configs/calibration_*.json` 的 `comment` 字段里，没有单独的报告（11-27 的报告文件不在仓库里，见 ISSUES_OPEN）。
 
 ## 样品台机械参数（旋转轴、SN、ZPS）

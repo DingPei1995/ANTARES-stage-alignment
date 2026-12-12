@@ -16,6 +16,7 @@ File abbreviations:
 - **C11-29**: `2026-11-29_capillary_memo_en.md` (Chinese: `_zh.md`)
 - **P11-29**: `2026-11-29_photo_registration_memo_en.md` (Chinese: `_zh.md`)
 - **M12-12**: `2026-12-12_photo_modes_memo_en.md` (Chinese: `_zh.md`)
+- **E12-12**: `2026-12-12_riser_edges_memo_en.md` (Chinese: `_zh.md`)
 - The configurations are described in the `comment` field of `configs/calibration_*.json`; there is no separate report
   for them (the 11-27 report file is not in the repository, see ISSUES_OPEN).
 

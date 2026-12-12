@@ -172,8 +172,9 @@ En vue de dessus, après *Open photo…* une fenêtre s'ouvre pour trouver les q
 
 ![Trouver les coins de la rehausse](images/guide/photo_find_riser.png)
 
-1. **Tourner la photo avec le curseur jusqu'à ce que la plaquette soit droite** : languette en haut, ses bords le long
-   des lignes pointillées. L'angle peut aussi être tapé à côté ; les flèches du clavier tournent de 0,1°.
+1. **Tourner la photo jusqu'à ce que la plaquette soit droite** (languette en haut, ses bords le long des lignes
+   pointillées) : faire tourner la **poignée ronde** au-dessus de la photo, comme dans un éditeur de diapositives ;
+   Maj pour des pas de 15°. L'angle peut aussi être tapé en haut.
 2. **Tracer un cadre serré autour de la rehausse** (la zone d'échantillons) : chaque côté quelques pixels hors de son
    bord. Le bord est cherché juste à l'intérieur de la ligne du cadre, comme le bord le plus fort qui reste droit
    sur toute la longueur du côté. La peinture, les échantillons et les fils ne le trompent donc pas. Le contour de la
@@ -185,7 +186,7 @@ En vue de dessus, après *Open photo…* une fenêtre s'ouvre pour trouver les q
      quatre coins à la main. *Find corners from a box…* rouvre la fenêtre.
    - **Redraw box**, un autre cadre tracé, ou une nouvelle rotation de la photo : le cadre et les coins trouvés sont
      effacés.
-   - **Click corners by hand** : la fenêtre se ferme ; les coins se cliquent alors comme à l'étape 1 ci-dessous.
+   - **Cancel** : la fenêtre se ferme sans coins ; ils se cliquent alors comme à l'étape 1 ci-dessous.
 
 Si aucune rehausse n'est trouvée dans le cadre, la fenêtre le dit : vérifier que la plaquette est droite, puis tracer
 le cadre plus près de la rehausse.

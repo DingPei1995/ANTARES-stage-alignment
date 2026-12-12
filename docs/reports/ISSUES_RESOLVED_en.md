@@ -1,4 +1,4 @@
-# Resolved issues (as of 2026-11-29)
+# Resolved issues (as of 2026-12-12)
 
 Chinese version: [`ISSUES_RESOLVED_zh.md`](ISSUES_RESOLVED_zh.md)
 
@@ -48,6 +48,7 @@ File abbreviations:
 | 17 | User-guide screenshots and PDF guides not regenerated (old screenshots showed the old buttons) | M11-20 §7.5 | screenshots (`fine_tuning.png`, `fine_tuning_controls.png`, …) and the three PDFs updated | 11-20 / 11-27 |
 | 18 | The code loading `quickalignment.cadmodel` was lost, CadCollision did not start | M11-20 §6 | restored (note: the CAD code is not in this repository now) | 11-20 |
 | 19 | The focus positions of the optics only held at 95 eV | R11-17 §8 step 6 | the program supports other photon energies (`configs/optics_vs_hv.json`, agent tools `align_photon_energy`, `align_add_optic_hv_point`) | 11-22 |
+| 25 | Riser corners from its edges found on the photo: could the program find them, and which of several parallel edges (back plate, plate outline, sample edges) is the riser's? | E12-12 (was ISSUES_OPEN #20) | the user turns the top-view photo upright and drags a box hugging the riser; on each side the strongest edge straight along its whole length (median gradient) in a band just inside the box line, refined; the band leaves out the other parallel edges. 4 of 5 test plates to 0.1–0.5 px, the fifth within 5 px. In the photo window after *Open photo…* (`ui/riser_finder.py`, `alignment/riser_edges.py`); the corners can be dragged or discarded | 12-12 |
 
 ## Capillary and optics
 

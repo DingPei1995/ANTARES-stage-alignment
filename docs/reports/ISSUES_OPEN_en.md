@@ -81,22 +81,6 @@ measurement; **low** = long-term plan or documentation.
 - To do: one phone photo of each kind of a plate with known positions (or with devices found by the beam), compare;
   check the lens distortion of the phone at the plate's place in the frame.
 
-### 20. Riser corners from its edges found on the photo: put it in the program? — medium
-- Source: E12-12.
-- State: a prototype (numpy, about 0.5 s) fits each riser edge to a fraction of a pixel (line rms 0.2–0.7 px) from
-  rough corners or one click per edge. It cannot choose by itself among parallel edges close together (back plate next
-  to the riser, side faces and outline on oblique photos): the strongest step was 18 px off on a standard plate. For a
-  photo at an angle, line pairs (an edge chosen on the model, then a click near it) need at least the 4 riser-top edges
-  and 3 edges at another height; one wrong line spoils the camera.
-- To decide: in which modes; the rule for parallel edges (nearest the click, or the user choosing among candidates);
-  for the line pairs, show each line found at once and leave out pairs that do not agree.
-- Follow-up (E12-12): the colour of the region (one edge at a time, or a box dragged around the riser) does not
-  separate riser and surroundings on the gating photos (same metal, light gradient); the box is better used as a prior
-  for the edge search with the rectangle shape. Prototypes region_fit.py, box_fit.py (work in progress).
-- Box drawn on the plate turned upright (box_prior.py): the strongest straight edge (median along its length) in a
-  band 3 px outside to 25 px inside each side of a box hugging the riser: 4 of 5 test plates right to 0.1-0.5 px,
-  the fifth within 5 px. Recommended; the box must hug the riser (each side within about 20 px).
-
 ### 7. Thickness of the 11-17 test sample — low
 - Source: R11-17 §5.2 (test T9).
 - State: given as 0.1 mm, the focus readings correspond to about 0.30–0.32 mm; no later record.

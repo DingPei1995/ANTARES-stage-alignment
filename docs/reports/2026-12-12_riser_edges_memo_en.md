@@ -211,7 +211,10 @@ Other rules tested for comparison:
 
 ## Conclusion
 
-**Feasible: the box drawn on the plate turned upright is the recommended way.**
+**Feasible: the box drawn on the plate turned upright is the recommended way.** Implemented on 12-12 in the photo
+window: after *Open photo…* of a top view (`ui/riser_finder.py`, `alignment/riser_edges.py`). There the angle search is
+±8° (a hand-held top view has a few degrees of perspective), and the band holds for the end of each edge nearest the
+box line.
 - The user turns the plate upright, drags a box hugging the riser, and checks the outline found.
 - The program finds each riser edge as the strongest straight edge in a band along the box line, then the corners, to
   a fraction of a pixel (median 0.1–0.5 px on four of the five plates tested), in about 0.1 s.

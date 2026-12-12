@@ -172,20 +172,23 @@ En vue de dessus, après *Open photo…* une fenêtre s'ouvre pour trouver les q
 
 ![Trouver les coins de la rehausse](images/guide/photo_find_riser.png)
 
-1. **Tourner la photo jusqu'à ce que la plaquette soit droite** : languette en haut, ses bords le long des lignes
-   pointillées (*Turn 90° left / right*, puis l'angle *fine*).
+1. **Tourner la photo avec le curseur jusqu'à ce que la plaquette soit droite** : languette en haut, ses bords le long
+   des lignes pointillées. L'angle peut aussi être tapé à côté ; les flèches du clavier tournent de 0,1°.
 2. **Tracer un cadre serré autour de la rehausse** (la zone d'échantillons) : chaque côté quelques pixels hors de son
    bord. Le bord est cherché juste à l'intérieur de la ligne du cadre, comme le bord le plus fort qui reste droit
    sur toute la longueur du côté. La peinture, les échantillons et les fils ne le trompent donc pas. Le contour de la
    plaquette hors du cadre et les bords d'un échantillon plus à l'intérieur sont exclus.
-3. Au relâchement les coins sont trouvés (à une fraction de pixel sur les photos testées) et la fenêtre se ferme. Ils
-   sont placés sur la photo et le modèle est recalé comme avec des coins cliqués. **Les vérifier** : faire glisser
-   un coin pour le corriger, ou **Discard found corners** pour cliquer les quatre coins à la main. *Find corners
-   from a box…* rouvre la fenêtre.
+3. Au relâchement les coins sont trouvés (à une fraction de pixel sur les photos testées) et dessinés en vert,
+   numérotés dans l'ordre des clics. Les vérifier par rapport aux bords de la rehausse (molette = zoom).
+   - **Use these corners** : la fenêtre se ferme et les coins sont placés sur la photo, où le modèle est recalé comme
+     avec des coins cliqués. Y faire glisser un coin pour le corriger, ou **Discard found corners** pour cliquer les
+     quatre coins à la main. *Find corners from a box…* rouvre la fenêtre.
+   - **Redraw box**, un autre cadre tracé, ou une nouvelle rotation de la photo : le cadre et les coins trouvés sont
+     effacés.
+   - **Click corners by hand** : la fenêtre se ferme ; les coins se cliquent alors comme à l'étape 1 ci-dessous.
 
 Si aucune rehausse n'est trouvée dans le cadre, la fenêtre le dit : vérifier que la plaquette est droite, puis tracer
-le cadre plus près de la rehausse. **Click corners by hand** ferme la fenêtre ; les coins se cliquent alors comme à
-l'étape 1 ci-dessous.
+le cadre plus près de la rehausse.
 
 #### Vue de dessus ne montrant qu'une partie de la rehausse
 

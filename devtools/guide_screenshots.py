@@ -395,7 +395,6 @@ def photo_mode_shots(app) -> None:
     scene = np.array([[finder.item.mapToScene(QtCore.QPointF(x, y)).x(), finder.item.mapToScene(QtCore.QPointF(x, y)).y()]
                       for x, y in REAL_RISER])
     (x0, y0), (x1, y1) = scene.min(axis=0) - 8, scene.max(axis=0) + 8
-    finder.accept = lambda: None  # keep the window open for the picture
     finder.view.dragged.emit(x0, y0, x1, y1)
     settle(app)
     finder.view.fit()

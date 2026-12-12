@@ -166,6 +166,27 @@ pas ceux de la plaque de fond, plus large, en dessous. Un coin usé ou arrondi s
 droits prolongés. Vérifier dans la vue de droite que le contour bleu suit les bords de la rehausse et la plaque de
 fond tout autour : si un coin est faux, toute la plaquette est déformée.
 
+#### Coins trouvés à partir d'un cadre autour de la rehausse
+
+En vue de dessus, après *Open photo…* une fenêtre s'ouvre pour trouver les quatre coins :
+
+![Trouver les coins de la rehausse](images/guide/photo_find_riser.png)
+
+1. **Tourner la photo jusqu'à ce que la plaquette soit droite** : languette en haut, ses bords le long des lignes
+   pointillées (*Turn 90° left / right*, puis l'angle *fine*).
+2. **Tracer un cadre serré autour de la rehausse** (la zone d'échantillons) : chaque côté quelques pixels hors de son
+   bord. Le bord est cherché juste à l'intérieur de la ligne du cadre, comme le bord le plus fort qui reste droit
+   sur toute la longueur du côté. La peinture, les échantillons et les fils ne le trompent donc pas. Le contour de la
+   plaquette hors du cadre et les bords d'un échantillon plus à l'intérieur sont exclus.
+3. Au relâchement les coins sont trouvés (à une fraction de pixel sur les photos testées) et la fenêtre se ferme. Ils
+   sont placés sur la photo et le modèle est recalé comme avec des coins cliqués. **Les vérifier** : faire glisser
+   un coin pour le corriger, ou **Discard found corners** pour cliquer les quatre coins à la main. *Find corners
+   from a box…* rouvre la fenêtre.
+
+Si aucune rehausse n'est trouvée dans le cadre, la fenêtre le dit : vérifier que la plaquette est droite, puis tracer
+le cadre plus près de la rehausse. **Click corners by hand** ferme la fenêtre ; les coins se cliquent alors comme à
+l'étape 1 ci-dessous.
+
 #### Vue de dessus ne montrant qu'une partie de la rehausse
 
 Quand la photo est prise à la verticale mais ne montre pas toute la rehausse (gros plan, microscope à faible

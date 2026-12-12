@@ -160,6 +160,26 @@ wider back plate below it. A worn or rounded corner is placed where the two stra
 the right view that the blue outline follows the riser edges and the back plate all round: if one corner is off, the
 whole plate is distorted.
 
+#### Corners found from a box around the riser
+
+For a top view, after *Open photo…* a window opens to find the four corners for you:
+
+![Find the riser corners](images/guide/photo_find_riser.png)
+
+1. **Turn the photo until the plate is upright**: tab up, its edges along the dashed lines (*Turn 90° left / right*,
+   then the *fine* angle).
+2. **Drag a box close around the riser** (the sample area): each side a few pixels outside its edge. The edge is looked
+   for just inside the box line, as the strongest edge that runs straight along the whole side, so paint, samples
+   and wires do not mislead it. The plate outline outside the box and the edges of a sample further inside are left
+   out.
+3. On release the corners are found (a fraction of a pixel on the photos tested) and the window closes. They are
+   placed on the photo, and the plate model is mapped as with clicked corners. **Check them**: drag a corner to
+   correct it, or press **Discard found corners** to click the four corners by hand. *Find corners from a box…*
+   opens the window again.
+
+If no riser is found in the box, the window says so: draw the box again, closer to the riser, after checking that the
+plate is upright. **Click corners by hand** closes the window and you click the corners as described in step 1 below.
+
 #### Top view showing only part of the riser
 
 When the photo is taken from straight above but does not show the whole riser (a close-up, a microscope at low

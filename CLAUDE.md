@@ -38,7 +38,8 @@ tool, the agent API or the workflow text:
   same commit, and link each to the other at the top. A PDF made from a Chinese memo gets an English PDF too
   (`python docs/reports/src/memo_to_pdf.py <memo_en.md>`).
 - Its scripts, data and figures go to `docs/reports/src/<topic>_YYYY-MM-DD/`; scripts find the repository root with
-  `Path(__file__).resolve().parents[3]` (file in that subfolder) and write the PDF to `docs/reports/`.
+  `Path(__file__).resolve().parents[4]` (file in that subfolder: `parents[3]` is `docs/`) and write the PDF to
+  `docs/reports/`.
 - Add the file to the table in `docs/reports/README.md`.
 - Update the issue lists in the same commit, in both languages (`ISSUES_OPEN_en.md` / `_zh.md`,
   `ISSUES_RESOLVED_en.md` / `_zh.md`): new open points go to ISSUES_OPEN; points the new work solves move from there to

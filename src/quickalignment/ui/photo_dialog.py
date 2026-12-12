@@ -5,6 +5,9 @@
 1. open the photo
 2. click on it the four corners of the sample area in the order of the
    numbers shown in the right view (the next one in red); drag them to refine.
+   Top view: after a photo is opened, the corners can be found from the riser edges (riser_finder.py: the user
+   turns the photo upright and drags a box around the riser); they are then placed here, to be checked and dragged,
+   or discarded ("Discard found corners": click them by hand).
    Top view that does not show the whole riser: "Riser not all on the
    photo?" picks two neighbouring corners; after clicking them the two side
    edges are drawn on the photo (points a, b) and can be dragged onto the real
@@ -104,6 +107,16 @@ class PhotoImportDialog(QtWidgets.QDialog):
         self.four_btn.setToolTip("The whole riser is on the photo: click its four corners")
         self.four_btn.clicked.connect(lambda: self.set_two_corners(None))
         self.four_btn.setVisible(False)
+        self.find_btn = QtWidgets.QPushButton("Find corners from a box…")
+        self.find_btn.setToolTip("Turn the photo upright and drag a box around the riser: the four corners are found "
+                                 "from its edges")
+        self.find_btn.clicked.connect(lambda: self.find_riser())
+        self.find_btn.setVisible(top_view)
+        self.discard_btn = QtWidgets.QPushButton("Discard found corners")
+        self.discard_btn.setToolTip("Remove the corners found from the box and click the four corners by hand")
+        self.discard_btn.clicked.connect(self.discard_found)
+        self.discard_btn.setVisible(False)
+        self.auto_corners = False  # the corners on the photo were found from a box (then maybe dragged)
         self.partial_btn.setVisible(top_view)
         self.clear_pairs_btn = QtWidgets.QPushButton("Clear corner pairs")
         self.clear_pairs_btn.setToolTip("Remove the plate corners marked on the photo and on the model (the 4 riser "
@@ -183,6 +196,8 @@ class PhotoImportDialog(QtWidgets.QDialog):
         view_row.addWidget(self.partial_btn)
         view_row.addWidget(self.four_btn)
         view_row.addWidget(self.clear_pairs_btn)
+        view_row.addWidget(self.find_btn)
+        view_row.addWidget(self.discard_btn)
         view_row.addStretch(1)
         params = QtWidgets.QHBoxLayout()
         params.addWidget(self.draw_btn)
@@ -245,8 +260,8 @@ class PhotoImportDialog(QtWidgets.QDialog):
     def open_photo(self) -> None:
         path, _ = QtWidgets.QFileDialog.getOpenFileName(self, "Open plate photo", "",
                                                         "Images (*.jpg *.jpeg *.png *.bmp *.tif *.tiff)")
-        if path:
-            self.load_photo(path)
+        if path and self.load_photo(path) and self.top_view and self.reg.two_corners is None:
+            self.find_riser()  # first try to find the corners from a box around the riser
 
     def load_photo(self, path: str, remember: bool = True) -> bool:
         if not self.reg.load_photo(path):
@@ -333,7 +348,45 @@ class PhotoImportDialog(QtWidgets.QDialog):
             names = [self.reg.ref_points[k][0].split(" (")[0] for k in range(2)]
             self.partial_btn.setText(f"Two corners: {names[0]} + {names[1]} (change…)")
 
+    # -- corners found from a box around the riser (top view, four corners) -----------------------------------------
+    def run_finder(self, finder) -> bool:
+        """Show the finder window (tests replace this)."""
+        return bool(finder.exec() if hasattr(finder, "exec") else finder.exec_())
+
+    def find_riser(self) -> bool:
+        """Turn the photo upright and draw a box around the riser: the four corners found from its edges are placed on
+        the photo (the user checks and drags them). False if closed without corners (then clicked by hand)."""
+        from .riser_finder import RiserFinderDialog
+        if self.reg.photo is None or not self.top_view:
+            return False
+        if self.reg.two_corners is not None:
+            self.set_two_corners(None)
+        finder = RiserFinderDialog(self.reg.photo, self)
+        if not self.run_finder(finder) or finder.corners is None:
+            return False
+        self.place_found_corners(finder.corners)
+        return True
+
+    def place_found_corners(self, corners) -> None:
+        self.reg.set_corners([tuple(map(float, c)) for c in corners])
+        self.auto_corners = self.reg.h is not None
+        self._update_found_buttons()
+        self._update_instruction()
+
+    def discard_found(self) -> None:
+        """Back to clicking the four corners by hand."""
+        self.reg.clear_corners()
+        self.auto_corners = False
+        self._update_found_buttons()
+        self._update_instruction()
+
+    def _update_found_buttons(self) -> None:
+        self.discard_btn.setVisible(self.top_view and self.auto_corners)
+
     def _on_registration(self) -> None:
+        if self.auto_corners and len(self.reg.corners) != 4:  # cleared, undone or another photo: hand-clicked now
+            self.auto_corners = False
+            self._update_found_buttons()
         self.devices_panel.set_source(self.reg.photo, self.reg.h)
         self._rebuild(self.detections, self._row_states())
         self._update_instruction()
@@ -346,7 +399,8 @@ class PhotoImportDialog(QtWidgets.QDialog):
         error = error or self.reg.error
         text = self.reg.corner_instruction()
         if self.reg.photo is None:
-            text = ("Open a photo of the plate taken from straight above (sample side)." if self.top_view else
+            text = ("Open a photo of the plate taken from straight above (sample side): you will turn it upright and "
+                    "draw a box around the riser, and its corners are found." if self.top_view else
                     "Open a photo of the plate taken at an angle (sample side): the 4 riser corners and at least 2 "
                     "other plate corners (back plate, tab, chamfer, contact block) must be on it.")
         elif text is None and error:
@@ -365,6 +419,9 @@ class PhotoImportDialog(QtWidgets.QDialog):
                          f"worst corner pair {worst:.1f} px).")
             if self.reg.two_corners is not None:
                 text = self._two_corner_text() + " " + text
+            if self.auto_corners:
+                text = ("The four corners were found from the riser edges: check them on the photo, drag a corner to "
+                        "correct it, or “Discard found corners” to click them by hand. " + text)
         if not (error and text == error):
             text = "Step 1: " + text
         color = "#c00000" if error and text == error else STEP_COLORS[0]

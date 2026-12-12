@@ -374,11 +374,33 @@ def photo_mode_shots(app) -> None:
 
     sys.path.insert(0, str(HERE / "tests"))
     from test_photo_dialog import REAL_CORNERS, REAL_PHOTO, _top_view_photo
+    from PIL import Image as PILImage
+
+    def read_rgb(path):
+        return PILImage.open(path).convert("RGB")
 
     box, _, _ = top_view_question()
     box.show()
     save(box, "photo_question", app)
     box.close()
+
+    # the corners found from a box around the riser: the gating photo turned upright, the box and the outline found
+    from quickalignment.ui.riser_finder import RiserFinderDialog
+    from test_riser_edges import REAL_RISER
+    finder = RiserFinderDialog(np.asarray(read_rgb(REAL_PHOTO)))
+    finder.resize(1100, 820)
+    finder.show()
+    top = np.degrees(np.arctan2(*(REAL_RISER[1] - REAL_RISER[0])[::-1]))
+    finder.set_angle(-top)
+    scene = np.array([[finder.item.mapToScene(QtCore.QPointF(x, y)).x(), finder.item.mapToScene(QtCore.QPointF(x, y)).y()]
+                      for x, y in REAL_RISER])
+    (x0, y0), (x1, y1) = scene.min(axis=0) - 8, scene.max(axis=0) + 8
+    finder.accept = lambda: None  # keep the window open for the picture
+    finder.view.dragged.emit(x0, y0, x1, y1)
+    settle(app)
+    finder.view.fit()
+    save(finder, "photo_find_riser", app)
+    finder.close()
 
     img, h = _top_view_photo()
     two = PhotoImportDialog(STANDARD_PLATE, 0.525)

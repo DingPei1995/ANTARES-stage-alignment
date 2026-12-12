@@ -52,7 +52,11 @@ y up, front view (sample side) with the tab up), not motor positions; the plate 
   plate (sample side). It first asks whether the photo is a top view or taken at an angle (`ask_top_view` in
   `ui/plate_editor.py`) and opens the window for that case. Top view: the four sample area corners are numbered in
   the plate model (next one in red) and clicked in that order on the photo; a homography maps the photo onto the plate
-  model (cursor read-out in plate mm). A top view that does not show the whole riser (*Riser not all on the photo?*):
+  model (cursor read-out in plate mm). After *Open photo…* the corners can be found instead
+  (`ui/riser_finder.py`, `alignment/riser_edges.py`): the user turns the photo upright and drags a box hugging the
+  riser; on each side the strongest edge straight along its whole length (median gradient) in a band just inside the
+  box line, refined to a fraction of a pixel, and the corners from the intersections; placed on the photo to be
+  checked, dragged or discarded. A top view that does not show the whole riser (*Riser not all on the photo?*):
   two neighbouring corners, then a point on each of the two side edges starting at them (placed by the program,
   dragged onto the real edges by the user); rotation + scale + shift fitted by least squares
   (`two_corner_transform`). The samples are boxes the user draws on the plate model over the mapped photo (rounded to 0.05 mm), then

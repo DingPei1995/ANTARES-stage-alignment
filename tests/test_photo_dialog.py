@@ -402,3 +402,72 @@ def test_two_corner_registration(app, tmp_path):
     assert dlg2.reg.undo_corner() and dlg2.reg.edge_items == [] and dlg2.reg.h is None
     dlg2.set_two_corners(None)
     assert len(dlg2.reg.ref_points) == 4 and not dlg2.four_btn.isVisibleTo(dlg2)
+
+
+# -- top view: the corners found from a box drawn around the riser (riser_finder.py) --------------------------------
+
+def test_riser_finder_turn_and_box(app):
+    """Turn the photo upright, drag a box around the riser: the corners are found and the window closes."""
+    from quickalignment.ui.riser_finder import RiserFinderDialog
+    from test_riser_edges import REAL_RISER
+    rgb = np.asarray(__import__("PIL.Image", fromlist=["Image"]).open(REAL_PHOTO).convert("RGB"))
+    f = RiserFinderDialog(rgb)
+    f.set_angle(-95.0)  # quarter turns and the fine angle
+    assert f._quarter == 3 and f.fine.value() == pytest.approx(-5.0) and f.angle() == pytest.approx(265.0)
+    top = np.degrees(np.arctan2(*(REAL_RISER[1] - REAL_RISER[0])[::-1]))
+    f.set_angle(-top)  # upright: the riser's top edge along x
+    scene = np.array([[f.item.mapToScene(QtCore.QPointF(x, y)).x(), f.item.mapToScene(QtCore.QPointF(x, y)).y()]
+                      for x, y in REAL_RISER])
+    x0, y0 = scene.min(axis=0) - 6
+    x1, y1 = scene.max(axis=0) + 6
+    box = f.box_from_scene(x0, y0, x1, y1)
+    assert np.degrees(box.angle) == pytest.approx(top, abs=0.05)  # the fine angle is set to 0.1°
+    f.view.dragged.emit(x0, y0, x1, y1)  # released: found, accepted
+    assert f.result() == QtWidgets.QDialog.Accepted
+    assert np.linalg.norm(f.corners - REAL_RISER, axis=1).max() < 2.0
+    # a box with no riser: said, the window stays
+    g = RiserFinderDialog(np.full((200, 200, 3), 100, np.uint8))
+    g.view.dragged.emit(20.0, 20.0, 180.0, 180.0)
+    assert g.corners is None and g.result() != QtWidgets.QDialog.Accepted and "No riser found" in g.status.text()
+    g.view.dragged.emit(20.0, 20.0, 25.0, 25.0)
+    assert "too small" in g.status.text()
+
+
+def test_open_photo_finds_corners_then_correct_or_discard(app, monkeypatch):
+    """Top view: after Open photo the finder opens; the corners found are placed (draggable); Discard -> by hand."""
+    from test_riser_edges import REAL_RISER
+    dlg = PhotoImportDialog(GATING_PLATE, 0.5)
+    assert dlg.find_btn.isVisibleTo(dlg) and not dlg.discard_btn.isVisibleTo(dlg)
+    opened = []
+
+    def run(finder):
+        opened.append(finder)
+        finder.corners = REAL_RISER.copy()  # as found
+        return True
+
+    monkeypatch.setattr(dlg, "run_finder", run)
+    monkeypatch.setattr(QtWidgets.QFileDialog, "getOpenFileName", lambda *a, **k: (str(REAL_PHOTO), ""))
+    dlg.open_photo()
+    assert len(opened) == 1 and dlg.auto_corners and dlg.reg.h is not None
+    assert np.allclose(dlg.reg.corner_positions(), REAL_RISER)
+    assert dlg.discard_btn.isVisibleTo(dlg) and "found from the riser edges" in dlg.instruction.text()
+    # the user drags a corner: still the found corners, corrected
+    dlg.reg.corners[0].setPos(REAL_RISER[0][0] + 2, REAL_RISER[0][1])
+    assert dlg.auto_corners and dlg.reg.h is not None
+    # discard: back to clicking by hand
+    dlg.discard_btn.click()
+    assert not dlg.auto_corners and dlg.reg.corners == [] and not dlg.discard_btn.isVisibleTo(dlg)
+    assert "Click on the photo the point 1" in dlg.instruction.text()
+    # closed without corners ("Click corners by hand"): nothing placed
+    monkeypatch.setattr(dlg, "run_finder", lambda finder: False)
+    assert not dlg.find_riser() and dlg.reg.corners == []
+    # found again, then undo a corner: hand-clicked from then on
+    monkeypatch.setattr(dlg, "run_finder", run)
+    assert dlg.find_riser() and dlg.auto_corners
+    dlg.reg.undo_corner()
+    assert not dlg.auto_corners and not dlg.discard_btn.isVisibleTo(dlg)
+    # a photo at an angle: no finder
+    angle = PhotoImportDialog(GATING_PLATE, 0.5, top_view=False)
+    assert not angle.find_btn.isVisibleTo(angle)
+    monkeypatch.setattr(angle, "run_finder", run)
+    assert angle.load_photo(str(REAL_PHOTO)) and not angle.find_riser()

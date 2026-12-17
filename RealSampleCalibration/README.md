@@ -4,9 +4,8 @@
 the optic reference from **one reference feature of a real sample** measured at a few stage orientations, checks them
 at test points, and saves a new configuration in `configs/` that QuickAlignment loads at its next start.
 
-Beamline staff guide (PDF): [en](docs/pdf/RealSampleCalibration_staff_guide_en.pdf) ·
-[中文](docs/pdf/RealSampleCalibration_staff_guide_zh.pdf) · [fr](docs/pdf/RealSampleCalibration_staff_guide_fr.pdf)
-(sources `docs/STAFF_GUIDE_*.md`); short protocol: [`docs/protocol.md`](docs/protocol.md).
+Beamline staff guide: [PDF](docs/pdf/RealSampleCalibration_staff_guide_en.pdf)
+(source `docs/STAFF_GUIDE_en.md`); short protocol: [`docs/protocol.md`](docs/protocol.md).
 
 Code: `src/quickalignment/realsample/fit.py` (fit, test points, record), window `src/quickalignment/ui/real_sample_window.py`.
 Agent / MCP access: tools `rsc_*` ([`../Agent/README.md`](../Agent/README.md)).

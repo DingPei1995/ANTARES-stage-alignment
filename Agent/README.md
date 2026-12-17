@@ -64,8 +64,7 @@ Also `python -m quickalignment.agent` (with `src/` on the Python path), as `pyth
 a file or a window: `ACT` in `--list-tools`), every error inside a tool returned as a tool error with its text, a
 protocol error only for a bad request (`no tool called 'x'`, `method not found: x`, `parse error: ...`), results as
 JSON text. **The agent's reference** is generated from the program: `src/quickalignment/agent/API.md`
-(`python -m quickalignment.agent.catalog --write` after every change to the tools, the API or the workflow;
-`tests/test_catalog.py` fails while it is out of date).
+(`python -m quickalignment.agent.catalog --write` after every change to the tools, the API or the workflow).
 
 ## Python API
 
@@ -76,7 +75,7 @@ from quickalignment.agent import AgentAPI
 api = AgentAPI()
 a = api.alignment
 a.start("gating", "capillary")
-a.register_photo([[207, 212], [543, 298], [466, 624], [128, 542]], path="tests/data/gating_plate_photo.jpg")
+a.register_photo([[207, 212], [543, 298], [466, 624], [128, 542]], path="plate_photo.jpg")
 a.add_sample_from_photo([[312, 272], [536, 329], [480, 566], [255, 511]], height=0.525, name="SampleA")
 print(a.sample_positions())
 print(a.rotate(140, -10, target="SampleA"))
@@ -89,7 +88,7 @@ print(api.real_sample.guide())
 
 Every method returns a JSON-friendly dict (images as PNG bytes under `image_png`) or raises `APIError` with a message
 for the user. Code: `src/quickalignment/agent/` (`alignment.py`, `real_sample.py`, `photos.py`,
-`workflow.py` = the instructions the agent follows, `mcp_server.py`). Tests: `tests/test_agent.py`.
+`workflow.py` = the instructions the agent follows, `mcp_server.py`).
 
 ## Tools
 

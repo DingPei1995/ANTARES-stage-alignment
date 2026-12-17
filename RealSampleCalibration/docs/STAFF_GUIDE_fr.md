@@ -211,7 +211,7 @@ nouveau fichier). RealSampleCalibration reprend les solides de la configuration 
 
 ## Ce qu'ont montré les calibrations de novembre 2026
 
-Rapports : `docs/reports/` (2026-11-14 capillaire, 2026-11-15 zone plate / axe SRz).
+Rapports de la ligne du 2026-11-14 (capillaire) et du 2026-11-15 (zone plate / axe SRz).
 
 - **Ce qu'une bonne configuration apporte aux utilisateurs.** Après la calibration du 2026-11-14, les rotations ont
   été prédites à 22 µm près (dispositif, SRn 120 → 150 / SRz −10) et 27 µm (Cav, SRz −26.9 avec SN corrigé),
@@ -260,10 +260,6 @@ principales.
 perdre les positions entrées ; merci de recueillir ces détails. Sessions et configurations sont écrites de façon
 atomique ; une session illisible donne un message au lieu d'un plantage ; les entrées impossibles dans les tableaux
 (nan, inf, texte) sont refusées.
-
-**Guides** : les captures d'écran sont faites par `python devtools/guide_screenshots.py`, les PDF par
-`python devtools/build_guides.py` (pandoc et Playwright avec Chromium). Sources : `QuickAlignment/docs/USER_GUIDE_*.md`,
-`RealSampleCalibration/docs/STAFF_GUIDE_*.md`.
 
 ## Dépannage
 

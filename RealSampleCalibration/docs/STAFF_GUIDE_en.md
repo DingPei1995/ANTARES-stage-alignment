@@ -201,7 +201,7 @@ solids of the previous configuration of the same optic.
 
 ## What the November 2026 calibrations showed
 
-Reports: `docs/reports/` (2026-11-14 capillary, 2026-11-15 zone plate / SRz axis).
+Beamline reports of 2026-11-14 (capillary) and 2026-11-15 (zone plate / SRz axis).
 
 - **What a good configuration gives users.** After the 2026-11-14 calibration, rotations were predicted within
   22 µm (device, SRn 120 → 150 / SRz −10) and 27 µm (Cav, SRz −26.9 with SN corrected), checked on SPEM maps, with
@@ -248,10 +248,6 @@ the stage model, rotations, calibration fits, file loading and the main windows.
 running, so that entered positions are not lost; please collect these details. Sessions and configurations are
 written atomically; unreadable sessions give a message instead of a crash; impossible table entries (nan, inf, text)
 are refused.
-
-**Guides**: the screenshots are made by `python devtools/guide_screenshots.py`, the PDFs by
-`python devtools/build_guides.py` (needs pandoc and Playwright with Chromium). Sources: `QuickAlignment/docs/USER_GUIDE_*.md`,
-`RealSampleCalibration/docs/STAFF_GUIDE_*.md`.
 
 ## Troubleshooting
 

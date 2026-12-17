@@ -79,7 +79,7 @@ y up, front view (sample side) with the tab up), not motor positions; the plate 
   average the clicking errors; residual per pair shown); devices have no height and are added to the sample they
   lie on. Photo at an angle: the four sample-area corners, then at least two plate corners at other heights (back
   plate, tab, chamfer, contact block: `reference_points_3d`), each clicked on the photo and then picked on the plate
-  model, give a camera model (`camera_matrix` in `alignment/photo.py`) that corrects the perspective at every height. Only numpy + Qt, everything local. Test photo: `tests/data/gating_plate_photo.jpg` (repository root) (SampleA, gating plate).
+  model, give a camera model (`camera_matrix` in `alignment/photo.py`) that corrects the perspective at every height. Only numpy + Qt, everything local.
 - **Device from photo…**: devices added to a substrate already on the plate from a device photo, matched (same direction,
   then point pairs) on the substrate edges / corners and the devices already on it (or on a plate photo registered earlier in the run);
   `DeviceFromPhotoDialog` in `ui/device_match.py`.
@@ -331,8 +331,6 @@ Both plates share the same back plate (18 × 15.5 × 1.1 mm Ta with tab), which 
 ### Geometry conventions (confirmed)
 
 ![Geometry](docs/images/geometry_draft_v2.png)
-
-(regenerate with `python devtools/draw_geometry.py`)
 
 - Top view: beam along +y; the analyzer focal plane runs upper-left → lower-right at 45°; the analyzer sits
   lower-left of the sample.

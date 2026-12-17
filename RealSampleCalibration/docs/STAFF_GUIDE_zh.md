@@ -158,7 +158,7 @@ QuickAlignment 和 RealSampleCalibration 读取**所有**配置（capillary 和 
 
 ## 2026 年 11 月标定的结论
 
-报告：`docs/reports/`（2026-11-14 capillary，2026-11-15 zone plate / SRz 轴）。
+线站报告：2026-11-14（capillary）和 2026-11-15（zone plate / SRz 轴）。
 
 - **好的配置给用户带来什么。** 2026-11-14 标定之后，转动预测误差为 22 µm（device，SRn 120 → 150 / SRz −10）和 27 µm（Cav，SRz −26.9，SN 修正），由 SPEM 扫描图验证，capillary 保持同一 CPS：样品仍在同一张 300 × 300 µm 扫描图上并保持聚焦。测量前预测的检验点误差在 34 µm 以内。
 - **拟合权重。** 位置读数 ±0.02 mm，聚焦位置 capillary 为 ±0.10 mm，zone plate 为 ±0.02 mm（`realsample/fit.py` 中的 `measurement_sigmas`）。
@@ -184,8 +184,6 @@ QuickAlignment 和 RealSampleCalibration 读取**所有**配置（capillary 和 
 | 样品托图形（标准托、门电压托） | `src/quickalignment/core/geometry.py` |
 
 **稳定性**：程序中出现意外错误时会在对话框中显示（含详细信息），程序继续运行，已输入的位置不会丢失；请收集这些详细信息。session 和配置以原子方式写入；无法读取的 session 会给出提示而不是崩溃；表格中不合理的输入（nan、inf、文字）会被拒绝。
-
-**指南**：截图由 `python devtools/guide_screenshots.py` 生成，PDF 由 `python devtools/build_guides.py` 生成（需要 pandoc 和带 Chromium 的 Playwright）。源文件：`QuickAlignment/docs/USER_GUIDE_*.md`、`RealSampleCalibration/docs/STAFF_GUIDE_*.md`。
 
 ## 故障排查
 

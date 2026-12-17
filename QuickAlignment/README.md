@@ -1,9 +1,8 @@
 # QuickAlignment — technical reference
 
 Find samples on the ANTARES sample plate and compute the stage / optic positions that bring them onto the beam,
-also after rotating SRn / SRz. User guide (PDF): [en](docs/pdf/QuickAlignment_user_guide_en.pdf) ·
-[中文](docs/pdf/QuickAlignment_user_guide_zh.pdf) · [fr](docs/pdf/QuickAlignment_user_guide_fr.pdf)
-(sources `docs/USER_GUIDE_*.md`).
+also after rotating SRn / SRz. User guide: [PDF](docs/pdf/QuickAlignment_user_guide_en.pdf)
+(source `docs/USER_GUIDE_en.md`).
 
 Code: `src/quickalignment/` (shared with the calibrations): `core/` (plate geometry, stage model, anti-collision,
 configurations, sessions), `alignment/` (photo, rotation, Brillouin-zone targets), `ui/` (windows). Agent / MCP

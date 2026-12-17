@@ -8,9 +8,7 @@ Find your samples on the ANTARES sample stage in minutes, turn them without losi
 | 🧪 | [**RealSampleCalibration**](RealSampleCalibration/) | calibrate the stage on one feature of a real sample | beamline staff |
 | 🤖 | [**Agent**](Agent/) | optional: the same computations for an AI assistant (MCP) | – |
 
-User guide: [English](QuickAlignment/docs/pdf/QuickAlignment_user_guide_en.pdf) ·
-[中文](QuickAlignment/docs/pdf/QuickAlignment_user_guide_zh.pdf) ·
-[Français](QuickAlignment/docs/pdf/QuickAlignment_user_guide_fr.pdf)
+User guide: [PDF](QuickAlignment/docs/pdf/QuickAlignment_user_guide_en.pdf)
 
 ## What QuickAlignment does
 
@@ -102,7 +100,7 @@ QuickAlignment/          program, user guide, technical README
 RealSampleCalibration/   program, staff guide, protocol, calculation details
 Agent/                   MCP server for AI assistants
 configs/                 calibration configurations (newest per optic is used)
-docs/                    correction buttons (en / zh), figures
+docs/                    correction buttons, figures
 src/quickalignment/      shared code (core, alignment, realsample, optics, ui, agent)
 ```
 

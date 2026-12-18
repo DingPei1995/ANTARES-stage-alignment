@@ -29,8 +29,9 @@ from pathlib import Path
 import numpy as np
 
 from ..alignment.photo import (
-    PX_PER_MM, apply_homography, camera_matrix, check_corners, check_mirror_3d, corner_points, detect_samples, homography,
-    line_transform, pair_transform, plane_homography, plate_view_bounds, rectify, reference_points_3d, rgb_to_lab,
+    PX_PER_MM, apply_homography, camera_diagnostics, camera_matrix, check_corners, check_mirror_3d, corner_points,
+    detect_samples, homography, line_transform, pair_transform, plane_homography, plate_view_bounds, rectify,
+    reference_points_3d, rgb_to_lab,
 )
 from ..alignment.rotation import pull_back_to_focus, recentre_piezo, relocate, wrap180
 from ..core.calibration import CalibrationRecord, CalibrationStore
@@ -338,19 +339,20 @@ class AlignmentSession:
                 used.append((n, xyz, px))
             else:
                 raise APIError(f"point {i + 1}: unknown name {p.get('name')!r}; see photo_points_3d.")
-        try:
-            cam, rms, res = camera_matrix([u for _, u, _ in used], [x for _, _, x in used])
-            top = self.layout.plate.total_thickness
-            check_mirror_3d(cam, top)
-        except ValueError as exc:
-            raise APIError(str(exc)) from None
-        h = plane_homography(cam, top)
         rgb, size = None, None
         if path:
             rgb = read_image(path)
             size = (int(rgb.shape[1]), int(rgb.shape[0]))
         elif image_size is not None:
             size = (int(number(image_size[0], "width")), int(number(image_size[1], "height")))
+        try:
+            cam, rms, res = camera_matrix([u for _, u, _ in used], [x for _, _, x in used], image_size=size)
+            top = self.layout.plate.total_thickness
+            check_mirror_3d(cam, top)
+        except ValueError as exc:
+            raise APIError(str(exc)) from None
+        h = plane_homography(cam, top)
+        diag = camera_diagnostics(cam, [u for _, u, _ in used], [x for _, _, x in used], w_ref=top)
         corners = apply_homography(h, [uv for _, uv in corner_points(self.layout.plate)])
         pid = photo_id or (Path(path).stem if path else f"photo{len(self.photos) + 1}")
         self.photos[pid] = _Photo(pid, "plate", np.linalg.inv(h), str(Path(path).expanduser()) if path else None, size,
@@ -359,20 +361,25 @@ class AlignmentSession:
         warn = [f"'{n}' is {r:.1f} px off the camera model: check it." for r, n in worst
                 if r > max(8.0, 3 * float(np.median(res)))]
         return {"photo_id": pid, "3d_correction": True, "points_used": len(used), "rms_px": rounded(rms, 2),
+                "tilt_deg": rounded(diag["tilt_deg"], 1) if np.isfinite(diag["tilt_deg"]) else None,
+                "height_shift_mm_per_mm": rounded(diag["height_shift_per_mm"], 3) if np.isfinite(diag["height_shift_per_mm"]) else None,
                 "residual_px": {n: rounded(float(r), 1) for r, n in worst}, "warnings": warn,
                 "next": "Check with photo_overlay (back plate outline at its own height, samples at theirs)."}
 
     def register_device_photo(self, pairs, path: str | None = None, photo_id: str | None = None,
-                              plate_photo_id: str | None = None, direction: dict | None = None) -> dict:
+                              plate_photo_id: str | None = None, direction: dict | None = None,
+                              height: float | None = None) -> dict:
         """A close-up (microscope) photo of a substrate, mapped onto the plate. Recommended: `direction`, the same
         direction on both, as two points A -> B along a substrate edge or a long pattern line on each, {"photo":
         [[x, y], [x, y]], "plate_mm": [[x, y], [x, y]] or "plate_photo_px": [...]} (only the direction counts: A and B
         need not be the same places on both): it sets the in-plane orientation, and the point `pairs` (>= 2) then set
         the scale and the shift by least squares, without distorting the photo. `pairs`: the same feature (substrate
         corner, mark) seen on this photo (`photo` px) and on the plate (`plate_mm`, or `plate_photo_px` on the
-        registered plate photo). Without `direction` (former way): 2 pairs similarity, 3 affine, >= 4 perspective."""
+        registered plate photo; pass `height` of the substrate in mm when the plate photo was registered in 3D).
+        Without `direction` (former way): 2 pairs similarity, 3 affine, >= 4 perspective."""
         self._need_start()
         plate_photo = None
+        surface_w = None if height is None else self.layout.plate.total_thickness + number(height, "height")
 
         def plate_point(p, what):
             nonlocal plate_photo
@@ -380,7 +387,7 @@ class AlignmentSession:
                 return [number(p["plate_mm"][0], "x"), number(p["plate_mm"][1], "y")]
             if "plate_photo_px" in p:
                 plate_photo = plate_photo or self._photo(plate_photo_id, "plate")
-                return plate_photo.plate([p["plate_photo_px"]])[0].tolist()
+                return plate_photo.plate([p["plate_photo_px"]], w=surface_w)[0].tolist()
             raise APIError(f"{what}: give 'plate_mm' or 'plate_photo_px'.")
 
         src, dst = [], []
@@ -1346,8 +1353,15 @@ class AlignmentSession:
         return out
 
     def _riser_photo(self) -> RiserPhoto | None:
-        """The plate photo registered last, resampled on the riser (to keep inside the session file)."""
-        plates = [p for p in self.photos.values() if p.kind == "plate"]
+        """The near-top-view plate photo registered last, resampled on the riser (to keep inside the session file).
+        Oblique 3D photos (tilt > 15 deg) are skipped."""
+        def near_top(photo) -> bool:
+            if photo.camera is None:
+                return True
+            tilt = camera_diagnostics(photo.camera).get("tilt_deg", float("inf"))
+            return bool(np.isfinite(tilt) and tilt <= 15.0)
+
+        plates = [p for p in self.photos.values() if p.kind == "plate" and near_top(p)]
         if not plates:
             return None
         p = plates[-1]

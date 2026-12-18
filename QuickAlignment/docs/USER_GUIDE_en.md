@@ -120,16 +120,22 @@ sample area (gating plate: 11 × 10.5 mm above the contact block).
 
 ### Samples from a photo
 
-Instead of drawing, the samples can be found on a photo of the plate (sample side; a phone photo is fine). Press
-**From photo…**. The program first asks whether the photo is a **top view** (taken from straight above) or taken **at an
-angle**, and opens the window for that case:
+Instead of drawing, the samples can be found on a photo of the plate (sample side; a phone photo or UHV chamber
+viewport photo is fine). Press **From photo…**. The program first asks how the photo(s) were taken and opens the
+matching window:
 
-![Is the plate photo a top view?](images/guide/photo_question.png)
+![How were the plate photo(s) taken?](images/guide/photo_question.png)
 
-- **Top view**: the four corners of the riser register the photo (steps below). If the photo does not show the whole
-  riser, see [Top view showing only part of the riser](#top-view-showing-only-part-of-the-riser).
-- **At an angle**: the four riser corners, then at least two other corners of the plate; see
-  [Photo at an angle](#photo-at-an-angle).
+1. **Top view**: a single photo taken from straight above; the auto riser corner finder or four (or two neighbouring)
+   riser corners register it (steps below). If the photo does not show the whole riser, see
+   [Top view showing only part of the riser](#top-view-showing-only-part-of-the-riser).
+2. **At an angle (3D)**: a single oblique photo (taken in the UHV chamber or with a phone); the four riser corners plus
+   at least two other plate corners (≥ 1.5 mm below the riser top) fit a 7-DOF zoom-invariant physical camera
+   with live height-parallax correction; see [Photo at an angle](#photo-at-an-angle).
+3. **Two chamber photos (measure H)**: a near-front Photo 1 and a twisted oblique Photo 2 (taken at any viewport zoom,
+   without needing the top tab) measure **unknown sample heights H** (e.g. after cleaving) via an epipolar height ruler
+   and two-view triangulation; see
+   [Two chamber photos: measuring an unknown sample height H](#two-chamber-photos-measuring-an-unknown-sample-height-h).
 
 ![Samples from a photo](images/guide/photo_dialog.png)
 
@@ -238,22 +244,71 @@ is not corrected and moves the positions by up to about 0.1 mm at the far end of
 
 #### Photo at an angle
 
-Four corners map the plane of the riser top exactly, from any angle, but on an oblique photo things at other heights
-(a thick sample, the back plate) appear shifted (by about h·tan θ, e.g. 0.4 mm for 0.5 mm at 40°). For such a photo
-answer **At an angle**: after the four riser corners, mark **at least two other corners of the plate** at other heights,
-each **first on the photo, then on the plate model** (right view). Only the known plate corners can be picked on the
-model: back plate, tab, chamfer ends, tab shoulders, contact block; they are the small **grey circles** (their names
-and heights in the tooltips), and a click picks the nearest one not used yet. The pairs are numbered 5, 6, … (magenta)
-on both views; before the second view is clicked, a new click on the photo moves the point. *Undo last point* removes
-the model point of the last pair, then its photo point; *Clear corner pairs* removes them all (the riser corners stay).
+Four corners map the plane of the riser top exactly from any angle, but on an oblique photo things at other heights (a
+thick sample, the back plate) appear shifted by parallax (about h · tan θ, e.g. 0.4 mm for a 0.5 mm sample
+at 40°). Choose **At an angle (3D)** for a single oblique photo taken either through a **UHV chamber viewport** or with
+a **phone**:
 
-![Photo at an angle](images/guide/photo_angle.png)
+1. Click the four riser corners **1–4** on the photo as usual.
+2. Mark **at least two other plate corners at least 1.5 mm below the riser top**, each **first on the photo, then on
+   the plate model** (right view). The known corners are the small **grey circles** (their names and heights are in the
+   tooltips): back plate corners, **riser base inner corners**, **neck-to-plate junctions**, chamfer ends, and tab
+   corners. In the UHV chamber, where the wobble stick hides the top tab, use the back plate, riser base, and neck
+   junctions instead. On the gating plate, the contact block corners sit only 0.2 mm above the riser and do not count
+   towards the 1.5 mm height baseline. Pairs are numbered **5, 6, …** (magenta) on both views. *Undo last point* removes
+   the model point of the last pair, then its photo point; *Clear corner pairs* removes them all (the riser corners
+   stay).
+3. With two or more valid off-riser pairs, QuickAlignment fits a **7-DOF zoom-invariant physical pinhole camera**
+   (works at arbitrary viewport zoom without EXIF metadata, and avoids the non-physical distortion of unconstrained DLT).
+   The blue back-plate outline is drawn at both its top face (`1.1 mm`, solid) and bottom face (`0 mm`, dashed), and the
+   instruction bar reports the fit residual (px rms), camera tilt angle, and height-parallax sensitivity (mm per 1 mm
+   of H).
+4. **Draw sample boxes and enter H**: drawing a box around a sample's visible top surface in the right view
+   automatically removes viewing parallax at its height **H**. Editing **H** in the table (or pressing *Set H of all*)
+   **immediately updates x, y, L, W** in the table, moves the green box to the true plate position (leaving a faint
+   dashed outline where it appeared at H = 0), draws the **3D sample prism** on the left photo (top surface solid,
+   base footprint dashed, vertical edges), and rectifies Step 2's device-matching crop at `w = top + H`.
 
-With two pairs or more a camera model is fitted to all the points; it corrects the perspective at every height (the
-back plate outline is then drawn at its own height), and the instruction line gives how well the points fit (rms and
-worst pair, in pixels). Until then only the riser top plane is registered. More pairs average the clicking errors.
-The sample height **H** must still be entered: one photo cannot measure it, and an error in H moves the positions by
-about ΔH·tan θ.
+![Photo at an angle (3D camera with live height parallax and 3D sample prism)](images/guide/photo_angle.png)
+
+A single oblique photo still needs **H** to be entered (one view cannot measure height; an error ΔH shifts x, y by
+about ΔH · tan θ). When H is unknown — for example after cleaving a crystal in UHV — use two chamber photos instead
+([below](#two-chamber-photos-measuring-an-unknown-sample-height-h)).
+
+#### Two chamber photos: measuring an unknown sample height H
+
+When a sample's height **H** is unknown (e.g. a freshly cleaved crystal in UHV) and the wobble stick grips the plate
+tab, take **two photos through the viewport** at two wobble-stick angles (the camera zoom may be changed freely between
+the two shots):
+
+- **Photo 1 (near-front view)**: roughly facing the plate (small tilt), used to outline the samples clearly.
+- **Photo 2 (twisted oblique view)**: rotate the wobble stick by roughly **25°–45°** so tall samples shift noticeably
+  relative to the riser.
+
+Choose **Two chamber photos (measure H)** from *From photo…*:
+
+1. **Step 1 — Photo 1 (near-front) → samples**: open Photo 1 and register the four riser corners (with *Find corners
+   from a box…* or by clicking). If Photo 1 itself is tilted by more than ~10°, tick **Photo 1 is also tilted (enable
+   3D pairs)** and pair ≥ 2 visible non-tab corners (back plate, riser base, or neck junctions) so full 3D two-view
+   triangulation is used. Draw a box on each sample in the right view.
+
+![Two chamber photos — Step 1: near-front Photo 1 registered with non-tab corners and a box drawn on the cleaved crystal](images/guide/photo_dual_step1.png)
+
+2. **Step 2 — Photo 2 (oblique) → measure H**: switch to tab 2, open Photo 2, click the four riser corners **1–4**, and
+   pair **≥ 2 non-tab plate corners** (≥ 1.5 mm below the riser top, e.g. back plate and riser base).
+   Once Photo 2's 7-DOF camera is calibrated, **Measure H: click sample top on Photo 2** turns on automatically and a
+   pink **graduated epipolar height ruler** (`0, 1, 2, 3, 4 mm`, with 0.5 mm ticks) is drawn across the selected sample
+   on Photo 2.
+3. **Click the sample's cleaved top surface centre** along (or close to) its epipolar ruler on Photo 2. QuickAlignment
+   triangulates the height **H** jointly with Photo 1, removes parallax from `(x, y, L, W)`, records `2-view (X.X px)`
+   in the **H source** column, and overlays the **green 3D sample prism** on both photos so you can verify by eye that
+   its top face and base match the crystal. Repeat for any other samples via the *Sample* drop-down (or click again to
+   refine; *Clear measured H* reverts to manual H).
+
+![Two chamber photos — Step 2: oblique Photo 2 with pink epipolar height ruler, clicked top surface, 3D sample prism, and triangulated H = 1.858 mm](images/guide/photo_dual_step2.png)
+
+4. **Step 3 — Devices (microscope photo)** *(optional)*: switch to tab 3 to locate devices on a substrate; the plate
+   crop is rectified at the triangulated height **H**. Press **Add to plate** when done.
 
 #### Tab 2: devices from a second photo
 
@@ -399,11 +454,11 @@ ST = −2.662, SZ = 37.540, SN = 0.000 (*plate centre* is the centre of the back
 - *Sample plane, front view*: the plate as seen along the beam, turned by SRn; the axes give the ST, SZ that bring
   a point onto the beam at SRz = 0. × = beam spot, blue + = analyzer focus projected on the surface, purple ○ = SRn
   axis. Moving the mouse over it shows (under the views) those ST, SZ, the plate position x, y and the sample there.
-- *Plate photo on the riser* (tick box under the views, off by default; grey when there is no plate photo with its
-  corners clicked for this plate): lays the plate photo registered last (in this run, or kept with the session
-  opened) on the riser of the sample plane view: the whole riser, or the part of it the photo shows, resampled with
-  the corners clicked on it. The samples are then only outlined, so the photo shows where each sample and device
-  drawn is on the real plate.
+- *Plate photo on the riser* (tick box under the views, off by default; grey when there is no registered **near-top-view**
+  plate photo for this plate): lays the near-top-view plate photo registered last (top view, or near-front view with
+  tilt ≤ 15°; oblique-only 3D photos are excluded to avoid distorted overlays) on the riser of the sample
+  plane view, resampled onto the rotated sample plane so it turns cleanly with **SRn**. The samples are then only
+  outlined, so the photo shows where each sample and device drawn is on the real plate.
 
   ![Sample plane with the plate photo on the riser](images/guide/stage_photo_riser.png)
 

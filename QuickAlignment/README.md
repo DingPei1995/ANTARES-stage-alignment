@@ -2,7 +2,7 @@
 
 Find samples on the ANTARES sample plate and compute the stage / optic positions that bring them onto the beam,
 also after rotating SRn / SRz. User guide: [PDF](docs/pdf/QuickAlignment_user_guide_en.pdf)
-(source `docs/USER_GUIDE_en.md`). Photo-alignment walkthrough & beamline examples (KL135, AR4):
+(source `docs/USER_GUIDE_en.md`). Photo-alignment walkthrough (three photo methods & beamline tips):
 [PDF](docs/pdf/QuickAlignment_photo_alignment_walkthrough_en.pdf).
 
 Code: `src/quickalignment/` (shared with the calibrations): `core/` (plate geometry, stage model, anti-collision,

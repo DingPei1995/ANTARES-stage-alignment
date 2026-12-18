@@ -214,10 +214,20 @@ class DualPhotoImportDialog(QtWidgets.QDialog):
         bar2.addWidget(self.measure_btn)
         bar2.addWidget(clear_h_btn)
         bar2.addWidget(self.measure_status, 1)
+        legend_3d = QtWidgets.QLabel(
+            "<b>3D lines:</b> <span style='color:#0070c0;'>blue solid</span> = back-plate top (1.1 mm; pair points 5+ here), "
+            "<span style='color:#0099dd;'>blue dashed</span> = bottom (0 mm) &nbsp;|&nbsp; "
+            "<span style='color:#0a7a0a;'>green solid</span> = sample top at H, "
+            "<span style='color:#666666;'>dashed</span> = riser base (H=0) &nbsp;|&nbsp; "
+            "<span style='color:#c00080;'>pink</span> = epipolar height ruler"
+        )
+        legend_3d.setStyleSheet("font-size: 11px; color: #333;")
+        legend_3d.setWordWrap(True)
         tab2 = QtWidgets.QWidget()
         t2 = QtWidgets.QVBoxLayout(tab2)
         t2.addLayout(top2)
         t2.addLayout(bar2)
+        t2.addWidget(legend_3d)
         t2.addWidget(self.reg2, 1)
 
         self.tabs = QtWidgets.QTabWidget()

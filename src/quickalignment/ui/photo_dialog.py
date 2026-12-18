@@ -201,9 +201,19 @@ class PhotoImportDialog(QtWidgets.QDialog):
         view_row.addWidget(self.find_btn)
         view_row.addWidget(self.discard_btn)
         view_row.addStretch(1)
+        self.legend_3d = QtWidgets.QLabel(
+            "<b>3D lines:</b> <span style='color:#0070c0;'>blue solid</span> = back-plate top (1.1 mm; pair points 5+ here), "
+            "<span style='color:#0099dd;'>blue dashed</span> = bottom (0 mm) &nbsp;|&nbsp; "
+            "<span style='color:#0a7a0a;'>green solid</span> = true sample / top at H, "
+            "<span style='color:#666666;'>dashed</span> = drawn H=0 projection / prism base"
+        )
+        self.legend_3d.setStyleSheet("font-size: 11px; color: #333;")
+        self.legend_3d.setWordWrap(True)
+        self.legend_3d.setVisible(not top_view)
+
         params = QtWidgets.QHBoxLayout()
         params.addWidget(self.draw_btn)
-        params.addStretch(1)
+        params.addWidget(self.legend_3d, 1)
 
         height_row = QtWidgets.QHBoxLayout()
         height_row.addWidget(QtWidgets.QLabel("<b>Samples</b> (all are added)   height H"))
@@ -585,7 +595,8 @@ class PhotoImportDialog(QtWidgets.QDialog):
         if self.rectified is None:
             self.status.setText("")
         else:
-            extra = (" (3D height parallax active: changing H updates x, y)" if self.reg.camera is not None else "")
+            extra = (" (3D parallax active: green solid = true x, y at H; dashed = apparent H=0 box)"
+                     if self.reg.camera is not None else "")
             self.status.setText(f"{n} sample(s) to add, {len(self.devices_panel.devices)} device(s){extra}. Click a box to "
                                 "select it (Ctrl + click: several), then Merge or Delete. Positions can be refined "
                                 "afterwards in the Samples tab.")

@@ -12,7 +12,7 @@ Find your samples on the ANTARES sample stage in minutes, turn them without losi
 
 | Document | Audience | Links |
 |---|---|---|
-| **ANTARES Beamtime Video Guide** (3m43s animated walkthrough, 1080p) | New users | [**Watch / Download MP4**](QuickAlignment/docs/video/ANTARES_beamtime_guide_en.mp4) · [Subtitles (.srt)](QuickAlignment/docs/video/ANTARES_beamtime_guide_en.srt) |
+| **ANTARES Beamtime Video Guide** (animated walkthrough, 1080p) | New users | [**English MP4**](QuickAlignment/docs/video/ANTARES_beamtime_guide_en.mp4) ([.srt](QuickAlignment/docs/video/ANTARES_beamtime_guide_en.srt)) · [**Français MP4**](QuickAlignment/docs/video/ANTARES_beamtime_guide_fr.mp4) ([.srt](QuickAlignment/docs/video/ANTARES_beamtime_guide_fr.srt)) |
 | **QuickAlignment — User Guide** | Users | [**Interactive HTML (animated GIFs)**](https://dingpei1995.github.io/ANTARES-stage-alignment/QuickAlignment/docs/QuickAlignment_user_guide_en.html) · [PDF](QuickAlignment/docs/pdf/QuickAlignment_user_guide_en.pdf) · [Markdown](QuickAlignment/docs/USER_GUIDE_en.md) |
 | **Photo-Alignment Walkthrough** (3 photo methods & beamline tips) | Users | [PDF](QuickAlignment/docs/pdf/QuickAlignment_photo_alignment_walkthrough_en.pdf) |
 | **Correction Buttons Reference** (*Fine tunings*, *Correct SN*, *Centre piezo*, *Braid pull-back*) | Users | [Markdown](docs/correction_buttons_en.md) |

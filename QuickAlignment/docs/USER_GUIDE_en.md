@@ -137,7 +137,22 @@ matching window:
    and two-view triangulation; see
    [Two chamber photos: measuring an unknown sample height H](#two-chamber-photos-measuring-an-unknown-sample-height-h).
 
-![Samples from a photo](images/guide/photo_dialog.png)
+<div class="demo-row">
+<div class="demo-media">
+
+![Animated walkthrough: drawing a sample box on the mapped plate photo](images/guide/anim/02_photo_samples.gif)
+
+</div>
+<div class="demo-notes">
+
+**Walkthrough — Plate photo to sample box**
+
+1. With the 4 riser corners placed, the photo is mapped onto the **Plate model** (right).
+2. Drag a box over each sample on the right view (`SampleA`).
+3. Rename the sample in the table, check its height **H (mm)**, then click **Add to plate** (or open **Tab 2** for devices).
+
+</div>
+</div>
 
 1. *Open photo…* (or a photo used earlier while the program runs, or kept with the session opened, with its points,
    from *recent photos…*: see [Sessions, plate and configuration](#sessions-plate-and-configuration)). The right
@@ -172,7 +187,22 @@ whole plate is distorted.
 
 For a top view, after *Open photo…* a window opens to find the four corners for you:
 
-![Find the riser corners](images/guide/photo_find_riser.png)
+<div class="demo-row">
+<div class="demo-media">
+
+![Animated walkthrough: finding the four riser corners from a box](images/guide/anim/01_find_riser.gif)
+
+</div>
+<div class="demo-notes">
+
+**Walkthrough — Auto-find the 4 riser corners**
+
+1. **Drag on the photo** like a dial to turn the plate upright along the dashed grid lines (hold `Shift` for 15° steps).
+2. Click **Draw box** and drag a red rectangle closely around the 4 riser edges.
+3. Release to detect the **green corners 1–4**, check them visually, and click **Use these corners**.
+
+</div>
+</div>
 
 1. **Turn the photo until the plate is upright** (tab up, its edges along the dashed lines): **drag on the photo**, as
    one turns a dial; hold Shift for 15° steps. The angle can also be typed at the top.
@@ -287,6 +317,23 @@ the two shots):
 
 Choose **Two chamber photos (measure H)** from *From photo…*:
 
+<div class="demo-row">
+<div class="demo-media">
+
+![Animated walkthrough: triangulating unknown sample height H from two chamber photos](images/guide/anim/07_dual_photo_height.gif)
+
+</div>
+<div class="demo-notes">
+
+**Walkthrough — Measure unknown H from two chamber photos**
+
+1. **Tab 1 (Photo 1, near-front):** register the plate corners and draw a box on the cleaved crystal (`Cleaved1`).
+2. **Tab 2 (Photo 2, oblique):** register the oblique photo; a pink graduated **epipolar height ruler** (`0–4 mm`) appears across the sample.
+3. Click the sample's **top surface centre** along the pink ruler to triangulate **H** (`1.858 mm`) and verify the green 3D prism.
+
+</div>
+</div>
+
 1. **Step 1 — Photo 1 (near-front) → samples**: open Photo 1 and register the four riser corners (with *Find corners
    from a box…* or by clicking). If Photo 1 itself is tilted by more than ~10°, tick **Photo 1 is also tilted (enable
    3D pairs)** and pair ≥ 2 visible non-tab corners (back plate, riser base, or neck junctions) so full 3D two-view
@@ -317,7 +364,22 @@ devices but often not the substrate edges, and it is often not turned the same w
 are matched in two steps: the same direction drawn on both sets the orientation, then points marked on both set the
 scale and the position:
 
-![Devices from a second photo](images/guide/photo_devices.png)
+<div class="demo-row">
+<div class="demo-media">
+
+![Animated walkthrough: matching a microscope photo to locate device D1](images/guide/anim/03_photo_devices.gif)
+
+</div>
+<div class="demo-notes">
+
+**Walkthrough — Locate devices on a microscope photo**
+
+1. **Step 1 (direction):** click two points **A → B** along the same straight feature on both the plate photo (left) and microscope photo (right).
+2. **Step 2 (point pairs):** click at least **2 matching features** on left then right; the orange substrate outline snaps onto the microscope photo.
+3. **Step 3 (mark devices):** select **Step 3 mark devices** and click each device (`D1`) to add its exact plate coordinates.
+
+</div>
+</div>
 
 1. Choose the **substrate** (or select its box in tab 1). The left view shows the plate photo around it, already in
    plate coordinates. **Open device photo…** (right view).
@@ -378,7 +440,22 @@ the field but not set, you are asked first whether this is the SN at which the t
 
 ## Stage & Optics tab: going to a sample
 
-![Stage & Optics tab](images/guide/stage_tab.png)
+<div class="demo-row">
+<div class="demo-media">
+
+![Animated walkthrough: Stage & Optics — Bring target onto the beam, plate photo overlay, and Fine tunings](images/guide/anim/04_stage_bring_and_fine_tune.gif)
+
+</div>
+<div class="demo-notes">
+
+**Walkthrough — Go to a sample & fine-tune**
+
+1. Pick the **Target** (`SampleA/D1`) and click **Bring target onto the beam** to get its start ST / SZ / SN and optic focus.
+2. Optionally tick **Plate photo on the riser** (bottom right) to overlay your real plate photo on the sample-plane view.
+3. Once the sample is found on the beam and focused, enter the measured stage & optic positions and click **Fine tunings by ZPS/CPS** to correct the drawing and height.
+
+</div>
+</div>
 
 The green box lists, for every sample and device, the **ST / SZ / SN at the start orientation** (SRn = 120°,
 SRz = 0°, PIX = PIY = 150 µm) that put its centre on the beam in the analyzer focus. In the example D1 is listed at
@@ -505,7 +582,23 @@ watch the camera.
 
 ## Rotate sample tab: turning without losing the sample
 
-![Rotate sample tab](images/guide/rotate_tab.png)
+<div class="demo-row">
+<div class="demo-media">
+
+![Animated walkthrough: rotating SampleA/D1 to SRn 92, SRz -24 with Correct SN](images/guide/anim/05_rotate_sample.gif)
+
+</div>
+<div class="demo-notes">
+
+**Walkthrough — Rotate without losing the sample**
+
+1. Click **From Stage tab** to copy the current stage and optic positions.
+2. Enter the **wanted angles** (`SRn = 92°`, `SRz = −24°`) and click **Compute new position**.
+3. Check the analyzer-focus warning (red above `50 µm`) and tick **Correct SN** to bring the point back onto the analyzer focus.
+4. Click **Send to Stage & Optics tab** to inspect the rotated plate and updated motors.
+
+</div>
+</div>
 
 1. **Current position**: the positions with the point of interest on the beam and in focus, and the optic position
    (*From Stage tab* copies them).
@@ -587,7 +680,23 @@ tab, a tick box.
 
 ## Quick sample rotation: a sample found without any preparation
 
-![Quick sample rotation tab](images/guide/quick_rotation_tab.png)
+<div class="demo-row">
+<div class="demo-media">
+
+![Animated walkthrough: Quick sample rotation without pre-setup](images/guide/anim/06_quick_rotation.gif)
+
+</div>
+<div class="demo-notes">
+
+**Walkthrough — Quick sample rotation (Cav example)**
+
+1. Enter the **current motors** and **optic position (ZPS / CPS)** where the sample is in focus.
+2. Type the **wanted angles** (`SRz = −26.9°`) and click **Locate the sample and compute the new position**.
+3. If the distance from analyzer focus is red (`> 50 µm`), tick **Correct SN**.
+4. If the sample appears off-centre in a piezo scan, enter **PIX / PIY** in step 4 and click **Centre the piezo**.
+
+</div>
+</div>
 
 For a sample found on the beam **without any preparation**: no photo, no samples drawn in the Samples tab. Only the
 stage positions and the optic position (ZPS / CPS) at which the sample is in focus are entered.

@@ -8,7 +8,7 @@ Find your samples on the ANTARES sample stage in minutes, turn them without losi
 | 🧪 | [**RealSampleCalibration**](RealSampleCalibration/) | calibrate the stage on one feature of a real sample | beamline staff |
 | 🤖 | [**Agent**](Agent/) | optional: the same computations for an AI assistant (MCP) | – |
 
-User guide: [PDF](QuickAlignment/docs/pdf/QuickAlignment_user_guide_en.pdf)
+User guide: [Interactive HTML (with animated walkthroughs)](QuickAlignment/docs/QuickAlignment_user_guide_en.html) · [PDF](QuickAlignment/docs/pdf/QuickAlignment_user_guide_en.pdf)
 
 ## What QuickAlignment does
 

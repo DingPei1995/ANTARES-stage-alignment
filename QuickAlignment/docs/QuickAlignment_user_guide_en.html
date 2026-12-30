@@ -1,0 +1,1735 @@
+<!doctype html><html lang='en'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>QuickAlignment — User Guide</title><style>
+:root {
+  --ink: #1d2330;
+  --muted: #52627a;
+  --navy: #16365f;
+  --blue: #2f6db3;
+  --blue-soft: #eef4fb;
+  --border: #d5dfec;
+  --surface: #ffffff;
+  --bg: #f5f7fb;
+}
+* { box-sizing: border-box; }
+html {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "DejaVu Sans", "Noto Sans",
+               "Helvetica Neue", Arial, sans-serif;
+  font-size: 15px;
+  line-height: 1.62;
+  color: var(--ink);
+  background: var(--bg);
+  scroll-behavior: smooth;
+}
+body { margin: 0; }
+.page-shell {
+  display: grid;
+  grid-template-columns: 260px minmax(0, 1fr);
+  max-width: 1440px;
+  margin: 0 auto;
+  min-height: 100vh;
+}
+.sidebar {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow-y: auto;
+  padding: 24px 18px 32px;
+  background: var(--surface);
+  border-right: 1px solid var(--border);
+  font-size: 0.88rem;
+}
+.sidebar-title {
+  font-weight: 700;
+  color: var(--navy);
+  font-size: 0.95rem;
+  margin: 0 0 12px;
+  padding-bottom: 8px;
+  border-bottom: 2px solid var(--blue);
+}
+.sidebar nav a {
+  display: block;
+  padding: 5px 8px;
+  margin: 2px 0;
+  color: var(--muted);
+  text-decoration: none;
+  border-radius: 6px;
+  line-height: 1.35;
+}
+.sidebar nav a:hover { background: var(--blue-soft); color: var(--navy); }
+.sidebar nav a.active { background: var(--blue-soft); color: var(--blue); font-weight: 600; }
+.sidebar nav a.sub { padding-left: 20px; font-size: 0.83rem; }
+.content {
+  padding: 36px 44px 72px;
+  max-width: 1140px;
+  width: 100%;
+  background: var(--surface);
+}
+h1 {
+  font-size: 2rem;
+  line-height: 1.22;
+  margin: 0 0 8px;
+  color: var(--navy);
+  border-bottom: 3px solid var(--blue);
+  padding-bottom: 12px;
+}
+h1 + p { color: var(--muted); font-size: 1.03rem; margin-top: 0; }
+h2 {
+  font-size: 1.45rem;
+  color: var(--navy);
+  margin: 42px 0 14px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--border);
+  scroll-margin-top: 18px;
+}
+h3 {
+  font-size: 1.15rem;
+  color: var(--blue);
+  margin: 28px 0 10px;
+  scroll-margin-top: 18px;
+}
+h4 {
+  font-size: 1.02rem;
+  color: var(--navy);
+  margin: 22px 0 8px;
+  scroll-margin-top: 18px;
+}
+a { color: var(--blue); text-decoration: none; }
+a:hover { text-decoration: underline; }
+code {
+  font-family: "DejaVu Sans Mono", "JetBrains Mono", Consolas, monospace;
+  font-size: 0.88em;
+  background: #eef2f8;
+  padding: 1px 5px;
+  border-radius: 4px;
+}
+pre {
+  background: #f3f6fb;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 12px 16px;
+  overflow-x: auto;
+}
+pre code { background: none; padding: 0; }
+hr { border: 0; border-top: 1px solid var(--border); margin: 28px 0; }
+img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 14px auto;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  box-shadow: 0 2px 10px rgba(22, 54, 95, 0.06);
+  cursor: zoom-in;
+}
+img.small { max-width: 660px; }
+img.tiny { max-width: 420px; }
+p:has(> img:only-child) { text-align: center; }
+table {
+  border-collapse: collapse;
+  width: 100%;
+  margin: 16px 0;
+  font-size: 0.92rem;
+}
+th, td {
+  border: 1px solid var(--border);
+  padding: 8px 11px;
+  vertical-align: top;
+  text-align: left;
+}
+th { background: #eaf0f8; color: var(--navy); }
+tr:nth-child(even) td { background: #fafcff; }
+h2#contents + ol { columns: 2; column-gap: 28px; }
+
+/* Side-by-side animated walkthrough block */
+.demo-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(260px, 1fr);
+  gap: 22px;
+  align-items: start;
+  margin: 18px 0 24px;
+  padding: 16px;
+  background: #f7faff;
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--blue);
+  border-radius: 10px;
+}
+.demo-media {
+  position: relative;
+}
+.demo-media p { margin: 0; }
+.demo-media img {
+  width: 100%;
+  margin: 0;
+  border-radius: 6px;
+  box-shadow: 0 4px 16px rgba(22, 54, 95, 0.11);
+}
+.demo-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 8px;
+  font-size: 0.82rem;
+  color: var(--muted);
+}
+.demo-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #e3eefb;
+  color: var(--navy);
+  font-weight: 600;
+  font-size: 0.76rem;
+}
+.demo-btn-group { display: flex; gap: 6px; }
+.demo-btn {
+  appearance: none;
+  border: 1px solid var(--border);
+  background: #fff;
+  color: var(--navy);
+  font-size: 0.78rem;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+.demo-btn:hover { background: var(--blue-soft); border-color: var(--blue); }
+.demo-notes {
+  font-size: 0.93rem;
+  background: #fff;
+  border: 1px solid #e2eaf4;
+  border-radius: 8px;
+  padding: 14px 16px;
+}
+.demo-notes > p:first-child {
+  margin-top: 0;
+  font-weight: 700;
+  color: var(--navy);
+  font-size: 0.98rem;
+}
+.demo-notes ol, .demo-notes ul {
+  margin: 8px 0 0;
+  padding-left: 20px;
+}
+.demo-notes li { margin-bottom: 6px; }
+.demo-notes li:last-child { margin-bottom: 0; }
+
+/* Lightbox modal for inspecting UI details */
+.lightbox {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 999;
+  background: rgba(15, 23, 42, 0.86);
+  padding: 28px;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 12px;
+}
+.lightbox.open { display: flex; }
+.lightbox img {
+  max-width: 95vw;
+  max-height: 86vh;
+  margin: 0;
+  border: 2px solid rgba(255, 255, 255, 0.25);
+  border-radius: 8px;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.45);
+  cursor: zoom-out;
+}
+.lightbox-bar {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  color: #e2e8f0;
+  font-size: 0.9rem;
+}
+.lightbox-bar button {
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  background: rgba(255, 255, 255, 0.12);
+  color: #fff;
+  padding: 5px 12px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-weight: 600;
+}
+.lightbox-bar button:hover { background: rgba(255, 255, 255, 0.24); }
+
+@media (max-width: 1100px) {
+  .page-shell { grid-template-columns: 1fr; }
+  .sidebar { display: none; }
+  .content { padding: 24px 20px 56px; max-width: 100%; }
+}
+@media (max-width: 820px) {
+  .demo-row { grid-template-columns: 1fr; }
+  h2#contents + ol { columns: 1; }
+}
+</style></head><body><div class='page-shell'><aside class='sidebar'><div class='sidebar-title'>QuickAlignment — User Guide</div><nav id='toc-nav'></nav></aside><main class='content'><h1 id="quickalignment--user-guide">QuickAlignment — User Guide</h1>
+<p>ANTARES beamline (SOLEIL) · finding samples on the plate, keeping
+them on the beam when rotating, and choosing the rotation for a
+Brillouin-zone point</p>
+<h2 id="contents">Contents</h2>
+<ol type="1">
+<li><a href="#what-quickalignment-does">What QuickAlignment
+does</a></li>
+<li><a href="#starting-the-program">Starting the program</a></li>
+<li><a href="#coordinates-and-motors">Coordinates and motors</a></li>
+<li><a href="#samples-tab-drawing-the-plate">Samples tab: drawing the
+plate</a></li>
+<li><a href="#stage--optics-tab-going-to-a-sample">Stage &amp; Optics
+tab: going to a sample</a></li>
+<li><a
+href="#rotate-sample-tab-turning-without-losing-the-sample">Rotate
+sample tab: turning without losing the sample</a></li>
+<li><a
+href="#correct-sn-putting-the-point-back-on-the-analyzer-focus">Correct
+SN: putting the point back on the analyzer focus</a></li>
+<li><a
+href="#quick-sample-rotation-a-sample-found-without-any-preparation">Quick
+sample rotation: a sample found without any preparation</a></li>
+<li><a href="#how-precise-it-is-tests-at-the-beamline">How precise it
+is: tests at the beamline</a></li>
+<li><a href="#finding-the-angles-for-a-brillouin-zone-point">Finding the
+angles for a Brillouin-zone point</a></li>
+<li><a href="#sessions-plate-and-configuration">Sessions, plate and
+configuration</a></li>
+<li><a href="#a-typical-beamtime">A typical beamtime</a></li>
+<li><a href="#messages-and-what-to-do">Messages and what to do</a></li>
+</ol>
+<hr />
+<h2 id="what-quickalignment-does">What QuickAlignment does</h2>
+<p>On ANTARES the beam spot is at the micrometre scale or below, while
+the sample plate is 18 × 15.5 mm. QuickAlignment turns the plate and
+sample geometry into <strong>motor positions</strong>:</p>
+<ul>
+<li>where each sample or device is at the start orientation (ST, SZ, SN
+at SRn = 120°, SRz = 0°);</li>
+<li>the ST / SN / SZ and the optic position that put a sample on the
+beam, in the analyzer focus;</li>
+<li>after a rotation (SRn, SRz), the positions that bring the same point
+back onto the beam, with the optic position that keeps it in focus;</li>
+<li>for a sample found on the beam without any preparation (no photo),
+the same after a rotation, from the optic position alone (<em>Quick
+sample rotation</em> tab);</li>
+<li>for a 2-D hexagonal crystal (graphene, WSe2, …), the SRn / SRz that
+bring Γ, K or M to the slit centre, and what to do when the stage cannot
+reach them.</li>
+</ul>
+<p>The program never moves a motor. It computes numbers; you enter them
+on the beamline control system.</p>
+<p><strong>The example of this guide.</strong> All pictures follow one
+real case: a <strong>gating plate</strong> with the substrate
+<strong>SampleA</strong> (Si, H = 0.525 mm) and its device
+<strong>D1</strong>, measured with the <strong>capillary</strong> in
+October 2026 (with the configuration of that beamtime, 2026-10-24
+23:55). The substrate is marked on a phone photo of the plate, D1 on a
+microscope photo; D1 is brought onto the beam at the start orientation,
+its position is corrected once found, and the plate is then turned to
+SRn = 92°, SRz = −24°, where D1 was found again on the beamline at the
+predicted position. The <em>Quick sample rotation</em> tab is shown on
+the graphene sample <strong>Cav</strong> of the 2026-11-14 calibration
+report.</p>
+<h2 id="starting-the-program">Starting the program</h2>
+<p>Install once: <code>pip install PyQt5 numpy matplotlib</code>. Then
+double-click <strong><code>QuickAlignment.py</code></strong> (Windows:
+<code>QuickAlignment.pyw</code>, no console window), or run
+<code>python QuickAlignment/QuickAlignment.py [session.json]</code>.</p>
+<p>At every start the program asks which <strong>sample plate</strong>
+is mounted and which <strong>focusing optic</strong> is used:</p>
+<p><img class="small" src="images/guide/setup_dialog.png"
+alt="Plate and optic at start-up" /></p>
+<ul>
+<li><strong>Standard Ta plate</strong>: 18 × 15.5 mm back plate with an
+11 mm wide raised part, 5.0 mm high.</li>
+<li><strong>Gating plate</strong>: the same, with a contact block (3
+gold pads, 4 screws); samples go only on the 11 × 10.5 mm above the
+block.</li>
+<li><strong>Custom plate</strong>: the back plate with your own block
+(length, width, centre y and height from the back face; the height must
+be at least 4.5 mm: lower, the sample holder would touch the OSA).</li>
+<li><strong>Optic</strong>: <em>zone plate + OSA</em> (95 eV only) or
+<em>capillary</em> (30–180 eV). The newest configuration made by the
+beamline staff for that optic is loaded (shown in the toolbar).</li>
+</ul>
+<h2 id="coordinates-and-motors">Coordinates and motors</h2>
+<table>
+<thead>
+<tr class="header">
+<th>name</th>
+<th>meaning</th>
+<th>range</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>x, y</td>
+<td>position on the plate (mm), front view with the tab up, origin =
+centre of the back plate</td>
+<td>–</td>
+</tr>
+<tr class="even">
+<td>H</td>
+<td>sample height above the plate surface (mm)</td>
+<td>–</td>
+</tr>
+<tr class="odd">
+<td>ST</td>
+<td>along the analyzer focal plane; ST &lt; 0 moves the sample
+upper-left (top view)</td>
+<td>−9 … 9 mm</td>
+</tr>
+<tr class="even">
+<td>SN</td>
+<td>perpendicular to the analyzer focal plane; SN = 65 is the transfer
+position</td>
+<td>−12 … 65 mm; below SN_f a collision can come first (see
+<em>Anti-collision</em>)</td>
+</tr>
+<tr class="odd">
+<td>SZ</td>
+<td>vertical</td>
+<td>35 … 45 mm</td>
+</tr>
+<tr class="even">
+<td>SRn</td>
+<td>azimuth about the sample normal; SRn = 120°: plate vertical, tab
+up</td>
+<td>usable 60 … 180°</td>
+</tr>
+<tr class="odd">
+<td>SRz</td>
+<td>rotation about the vertical; SRz = 0: plate parallel to the analyzer
+focal plane</td>
+<td>usable −25 … +10°</td>
+</tr>
+<tr class="even">
+<td>PIX, PIY</td>
+<td>piezo stage, 0 … 300 µm, centre 150 µm</td>
+<td>–</td>
+</tr>
+</tbody>
+</table>
+<p>At the start orientation a plate point (x, y) comes onto the beam at
+<strong>ST = ST0 − x, SZ = SZ0 − y</strong>, and a sample of height H is
+in the analyzer focus at <strong>SN = SN_f + H</strong> (ST0, SZ0, SN_f
+come from the configuration). The motor fields refuse values outside the
+travel ranges.</p>
+<p><strong>Plate tilted in the holder.</strong> The plate can sit tilted
+in its holder (<em>Plate tilt along u / v</em> in
+<em>Configuration…</em>, in degrees; u, v are the plate's x, y): the
+plate surface rises towards the analyzer by sin(tilt) per mm along +x /
++y, and the tilt turns with SRn and the piezo like the plate. The tilt
+is a property of the sample stage, not of the optic: the newest tilt
+measured is used with every configuration, capillary and zone plate,
+older ones too (<em>Configuration…</em> says which configuration it
+comes from). Measured on 2026-11-27: −0.26° along x and +1.60° along y;
+a sample 3 mm higher on the plate (+y) is then in focus at an SN 0.084
+mm larger than one at the centre. QuickAlignment takes this into account
+everywhere: the SN of a height H is computed at the sample's x, y (start
+positions, <em>Set SN by eye</em>, the SN hint of Stage &amp; Optics),
+the positions after a rotation follow the tilted plate, and the
+Brillouin-zone tools start from the tilted plate normal. 0 means the
+plate sits flat. The tilt belongs to one mounting of the plate: after
+the plate is taken out and put back, the staff measure it again.</p>
+<h2 id="samples-tab-drawing-the-plate">Samples tab: drawing the
+plate</h2>
+<p><img src="images/guide/samples_tab.png" alt="Samples tab" /></p>
+<p>The picture shows the plate of the example after <em>From photo…</em>
+(next section): the substrate SampleA with its device D1 (selected, blue
+marker). The red cross is the plate centre (x = y = 0); the grey frame
+is the sample area (gating plate: 11 × 10.5 mm above the contact
+block).</p>
+<ul>
+<li><strong>Draw a sample</strong>: drag on an empty part of the plate.
+<strong>Move</strong> it by dragging it, <strong>resize</strong> it by
+dragging an edge or corner (mouse positions are rounded to 0.1 mm). Or
+press <em>Add sample</em> and type the values.</li>
+<li><strong>Table</strong>: name, x, y, length L, width W and height H
+can be typed exactly (typed values are not rounded). <em>Default H</em>
+is the height of new samples (0.525 mm: a standard Si wafer).
+<em>Type</em> says <em>sample</em>, or <em>substrate (n)</em> with the
+number of its devices.</li>
+<li><strong>Devices on a substrate</strong>: select the substrate, press
+<em>Add device</em>, choose the two reference edges (<em>X ref</em>
+left/right, <em>Y ref</em> bottom/top) and the distances dx, dy to the
+device centre, or drag the blue marker. The table and the line under it
+also give the device position x, y on the plate. Devices move with their
+substrate. A substrate with devices is listed by its devices only in the
+target lists (e.g. <em>SampleA/D1</em>).</li>
+<li><strong>Device from photo…</strong>: adds devices to the selected
+substrate from a microscope photo, without finding the samples again. As
+in <a href="#tab-2-devices-from-a-second-photo">tab 2</a>, the same
+direction drawn on both (e.g. along an edge of the substrate) sets the
+orientation, then point pairs on the corners of the substrate as drawn
+and the devices already on it (clicks snap to them) set the scale and
+the position by least squares, without distorting the photo (or match on
+a plate photo used earlier while the program runs); the devices clicked
+are added, those already there are not changed.</li>
+<li><strong>Status</strong>: <code>ok</code>, or what is wrong (not on
+the sample area at all, overlapping, device outside its substrate). Red
+items on the drawing have a problem. A substrate larger than the riser
+that hangs past its edge, as a wafer often does, is no problem:
+<code>ok; extends past the sample area edge</code>, not red.</li>
+<li>Wheel = zoom, middle drag = pan, right click = whole plate, Del =
+delete the selection (<em>Delete selected</em>). The line at the bottom
+gives the plate coordinates under the mouse.</li>
+</ul>
+<h3 id="samples-from-a-photo">Samples from a photo</h3>
+<p>Instead of drawing, the samples can be found on a photo of the plate
+(sample side; a phone photo or UHV chamber viewport photo is fine).
+Press <strong>From photo…</strong>. The program first asks how the
+photo(s) were taken and opens the matching window:</p>
+<p><img class="small" src="images/guide/photo_question.png"
+alt="How were the plate photo(s) taken?" /></p>
+<ol type="1">
+<li><strong>Top view</strong>: a single photo taken from straight above;
+the auto riser corner finder or four (or two neighbouring) riser corners
+register it (steps below). If the photo does not show the whole riser,
+see <a href="#top-view-showing-only-part-of-the-riser">Top view showing
+only part of the riser</a>.</li>
+<li><strong>At an angle (3D)</strong>: a single oblique photo (taken in
+the UHV chamber or with a phone); the four riser corners plus at least
+two other plate corners (≥ 1.5 mm below the riser top) fit a 7-DOF
+zoom-invariant physical camera with live height-parallax correction; see
+<a href="#photo-at-an-angle">Photo at an angle</a>.</li>
+<li><strong>Two chamber photos (measure H)</strong>: a near-front Photo
+1 and a twisted oblique Photo 2 (taken at any viewport zoom, without
+needing the top tab) measure <strong>unknown sample heights H</strong>
+(e.g. after cleaving) via an epipolar height ruler and two-view
+triangulation; see <a
+href="#two-chamber-photos-measuring-an-unknown-sample-height-h">Two
+chamber photos: measuring an unknown sample height H</a>.</li>
+</ol>
+<div class="demo-row">
+<div class="demo-media">
+
+<p><img src="images/guide/anim/02_photo_samples.gif"
+alt="Animated walkthrough: drawing a sample box on the mapped plate photo" /></p>
+</div>
+<div class="demo-notes">
+
+<p><strong>Walkthrough — Plate photo to sample box</strong></p>
+<ol type="1">
+<li>With the 4 riser corners placed, the photo is mapped onto the
+<strong>Plate model</strong> (right).</li>
+<li>Drag a box over each sample on the right view
+(<code>SampleA</code>).</li>
+<li>Rename the sample in the table, check its height <strong>H
+(mm)</strong>, then click <strong>Add to plate</strong> (or open
+<strong>Tab 2</strong> for devices).</li>
+</ol>
+</div>
+</div>
+
+<ol type="1">
+<li><em>Open photo…</em> (or a photo used earlier while the program
+runs, or kept with the session opened, with its points, from <em>recent
+photos…</em>: see <a href="#sessions-plate-and-configuration">Sessions,
+plate and configuration</a>). The right view shows the plate model with
+the four corners of the sample area numbered <strong>1–4</strong>; the
+one to click next is <strong>red</strong>. Click that point on the
+photo, then the next red one (1 top left, 2 top right on the tab side, 3
+bottom right, 4 bottom left; gating plate: 3 and 4 are where the sample
+area meets the contact block). Wheel = zoom (zoom in as far as needed to
+place the point), middle drag = pan, right click = whole photo; drag the
+markers afterwards to refine. <em>Undo last point</em> (Ctrl+Z) removes
+the last one, <em>Clear all points</em> starts again.</li>
+<li>The photo is mapped onto the plate model (right view, blue
+outlines). Check that the outlines lie on the plate. The cursor shows
+plate coordinates (x, y in mm) in the right view and on the photo.</li>
+<li><strong>Draw a box on each sample</strong> in the right view
+(<em>Draw box on plate model</em>, on by default): drag from one corner
+of the sample to the opposite one, on the photo now lying under the
+plate model (<em>photo opacity</em> fades it). Boxes are rounded to 0.05
+mm. A click selects a box (Ctrl + click: several); <strong>Delete
+selected</strong> (or Del) removes it, <strong>Merge selected</strong>
+joins boxes drawn on the pieces of one sample, <em>Remove all boxes</em>
+starts again. In the example one box is drawn on the substrate (green);
+its name is typed in the table (S1 → SampleA); the <em>Devices</em>
+column counts the devices marked in tab 2.</li>
+<li>Check the boxes against the photo once more: every box in the list
+is added.</li>
+<li>Enter the <strong>height H</strong> (it cannot be seen from above;
+default: <em>Default H</em>), per sample in the table or with <em>Set H
+of all</em>.</li>
+<li>Optionally locate the devices on a second photo (tab 2, below), then
+press <strong>Add to plate</strong>. <em>Remove the samples already on
+the plate</em> replaces the present ones.</li>
+</ol>
+<p>The boxes are in plate coordinates; they can then be moved, resized
+and given devices like drawn samples. The accuracy is set by the corner
+clicks (about 0.1–0.3 mm); <em>Fine tunings by ZPS/CPS</em> in the Stage
+&amp; Optics tab corrects the rest. Everything runs on the computer,
+nothing is sent anywhere.</p>
+<p><strong>Placing the corners well.</strong> The corners are those of
+the <strong>raised part</strong> (riser top = sample area), not of the
+wider back plate below it. A worn or rounded corner is placed where the
+two straight edges, extended, meet. Check in the right view that the
+blue outline follows the riser edges and the back plate all round: if
+one corner is off, the whole plate is distorted.</p>
+<h4 id="corners-found-from-a-box-around-the-riser">Corners found from a
+box around the riser</h4>
+<p>For a top view, after <em>Open photo…</em> a window opens to find the
+four corners for you:</p>
+<div class="demo-row">
+<div class="demo-media">
+
+<p><img src="images/guide/anim/01_find_riser.gif"
+alt="Animated walkthrough: finding the four riser corners from a box" /></p>
+</div>
+<div class="demo-notes">
+
+<p><strong>Walkthrough — Auto-find the 4 riser corners</strong></p>
+<ol type="1">
+<li><strong>Drag on the photo</strong> like a dial to turn the plate
+upright along the dashed grid lines (hold <code>Shift</code> for 15°
+steps).</li>
+<li>Click <strong>Draw box</strong> and drag a red rectangle closely
+around the 4 riser edges.</li>
+<li>Release to detect the <strong>green corners 1–4</strong>, check them
+visually, and click <strong>Use these corners</strong>.</li>
+</ol>
+</div>
+</div>
+
+<ol type="1">
+<li><strong>Turn the photo until the plate is upright</strong> (tab up,
+its edges along the dashed lines): <strong>drag on the photo</strong>,
+as one turns a dial; hold Shift for 15° steps. The angle can also be
+typed at the top.</li>
+<li>Press <strong>Draw box</strong>, then <strong>drag a box close
+around the riser</strong> (the sample area): each side a few pixels
+outside its edge. The edge is looked for just inside the box line, as
+the strongest edge that runs straight along the whole side, so paint,
+samples and wires do not mislead it. The plate outline outside the box
+and the edges of a sample further inside are left out.</li>
+<li>On release the corners are found (a fraction of a pixel on the
+photos tested) and drawn in green, numbered in the click order; a drag
+turns the photo again, and the button now reads <strong>Redraw
+box</strong>. Check the corners against the riser edges (wheel = zoom).
+<ul>
+<li><strong>Use these corners</strong>: the window closes, and the
+corners are placed on the photo, where the plate model is mapped as with
+clicked corners. Drag a corner there to correct it, or press
+<strong>Discard found corners</strong> to click the four corners by
+hand. <em>Find corners from a box…</em> opens the window again.</li>
+<li><strong>Redraw box</strong> (then drag a new box), or turn the photo
+again: the box and the corners found are removed.</li>
+<li><strong>Cancel</strong>: the window closes without corners; click
+them as described in step 1 below.</li>
+</ul></li>
+</ol>
+<p>If no riser is found in the box, the window says so: check that the
+plate is upright and draw the box again, closer to the riser.</p>
+<p><strong>A substrate (e.g. a wafer) lying over a riser edge</strong>
+hides that edge where it covers it. Covering <strong>less than
+half</strong> of a side, it does not matter: the edge still runs
+straight along most of the side. Covering <strong>more than
+half</strong>, the program cannot tell the riser edge from the substrate
+edge, and does not notice it: it may take the substrate edge for the
+riser edge when that lies within about 0.5 mm of it (hanging just past
+it, or just inside the riser), or find a wrong line when the substrate
+hangs well past it. Check that side: drag the corners in the photo
+window, or press <em>Cancel</em> and click the corners by hand. When a
+whole side is hidden, its two corners cannot be seen at all: use the two
+corners of the opposite side and the two side edges instead (<a
+href="#top-view-showing-only-part-of-the-riser">below</a>).</p>
+<p>Two more examples, on phone photos of other plates: a gating plate
+taken slightly tilted (the speckled riser surface and silver paint do
+not mislead the edges), and a standard plate mounted in the chamber,
+seen from the front with an out-of-focus foreground:</p>
+<p><img src="images/guide/photo_find_riser_tilted.png"
+alt="Gating plate, tilted phone photo: the four corners found" /></p>
+<p><img src="images/guide/photo_find_riser_mounted.png"
+alt="Standard plate mounted in the chamber: the four corners found" /></p>
+<p><strong>A riser not all on the photo</strong> is found the same way:
+draw the box past the photo border where the riser goes off it. Each
+side is looked for on its part on the photo only, and the program
+decides by itself what it has:</p>
+<ul>
+<li><strong>every side of the box partly on the photo</strong> (a corner
+cut off): the four corners, a corner off the photo being where its two
+edges meet. The more of it is cut, the shorter its edges on the photo,
+the less precise it is: check it;</li>
+<li><strong>one side of the box all off the photo</strong>: only two
+corners are on it. They are found with the two side edges (points
+<strong>a</strong>, <strong>b</strong>), and the photo window takes them
+in its two-corner mode (<a
+href="#top-view-showing-only-part-of-the-riser">below</a>) without
+asking;</li>
+<li>two sides or more all off the photo: fewer than two corners,
+refused.</li>
+</ul>
+<p><img src="images/guide/photo_find_riser_cut.png"
+alt="A riser cut by the photo border: two corners and the side edges found" /></p>
+<h4 id="top-view-showing-only-part-of-the-riser">Top view showing only
+part of the riser</h4>
+<p>When the photo is taken from straight above but does not show the
+whole riser (a close-up, a microscope at low magnification), press
+<strong>Riser not all on the photo?…</strong> and click, on the drawing
+of the riser, the <strong>two neighbouring corners</strong> that are on
+the photo (the two ends of one edge; opposite corners are refused). Back
+in the window, click them on the photo in the order <strong>1,
+2</strong>: while you place point 2 a dashed line follows the cursor
+from point 1, so it can be laid along the edge first.</p>
+<p><img src="images/guide/photo_two_corners.png"
+alt="Top view with two riser corners" /></p>
+<p>The two <strong>side edges</strong> that start at these corners are
+then drawn on the photo (orange, dashed), each with a point
+<strong>a</strong>, <strong>b</strong>, placed where the two corners
+predict the edge; the blue outline shows the whole riser. If the outline
+or a side edge does not follow the riser on the photo, drag
+<strong>a</strong> or <strong>b</strong> onto the real edge (anywhere
+along it: only its distance across the edge counts) or drag the corners.
+The photo is turned, scaled and shifted (never distorted) so that the
+corners and the edge points agree as well as possible (least squares);
+the instruction line gives how well they agree (µm rms, <em>Large: check
+the points</em> above 50 µm). A point you dragged stays where you put
+it; the others follow the corners. <strong>Back to 4 corners</strong>
+returns to the usual four corners.</p>
+<p>This only works for a photo really taken from above (a camera on a
+stand or the microscope): a tilt of a few degrees is not corrected and
+moves the positions by up to about 0.1 mm at the far end of the
+riser.</p>
+<h4 id="photo-at-an-angle">Photo at an angle</h4>
+<p>Four corners map the plane of the riser top exactly from any angle,
+but on an oblique photo things at other heights (a thick sample, the
+back plate) appear shifted by parallax (about h · tan θ, e.g. 0.4 mm for
+a 0.5 mm sample at 40°). Choose <strong>At an angle (3D)</strong> for a
+single oblique photo taken either through a <strong>UHV chamber
+viewport</strong> or with a <strong>phone</strong>:</p>
+<ol type="1">
+<li>Click the four riser corners <strong>1–4</strong> on the photo as
+usual.</li>
+<li>Mark <strong>at least two other plate corners at least 1.5 mm below
+the riser top</strong>, each <strong>first on the photo, then on the
+plate model</strong> (right view). The known corners are the small
+<strong>grey circles</strong> (their names and heights are in the
+tooltips): back plate corners, <strong>riser base inner
+corners</strong>, <strong>neck-to-plate junctions</strong>, chamfer
+ends, and tab corners. In the UHV chamber, where the wobble stick hides
+the top tab, use the back plate, riser base, and neck junctions instead.
+On the gating plate, the contact block corners sit only 0.2 mm above the
+riser and do not count towards the 1.5 mm height baseline. Pairs are
+numbered <strong>5, 6, …</strong> (magenta) on both views. <em>Undo last
+point</em> removes the model point of the last pair, then its photo
+point; <em>Clear corner pairs</em> removes them all (the riser corners
+stay).</li>
+<li>With two or more valid off-riser pairs, QuickAlignment fits a
+<strong>7-DOF zoom-invariant physical pinhole camera</strong> (works at
+arbitrary viewport zoom without EXIF metadata, and avoids the
+non-physical distortion of unconstrained DLT). The blue back-plate
+outline is drawn at both its top face (<code>1.1 mm</code>, solid) and
+bottom face (<code>0 mm</code>, dashed), and the instruction bar reports
+the fit residual (px rms), camera tilt angle, and height-parallax
+sensitivity (mm per 1 mm of H).</li>
+<li><strong>Draw sample boxes and enter H</strong>: drawing a box around
+a sample's visible top surface in the right view automatically removes
+viewing parallax at its height <strong>H</strong>. Editing
+<strong>H</strong> in the table (or pressing <em>Set H of all</em>)
+<strong>immediately updates x, y, L, W</strong> in the table, moves the
+green box to the true plate position (leaving a faint dashed outline
+where it appeared at H = 0), draws the <strong>3D sample prism</strong>
+on the left photo (top surface solid, base footprint dashed, vertical
+edges), and rectifies Step 2's device-matching crop at
+<code>w = top + H</code>.</li>
+</ol>
+<p><img src="images/guide/photo_angle.png"
+alt="Photo at an angle (3D camera with live height parallax and 3D sample prism)" /></p>
+<p>A single oblique photo still needs <strong>H</strong> to be entered
+(one view cannot measure height; an error ΔH shifts x, y by about ΔH ·
+tan θ). When H is unknown — for example after cleaving a crystal in UHV
+— use two chamber photos instead (<a
+href="#two-chamber-photos-measuring-an-unknown-sample-height-h">below</a>).</p>
+<h4 id="two-chamber-photos-measuring-an-unknown-sample-height-h">Two
+chamber photos: measuring an unknown sample height H</h4>
+<p>When a sample's height <strong>H</strong> is unknown (e.g. a freshly
+cleaved crystal in UHV) and the wobble stick grips the plate tab, take
+<strong>two photos through the viewport</strong> at two wobble-stick
+angles (the camera zoom may be changed freely between the two
+shots):</p>
+<ul>
+<li><strong>Photo 1 (near-front view)</strong>: roughly facing the plate
+(small tilt), used to outline the samples clearly.</li>
+<li><strong>Photo 2 (twisted oblique view)</strong>: rotate the wobble
+stick by roughly <strong>25°–45°</strong> so tall samples shift
+noticeably relative to the riser.</li>
+</ul>
+<p>Choose <strong>Two chamber photos (measure H)</strong> from <em>From
+photo…</em>:</p>
+<div class="demo-row">
+<div class="demo-media">
+
+<p><img src="images/guide/anim/07_dual_photo_height.gif"
+alt="Animated walkthrough: triangulating unknown sample height H from two chamber photos" /></p>
+</div>
+<div class="demo-notes">
+
+<p><strong>Walkthrough — Measure unknown H from two chamber
+photos</strong></p>
+<ol type="1">
+<li><strong>Tab 1 (Photo 1, near-front):</strong> register the plate
+corners and draw a box on the cleaved crystal
+(<code>Cleaved1</code>).</li>
+<li><strong>Tab 2 (Photo 2, oblique):</strong> register the oblique
+photo; a pink graduated <strong>epipolar height ruler</strong>
+(<code>0–4 mm</code>) appears across the sample.</li>
+<li>Click the sample's <strong>top surface centre</strong> along the
+pink ruler to triangulate <strong>H</strong> (<code>1.858 mm</code>) and
+verify the green 3D prism.</li>
+</ol>
+</div>
+</div>
+
+<ol type="1">
+<li><strong>Step 1 — Photo 1 (near-front) → samples</strong>: open Photo
+1 and register the four riser corners (with <em>Find corners from a
+box…</em> or by clicking). If Photo 1 itself is tilted by more than
+~10°, tick <strong>Photo 1 is also tilted (enable 3D pairs)</strong> and
+pair ≥ 2 visible non-tab corners (back plate, riser base, or neck
+junctions) so full 3D two-view triangulation is used. Draw a box on each
+sample in the right view.</li>
+</ol>
+<p><img src="images/guide/photo_dual_step1.png"
+alt="Two chamber photos — Step 1: near-front Photo 1 registered with non-tab corners and a box drawn on the cleaved crystal" /></p>
+<ol start="2" type="1">
+<li><strong>Step 2 — Photo 2 (oblique) → measure H</strong>: switch to
+tab 2, open Photo 2, click the four riser corners <strong>1–4</strong>,
+and pair <strong>≥ 2 non-tab plate corners</strong> (≥ 1.5 mm below the
+riser top, e.g. back plate and riser base). Once Photo 2's 7-DOF camera
+is calibrated, <strong>Measure H: click sample top on Photo 2</strong>
+turns on automatically and a pink <strong>graduated epipolar height
+ruler</strong> (<code>0, 1, 2, 3, 4 mm</code>, with 0.5 mm ticks) is
+drawn across the selected sample on Photo 2.</li>
+<li><strong>Click the sample's cleaved top surface centre</strong> along
+(or close to) its epipolar ruler on Photo 2. QuickAlignment triangulates
+the height <strong>H</strong> jointly with Photo 1, removes parallax
+from <code>(x, y, L, W)</code>, records <code>2-view (X.X px)</code> in
+the <strong>H source</strong> column, and overlays the <strong>green 3D
+sample prism</strong> on both photos so you can verify by eye that its
+top face and base match the crystal. Repeat for any other samples via
+the <em>Sample</em> drop-down (or click again to refine; <em>Clear
+measured H</em> reverts to manual H).</li>
+</ol>
+<p><img src="images/guide/photo_dual_step2.png"
+alt="Two chamber photos — Step 2: oblique Photo 2 with pink epipolar height ruler, clicked top surface, 3D sample prism, and triangulated H = 1.858 mm" /></p>
+<ol start="4" type="1">
+<li><strong>Step 3 — Devices (microscope photo)</strong>
+<em>(optional)</em>: switch to tab 3 to locate devices on a substrate;
+the plate crop is rectified at the triangulated height
+<strong>H</strong>. Press <strong>Add to plate</strong> when done.</li>
+</ol>
+<h4 id="tab-2-devices-from-a-second-photo">Tab 2: devices from a second
+photo</h4>
+<p>The plate photo shows where a substrate is, but usually not its
+devices; a closer photo (microscope, camera) shows the devices but often
+not the substrate edges, and it is often not turned the same way as the
+plate photo. The two photos are matched in two steps: the same direction
+drawn on both sets the orientation, then points marked on both set the
+scale and the position:</p>
+<div class="demo-row">
+<div class="demo-media">
+
+<p><img src="images/guide/anim/03_photo_devices.gif"
+alt="Animated walkthrough: matching a microscope photo to locate device D1" /></p>
+</div>
+<div class="demo-notes">
+
+<p><strong>Walkthrough — Locate devices on a microscope
+photo</strong></p>
+<ol type="1">
+<li><strong>Step 1 (direction):</strong> click two points <strong>A →
+B</strong> along the same straight feature on both the plate photo
+(left) and microscope photo (right).</li>
+<li><strong>Step 2 (point pairs):</strong> click at least <strong>2
+matching features</strong> on left then right; the orange substrate
+outline snaps onto the microscope photo.</li>
+<li><strong>Step 3 (mark devices):</strong> select <strong>Step 3 mark
+devices</strong> and click each device (<code>D1</code>) to add its
+exact plate coordinates.</li>
+</ol>
+</div>
+</div>
+
+<ol type="1">
+<li>Choose the <strong>substrate</strong> (or select its box in tab 1).
+The left view shows the plate photo around it, already in plate
+coordinates. <strong>Open device photo…</strong> (right view).</li>
+<li><em>Step 1 draw the same direction on both</em>: on each photo,
+click two points <strong>A</strong>, <strong>B</strong> along a straight
+feature seen on both (a substrate edge, a long pattern line, or the axis
+through two features), first on the left, then on the device photo.
+<strong>Only the direction counts</strong>: A and B need not be the same
+places on the two photos (an edge longer than the device photo is fine),
+but A → B should point the same way on both (pointing the other way
+still works: the photo is then turned by 180° more). Take the points far
+apart: the farther, the more precise the angle. The direction lines
+(dashed, magenta) give the angle of the device photo on the plate; drag
+their points to adjust, a third click on one side draws the line again
+there. When both are drawn, Step 2 is selected.</li>
+<li><em>Step 2 mark the same point on both</em>: click a feature on the
+left that you also see on the device photo (a paint dot, a pattern
+corner, a scratch), then the same feature on the right; numbered
+markers, draggable. At least 2 pairs are needed. The device photo is
+only <strong>turned (by the direction), scaled and shifted</strong>,
+never distorted: the scale and the shift are those for which the total
+mismatch of all the pairs is the smallest (least squares). The plate
+photo has a low resolution, so every click there is a little off: more
+pairs average these errors out, instead of bending the photo as a fit
+through every point would. The line above the views gives the angle, the
+scale (µm per pixel), the mismatch of the points (µm rms) and the point
+that is the farthest off: a large mismatch shows a wrong point. With 3
+pairs or more, it also warns when the points alone would turn the photo
+by more than 2° from the direction (the direction lines probably do not
+follow the same feature on both). The substrate outline (orange) is
+drawn on the device photo as a check.</li>
+<li><em>Step 3 mark devices</em>: click on each device in the device
+photo (or on the left). The table gives its plate position, its
+substrate and dx, dy from the left / bottom substrate edges; rename the
+devices there, delete wrong ones. Devices have no height: they are on
+the surface of their substrate.</li>
+<li>Another device photo (for another substrate, or another part) can be
+opened: the devices already marked keep their positions, the direction
+and the points start again. <em>Undo last point</em> (Ctrl+Z) removes
+the last point clicked (a point of a direction line when there are no
+pairs); <em>Clear all points</em> removes the direction lines and the
+pairs. <em>Add to plate</em> adds each device to the sample it lies on
+(devices on no sample are left out).</li>
+</ol>
+<p>In the example the device photo is a microscope picture of the centre
+of SampleA. Two features are seen on both photos: the silver paint dot
+above the centre (a black blob under the microscope) and the round hole
+of the electrode pattern (the purple disc). The direction is drawn along
+the channel axis, from the dot (A) to the hole (B), and the same two
+features are the point pairs <strong>1</strong> and <strong>2</strong>.
+D1 is then clicked on the flake of the channel between them: x = 1.712,
+y = 3.090 mm. With only two pairs the mismatch is always 0 µm; a third
+pair, when one is visible, checks the match and averages the clicking
+errors.</p>
+<p>The accuracy is that of the plate photo (corner clicks, 0.1–0.3 mm)
+plus the point matching.</p>
+<h4 id="set-sn-by-eye-h-not-known-rough">Set SN by eye (H not known,
+rough)</h4>
+<p>The height H of a sample is often not known or not measured. Below
+the table, <em>Set SN by eye</em>: drive the sample top surface onto the
+<strong>camera reference line</strong> (the analyzer focal plane) at SRn
+= 120°, SRz = 0°, choose the sample, type the <strong>SN read
+there</strong> and press <strong>Set SN by eye</strong>. H is computed
+from this SN and SN_f of the configuration (by eye: about ±0.05 mm); the
+line below lists the samples set. <em>Bring target onto the beam</em>
+then keeps this SN for the targets of that sample (exact at SRn = 120°,
+SRz = 0°), and the start positions mark it <em>(by eye)</em>. Typing H
+by hand in the table drops it. This is rough: once the sample is found
+in focus, <em>Fine tunings by ZPS/CPS</em> (Stage &amp; Optics tab)
+corrects H precisely.</p>
+<p><strong>Which SN is used.</strong> When H is known exactly (e.g. a
+wafer of known thickness), the SN follows from it and need not be set by
+eye: for the sample chosen, the line under the SN field says in red
+<em>If H = … mm of S1 is exact, its SN is … mm (from H and SN_f; used
+for the start positions). If H is not exact, correct it with Set SN by
+eye.</em> (SN = SN_f + plate top − 5.0 + H.) The start positions use
+<strong>the SN from H</strong> (marked <em>(from H)</em>, or <em>(exact
+H)</em> once H is confirmed exact in Stage &amp; Optics: the line then
+turns green) <strong>unless an SN was set by eye</strong>: then that SN
+is used (marked <em>(by eye)</em>, the line green: <em>the SN set by eye
+… is used</em>).</p>
+<p>When all samples are drawn, press <strong>Samples placed →
+Stage</strong>. If a sample has an SN set by eye, or an SN is typed in
+the field but not set, you are asked first whether this is the SN at
+which the top surface is on the reference line; <em>No</em> (set values)
+or <em>Cancel</em> (typed value) keeps you on the tab to correct it.</p>
+<h2 id="stage--optics-tab-going-to-a-sample">Stage &amp; Optics tab:
+going to a sample</h2>
+<div class="demo-row">
+<div class="demo-media">
+
+<p><img src="images/guide/anim/04_stage_bring_and_fine_tune.gif"
+alt="Animated walkthrough: Stage &amp; Optics — Bring target onto the beam, plate photo overlay, and Fine tunings" /></p>
+</div>
+<div class="demo-notes">
+
+<p><strong>Walkthrough — Go to a sample &amp; fine-tune</strong></p>
+<ol type="1">
+<li>Pick the <strong>Target</strong> (<code>SampleA/D1</code>) and click
+<strong>Bring target onto the beam</strong> to get its start ST / SZ /
+SN and optic focus.</li>
+<li>Optionally tick <strong>Plate photo on the riser</strong> (bottom
+right) to overlay your real plate photo on the sample-plane view.</li>
+<li>Once the sample is found on the beam and focused, enter the measured
+stage &amp; optic positions and click <strong>Fine tunings by
+ZPS/CPS</strong> to correct the drawing and height.</li>
+</ol>
+</div>
+</div>
+
+<p>The green box lists, for every sample and device, the <strong>ST / SZ
+/ SN at the start orientation</strong> (SRn = 120°, SRz = 0°, PIX = PIY
+= 150 µm) that put its centre on the beam in the analyzer focus. In the
+example D1 is listed at ST = −2.662, SZ = 37.540, SN = 0.000 (<em>plate
+centre</em> is the centre of the back plate, for reference).</p>
+<ol type="1">
+<li><p>Enter the current motor positions (absolute values, as on the
+control system). PIX, PIY are the piezo stage (the start positions above
+are for the piezo centred).</p></li>
+<li><p>Choose a <strong>Target</strong> and press <strong>Bring target
+onto the beam</strong>: ST and SZ are computed for the entered SN, SRn,
+SRz, with the <strong>piezo centred</strong> (PIX = PIY = 150 µm, even
+if the fields still hold a scan position from the last sample) and
+<strong>SN kept</strong>, as the stage is usually run. The text below
+says how far the target then is from the analyzer focus along the beam
+(red above 50 µm: the spectra would be distorted) and the ΔSN that would
+remove it. Only if you judge it too far, press <strong>Correct
+SN</strong> (box <em>Analyzer focus (SN)</em> under the stage): SN, ST,
+SZ that put the target on the analyzer focus (see <a
+href="#correct-sn-putting-the-point-back-on-the-analyzer-focus">Correct
+SN</a>). If a motor would leave its range, or the plate would touch the
+optic or the analyzer, nothing is changed and you are told why.
+<strong>Centre the piezo</strong> (next to <em>Bring target onto the
+beam</em>): when the sample shows up in a PIX / PIY scan away from 150 /
+150 µm, enter that PIX, PIY (and the optic position in focus there) and
+press it: the ST / SZ that show it with the piezo centred at the same
+SRn, SRz (SN kept) and the refocused optic are put in the fields, as in
+the last step of the Rotate sample tab. In the picture, D1 is brought
+onto the beam at SRn = 120°, SRz = 0°: with SN = 0 kept it is on the
+analyzer focus.</p></li>
+<li><p><strong>Focusing optic</strong>: <em>Type</em> is the optic in
+use (zone plate + OSA, or capillary); enter the optic position; press
+<strong>Update schematic &amp; optics</strong>. The schematic shows the
+beam, the analyzer focus, the optic and the position
+<strong>needed</strong> for focus on the illuminated surface (in the
+picture the capillary is at 60.04, 59.6926 is needed).</p></li>
+<li><p><strong>Fine tunings by ZPS/CPS</strong> (how it works: the focal
+distance of the optic is fixed, so the ZPS / CPS of the focus corrects
+the sample height and brings the sample back onto the analyzer focus):
+once a sample is found on the beam and focused by hand, choose the
+<em>Target</em> the beam is on, enter the stage positions and the optic
+position (ZPS / CPS) where it is in focus and press it. With the
+configuration's optics reference, the optic position tells where along
+the beam the sample surface is. Then:</p>
+<ul>
+<li><strong>Position and H corrected.</strong> At SRz 0 the focus gives
+where the <em>Target</em> really is, independent of the rotation axes:
+Δx and ΔH of its sample and Δy of the plate (see <a
+href="#fine-tunings-by-zpscps-at-srz-0-correcting-the-drawing">below</a>;
+ΔH to about ±0.014 mm with the zone plate, ±0.07 mm with the capillary);
+you are asked first, and nothing is offered when it is already right
+(below 0.001 mm in x, y and 0.002 mm in H). After an SRz turn, H only:
+if the optic position is more than 0.05 mm off the prediction, the
+program looks for one ΔH that explains the ST, SZ and optic errors
+together (an H error moves ST and the focus together after an SRz turn);
+if one does (all errors left ≤ 0.03 mm) it asks to correct H, otherwise
+H stays and the result line names the likely causes (plate position →
+this button at SRz 0; SRz axis or SN_f → the beamline staff).</li>
+<li><strong>Back onto the analyzer focus.</strong> SN (ST compensating,
+so the point stays on the beam; SZ kept) brings the surface onto the
+analyzer focal plane, and the optic goes back to the configuration's
+exact position for the analyzer focus. The line under the motors gives
+the new ST, SZ, SN, ΔSN, ΔST and optic position, and where the point is
+on the plate. Not moved if a motor would leave its range or the plate
+would touch something (then nothing is corrected either).</li>
+<li><strong>Target's sample H</strong> (above the button) shows and sets
+the height of the <em>Target</em>'s sample (the same H as in the Samples
+tab; typing it drops an SN set by eye). The line under it says where H
+comes from: <em>from the SN set by eye</em> (orange), <em>the default
+height of new samples</em> (red: probably never entered, a common case
+noticed only at the fine tuning) or <em>exact</em> (green). <strong>H is
+exact: do not correct it</strong> (off by default): tick it when the
+height is known precisely, e.g. a Si wafer of known thickness mounted to
+within 0.02 mm. The fine tuning then keeps H and corrects only the photo
+error: the <em>Target</em> is taken where the beam meets its surface at
+that height (Δx of its sample, Δy of the plate), and SN brings that
+surface onto the analyzer focus. The optic focus is only compared with H
+(shown in the window, flagged above 3 σ); after an SRz turn there is no
+height check.</li>
+<li><strong>Which height wins.</strong> Trust: a known exact H &gt; the
+ZPS / CPS focus &gt; the SN set by eye. An H is taken as exact only once
+you have confirmed it: ticking <em>H is exact</em> (or pressing the
+button with it ticked) for an H that comes from the SN set by eye, is
+the default or was not confirmed yet asks <em>Is the sample height
+exact?</em> — <em>Yes, H = … is exact</em>, <em>Enter the known H…</em>,
+or <em>Cancel</em> (the box is then unticked and nothing changes). A
+height typed in the H field while <em>H is exact</em> is ticked is the
+known one. The exact H replaces the SN set by eye; that SN is then only
+a check: the result line compares it with the SN that the exact H puts
+on the analyzer focus (more than 0.1 mm apart: check SN_f of the
+configuration or the mounting). Without <em>H is exact</em> the focus
+corrects H as before; if H is still the default or from the SN set by
+eye, the confirmation window reminds you that you can answer
+<em>No</em>, enter the known H, tick <em>H is exact</em> and press the
+button again.</li>
+<li><strong>Undo fine tuning</strong> takes back the last fine tuning
+(or the switch from the SN set by eye to an exact H): the sample
+position and height, the plate offset, the SN set by eye and the stage
+and optic fields return to what they were before it. Pressed again it
+takes back the one before, down to the state before the first fine
+tuning (e.g. the result of <em>Set SN by eye</em>).</li>
+</ul>
+<p><img class="tiny" src="images/guide/fine_tuning_controls.png"
+alt="Fine tunings by ZPS/CPS: the H of the Target&#39;s sample, H is exact, Undo fine tuning" /></p></li>
+</ol>
+<p><strong>The schematic</strong> (redrawn only with <em>Update
+schematic &amp; optics</em>):</p>
+<ul>
+<li><p><em>Top view</em> (beam going up): the plate with its samples
+(orange) seen from above, the beam (red line, × = beam spot on the
+surface), the analyzer nose (blue) with its acceptance cone (light
+orange) and its focus (blue +), the analyzer focal plane (dashed
+purple), the optic with its focus (○) and its position. Parts the plate
+would touch are red.</p></li>
+<li><p><em>Sample plane, front view</em>: the plate as seen along the
+beam, turned by SRn; the axes give the ST, SZ that bring a point onto
+the beam at SRz = 0. × = beam spot, blue + = analyzer focus projected on
+the surface, purple ○ = SRn axis. Moving the mouse over it shows (under
+the views) those ST, SZ, the plate position x, y and the sample
+there.</p></li>
+<li><p><em>Plate photo on the riser</em> (tick box under the views, off
+by default; grey when there is no registered
+<strong>near-top-view</strong> plate photo for this plate): lays the
+near-top-view plate photo registered last (top view, or near-front view
+with tilt ≤ 15°; oblique-only 3D photos are excluded to avoid distorted
+overlays) on the riser of the sample plane view, resampled onto the
+rotated sample plane so it turns cleanly with <strong>SRn</strong>. The
+samples are then only outlined, so the photo shows where each sample and
+device drawn is on the real plate.</p>
+<p><img class="tiny" src="images/guide/stage_photo_riser.png"
+alt="Sample plane with the plate photo on the riser" /></p></li>
+</ul>
+<h3 id="fine-tunings-by-zpscps-at-srz-0-correcting-the-drawing">Fine
+tunings by ZPS/CPS at SRz 0: correcting the drawing</h3>
+<p>The photo (or the drawing) is good to 0.1–0.3 mm, so a device is
+usually found a little away from its listed position. Once it is really
+<strong>on the beam and in focus</strong> at SRz = 0°, choose it as
+<em>Target</em>, enter the stage positions and the optic position (ZPS /
+CPS) and press <strong>Fine tunings by ZPS/CPS</strong>. The optic's
+focal distance is fixed, so the optic position tells where the surface
+is along the beam: the window asks for confirmation and gives the error
+of the drawing (Δx, Δy on the plate, ΔH in height), then <em>Yes</em>
+applies it in two parts (and the stage is then moved back onto the
+analyzer focus, see step 4 above):</p>
+<ul>
+<li><strong>Δy (SZ)</strong> is taken as the <strong>plate</strong>
+sitting at another height in the sample holder (it does not always go in
+at the same height): the whole plate moves, so the SZ of
+<strong>every</strong> sample changes by the same amount. The start
+positions show the <em>plate offset</em>; above 2.5 mm you are warned to
+check that the right sample was found. Choosing another plate resets
+it.</li>
+<li><strong>Δx and ΔH</strong> correct only this sample (with all its
+devices); the other samples stay. With <em>H is exact</em> ticked, ΔH is
+not applied (the window says <em>H … kept</em>): only Δx and Δy, from
+where the beam meets the surface at the known height.</li>
+</ul>
+<p>All predictions then use the corrected positions (saved with the
+session); the list of start positions is updated.</p>
+<p><img class="tiny" src="images/guide/fine_tuning.png"
+alt="The confirmation window of Fine tunings by ZPS/CPS for D1" /></p>
+<p>In the example D1 is found at ST = −2.4601, SZ = 37.8095, SN = 0 (SRn
+= 120°, SRz = 0°): it was drawn 0.20 mm too far right, and the plate is
+0.27 mm off in y (it was drawn 0.27 mm too high). H of SampleA is still
+the default 0.525 mm, so the window ends with the reminder to enter the
+known thickness if there is one. A Δx or ΔH above 0.3 mm, or the same ST
+shift for every sample, suggests that the configuration is outdated:
+tell the beamline staff. Do it at SRz = 0°: there the focus gives x, y
+and H without the rotation axes; after an SRz turn the button corrects H
+only (when one ΔH explains the errors), because x, y errors cannot be
+told apart from rotation-axis errors there. (This replaces the former
+<em>Found here</em> button, which assumed the sample to be exactly on
+the analyzer focus instead of reading the focus from the optic.)</p>
+<h3 id="anti-collision">Anti-collision</h3>
+<p>The top view draws the analyzer nose (MBS A1, 35 mm from the focus),
+the zone plate and OSA (thin plates; the OSA stays where it is when the
+zone plate refocuses) or the capillary at scale, in red when the plate
+touches them. <em>Bring target onto the beam</em>, <em>Correct SN</em>
+and the Rotate tab refuse a position where the plate would touch
+something. Lowering SN brings the surface towards the optic and the
+analyzer: SN is limited from below only. ST and SZ are free for a plate
+parallel to the focal plane, and limited when SRz tilts it or when
+something stands out (gating plate screws). The dimensions are estimates
+kept in the configuration (the <strong>working distances</strong> of the
+OSA, zone plate or capillary front from the focus); only beamline staff
+change them, in the configuration file (RealSampleCalibration). Keep a
+safe distance and watch the camera.</p>
+<h2 id="rotate-sample-tab-turning-without-losing-the-sample">Rotate
+sample tab: turning without losing the sample</h2>
+<div class="demo-row">
+<div class="demo-media">
+
+<p><img src="images/guide/anim/05_rotate_sample.gif"
+alt="Animated walkthrough: rotating SampleA/D1 to SRn 92, SRz -24 with Correct SN" /></p>
+</div>
+<div class="demo-notes">
+
+<p><strong>Walkthrough — Rotate without losing the sample</strong></p>
+<ol type="1">
+<li>Click <strong>From Stage tab</strong> to copy the current stage and
+optic positions.</li>
+<li>Enter the <strong>wanted angles</strong> (<code>SRn = 92°</code>,
+<code>SRz = −24°</code>) and click <strong>Compute new
+position</strong>.</li>
+<li>Check the analyzer-focus warning (red above <code>50 µm</code>) and
+tick <strong>Correct SN</strong> to bring the point back onto the
+analyzer focus.</li>
+<li>Click <strong>Send to Stage &amp; Optics tab</strong> to inspect the
+rotated plate and updated motors.</li>
+</ol>
+</div>
+</div>
+
+<ol type="1">
+<li><strong>Current position</strong>: the positions with the point of
+interest on the beam and in focus, and the optic position (<em>From
+Stage tab</em> copies them).</li>
+<li><strong>Wanted angles</strong>: the new SRn and SRz (for a
+Brillouin-zone point, ask the agent: see <a
+href="#finding-the-angles-for-a-brillouin-zone-point">below</a>).</li>
+<li><strong>Compute new position</strong>: ST and SZ with the piezo
+centred and <strong>SN kept</strong>, and the optic position that
+refocuses (the table gives <em>now</em>, <em>new</em> and the change Δ).
+The point followed is the plate point under the beam at the current
+position (<em>Point:</em> line: what lies there and its plate x, y). The
+text says how far the point then is from the analyzer focus,
+<em>downstream</em> (further along the beam) or <em>upstream</em>, and
+how far it is now according to the model (red above 50 µm: the spectra
+would be distorted). SRn alone keeps the surface plane; SRz does
+not.</li>
+<li>Only if the point is too far from the focus, tick <strong>Correct
+SN</strong> to see SN, ST, SZ and the optic position that put the point
+<strong>on the analyzer focus</strong> (every new computation starts
+unticked; see the next section). If a motor range does not allow it, the
+closest reachable position is given with its distance from the
+focus.</li>
+<li><strong>Send to Stage &amp; Optics tab</strong> takes the shown
+solution (ticked: the corrected one), refused if it is out of range or
+the plate would touch something.</li>
+<li><strong>Sample seen off the piezo centre at the new
+position?</strong> If, at the new position, the sample is found on a PIX
+/ PIY map but not at the piezo centre (150 µm), enter the <strong>PIX
+and PIY where it is seen</strong> and the optic position in focus there,
+and press <strong>Centre the piezo: correct ST / SZ / SN and the
+optic</strong>. The table gives the ST / SZ (SN kept) and the optic
+position that show it with the piezo centred (the rotations do not
+change), and how far the sample moves along the beam; <em>Send corrected
+position to Stage &amp; Optics tab</em> takes them.</li>
+<li><strong>Large SRz: sample off the analyzer focus? Pull it back by
+the optic position</strong> (step 5 in the tab, folded away at the
+bottom; it unfolds by itself after a computation beyond SRz ±15°).
+Beyond ±15° step 3 also reminds in orange that the <strong>copper braid
+can pull the sample stage</strong>: on 2026-11-29 it displaced the stage
+by ~0.1 mm, mostly along the beam, from SRz −25° on (once from −15°),
+kept while SRz stayed large and mostly released back at SRz 0. The SN
+reading then no longer tells whether the sample is on the analyzer
+focus, but the optic does (fixed working distance). Enter the position
+where the sample is <strong>on the beam and in focus</strong> (<em>From
+Stage tab</em>, or <em>From steps 3 / 4</em> and then the optic position
+really in focus) and press <strong>Put it on the analyzer focus: correct
+ST / SN and the optic</strong>. ST and SN move together so that the
+sample slides along the beam onto the analyzer focus (SZ, SRn, SRz, PIX,
+PIY unchanged); the optic goes to its analyzer-focus position, where the
+sample should then be in focus. This is a <strong>relative move</strong>
+from the optic position, so it holds even with a displaced stage or an
+unknown sample height (only the optics reference of the configuration
+enters). If the motor readings and the sample height put the sample more
+than 30 µm elsewhere along the beam than the optic says, the result says
+so in orange (displaced stage, or H off). <em>Send to Stage &amp; Optics
+tab</em> takes the result.</li>
+</ol>
+<p><strong>Example.</strong> D1 is on the beam at SRn = 120°, SRz = 0°
+(ST = −2.4601, SZ = 37.8095, SN = 0, capillary 59.6926); wanted: SRn =
+92°, SRz = −24°. With SN kept, ST = −6.0561, SZ = 38.9760 and the
+capillary at 61.7277 put D1 back on the beam, but 2035 µm downstream of
+the analyzer focus (red: the spectra would be distorted). With
+<em>Correct SN</em>: ST = −4.6171, SZ = 38.9760, SN = −1.4390, the
+capillary unchanged: D1 on the analyzer focus. Ticked, <em>Send to Stage
+&amp; Optics tab</em>:</p>
+<p><img src="images/guide/rotate_found.png"
+alt="D1 found again after the rotation" /></p>
+<p>The Stage tab now shows D1 <strong>found again</strong> at the new
+angles: in the sample plane view the plate is turned by SRn = 92° (28°
+from the start orientation) and the beam spot (×) is on D1, on the
+analyzer focus (+); the top view shows the plate turned by SRz = −24°.
+<em>Bring target onto the beam</em> / <em>Correct SN</em> there give the
+same positions.</p>
+<p><strong>Checked on the beamline</strong>: at SRn = 92°, SRz = −24°
+with SN kept at 0, D1 was found at ST = −6.0479, SZ = 38.9880, capillary
+61.74, within 8 µm, 12 µm and 0.01 of the SN-kept prediction above: the
+sample is not lost by the rotation, and the optic position for focus is
+given with it.</p>
+<h2 id="correct-sn-putting-the-point-back-on-the-analyzer-focus">Correct
+SN: putting the point back on the analyzer focus</h2>
+<p><img src="images/guide/correct_sn.png"
+alt="SN kept and Correct SN after the same rotation" /></p>
+<p>The analyzer collects electrons from one fixed point in space, the
+<strong>analyzer focus</strong> (blue +; the analyzer focal plane is the
+"SN = 0" line of the camera). The measured point has to be on the beam
+<strong>and</strong> at that point.</p>
+<ul>
+<li><strong>ST and SZ</strong> move the plate across the beam: they
+bring the point onto the beam line. Where along the beam the point then
+is depends on <strong>SN</strong>, which moves the plate along its
+normal (at 45° to the beam).</li>
+<li><strong>SRn</strong> turns the plate about its own normal: the
+surface stays in its plane, the point stays on the analyzer focus once
+ST, SZ follow it.</li>
+<li><strong>SRz</strong> turns the plate about a vertical axis that does
+not pass through the surface (in the present configuration it lies about
+2.6 mm behind the riser top). With ST, SZ following and <strong>SN
+kept</strong>, the point stays on the beam but slides
+<strong>along</strong> it, away from the analyzer focus. The optic is
+refocused onto the point, so the beam spot stays small; but the
+electrons now come from a point off the analyzer focus: energy and angle
+scales are distorted and the intensity drops. Above 50 µm the program
+writes it in red.</li>
+<li><strong>Correct SN</strong> moves SN, with ST compensating (SN is
+not along the beam), so that the point is back <strong>on</strong> the
+analyzer focus. The optic then goes back to where it focuses on the
+analyzer focus.</li>
+</ul>
+<p>In the example (left: SN kept, right: Correct SN, both at SRn = 92°,
+SRz = −24°) the beam spot on D1 is 2.0 mm downstream of the analyzer
+focus with SN kept; SN = −1.439 with ST = −4.617 puts it back, the
+capillary at 59.6926 as before the turn.</p>
+<p>SN is kept by default because the stage is run that way (the surface
+stays on the camera line, the optic is refocused), and because
+<em>Correct SN</em> is absolute: it relies on the configuration's SN_f
+and rotation axes. Use it when the distance is red, and watch the
+camera: a lower SN brings the surface towards the optic and the analyzer
+(a move into a collision is refused). In the Stage tab, <em>Correct
+SN</em> is a button in its own box (for the chosen target at the entered
+angles); in the Rotate tab, a tick box.</p>
+<h2
+id="quick-sample-rotation-a-sample-found-without-any-preparation">Quick
+sample rotation: a sample found without any preparation</h2>
+<div class="demo-row">
+<div class="demo-media">
+
+<p><img src="images/guide/anim/06_quick_rotation.gif"
+alt="Animated walkthrough: Quick sample rotation without pre-setup" /></p>
+</div>
+<div class="demo-notes">
+
+<p><strong>Walkthrough — Quick sample rotation (Cav
+example)</strong></p>
+<ol type="1">
+<li>Enter the <strong>current motors</strong> and <strong>optic position
+(ZPS / CPS)</strong> where the sample is in focus.</li>
+<li>Type the <strong>wanted angles</strong> (<code>SRz = −26.9°</code>)
+and click <strong>Locate the sample and compute the new
+position</strong>.</li>
+<li>If the distance from analyzer focus is red
+(<code>&gt; 50 µm</code>), tick <strong>Correct SN</strong>.</li>
+<li>If the sample appears off-centre in a piezo scan, enter <strong>PIX
+/ PIY</strong> in step 4 and click <strong>Centre the
+piezo</strong>.</li>
+</ol>
+</div>
+</div>
+
+<p>For a sample found on the beam <strong>without any
+preparation</strong>: no photo, no samples drawn in the Samples tab.
+Only the stage positions and the optic position (ZPS / CPS) at which the
+sample is in focus are entered.</p>
+<p><strong>How it works.</strong> The working distance of the zone plate
+/ capillary does not change, so the optic position in focus tells where
+along the beam the sample surface is. With the optics reference and the
+stage model of the <strong>configuration in use</strong> this gives
+where the sample is on the plate (x, y) and its height H, and the
+rotation is computed about that point. The tab uses nothing from the
+other tabs (no samples, no <em>Fine tunings by ZPS/CPS</em> correction)
+and changes nothing there. The line under the explanation gives the
+configuration and plate in use and the optics reference.</p>
+<ol type="1">
+<li><strong>Current position</strong>: ST, SZ, SN, SRn, SRz, PIX, PIY
+with the sample on the beam and in focus, and the optic position.</li>
+<li><strong>Wanted angles</strong>, then <strong>Locate the sample and
+compute the new position</strong>.</li>
+<li>The result: where the sample is on the plate (x, y, H, estimated
+from the optic focus); the new ST / SZ with <strong>SN kept</strong> and
+the optic position that refocuses; how far the sample is then from the
+analyzer focus (red above 50 µm); and, with <strong>Correct SN</strong>
+ticked, SN, ST, SZ and the optic that put it on the analyzer focus. A
+position out of range or where the plate would touch something is
+written in red.</li>
+<li><strong>Sample seen off the piezo centre</strong>, as in the Rotate
+sample tab (no <em>Send</em> button: the tab stays on its own).</li>
+</ol>
+<p><strong>Save the sample found as a sample configuration.</strong>
+Once the sample is found (step 1 filled in: on the beam, in focus),
+<strong>Save as sample configuration…</strong> (under step 1) asks for
+its name and saves a sample configuration (a session file, as
+<em>Save</em>) with this sample on the plate, at the plate position x, y
+and height H that the optic position in focus gives (the same estimate
+as step 3), and the motor positions of step 1. When the plate already
+has samples, it asks whether to add the new one to them or to make a
+configuration of this sample only. The new session is then the one in
+use: the window goes to <strong>Stage &amp;&amp; Optics</strong> with
+the sample chosen as target, so <em>Rotate sample</em>, <em>Fine tunings
+by ZPS/CPS</em> and the anti-collision readouts work on it as on a
+prepared plate (as the Beamtime Assistant of ANTARES-srv does after
+<em>Read the motors now</em>). Its x, y and H are the estimate of this
+tab: correct them with <em>Found here</em> once the sample is
+centred.</p>
+<p>Beyond SRz ±15° the result also reminds that the copper braid can
+pull the stage (see the Rotate sample tab, step 7). Here the sample is
+located by the optic anyway: enter the position where it is found in
+focus and its optic position in step 1, the same angles in step 2, and
+tick <em>Correct SN</em> to put it back on the analyzer focus.</p>
+<p><strong>Example: Cav, 2026-11-14</strong> (configuration 2026-11-14
+17:37:43 capillary, gating plate). The graphene sample Cav was found at
+SRn = 120°, SRz = 0° at ST = −4.30, SZ = 36.35, SN = −0.05, capillary
+CPS 61.38; it had to be turned to SRz = −26.9° to bring the K point to
+the slit centre. From the CPS alone the tab places Cav at plate x =
+2.779, y = 4.666 mm, H = 0.840 mm. With SN kept the sample would be 2.7
+mm downstream of the analyzer focus (red), with the capillary refocused
+at 64.21; with <em>Correct SN</em>: ST = −5.3615, SZ = 36.35, SN =
+−1.9613, capillary 61.51 (back at the analyzer focus). In step 4, a
+sample seen at PIX = 127 µm (23 µm off) gives ST −5.3924 with the piezo
+centred.</p>
+<p><strong>How good it is.</strong> It is an estimate: an error δ of the
+optics reference moves the point by δ along the beam. For Cav, whose
+height was known better from its SN on the camera line (H = 0.748), the
+full prediction (Stage &amp; Optics / Rotate tabs) was ST = −5.238, SN =
+−2.002, and Cav was found there within 27 µm (next section); the quick
+estimate is 0.12 mm from it, still well inside one 300 × 300 µm SPEM
+map. Check the sample on the camera / spectrum at the new position, and
+use step 4 to centre it.</p>
+<h2 id="how-precise-it-is-tests-at-the-beamline">How precise it is:
+tests at the beamline</h2>
+<p>Measured with the configurations of the calibrations of November 2026
+(beamline reports). Positions are read to ±0.02 mm; deviations were
+measured on SPEM maps (300 × 300 µm, 10 µm steps).</p>
+<table>
+<thead>
+<tr class="header">
+<th>test</th>
+<th>rotation</th>
+<th>stage moved by</th>
+<th>prediction error</th>
+<th>focus</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>device D1 (gating plate), 2026-11-14</td>
+<td>SRn 120 → 150, SRz 0 → −10, SN corrected</td>
+<td>0.15 mm ST, 0.09 mm SZ, 0.15 mm SN</td>
+<td><strong>22 µm</strong></td>
+<td>capillary unchanged (61.51), same spectra</td>
+</tr>
+<tr class="even">
+<td>sample Cav (graphene), 2026-11-14</td>
+<td>SRz 0 → −26.9, SN corrected</td>
+<td>0.94 mm ST, 1.95 mm SN</td>
+<td><strong>27 µm</strong></td>
+<td>capillary unchanged (61.38), same spectra</td>
+</tr>
+<tr class="odd">
+<td>calibration check points, 2026-11-14</td>
+<td>SRn 100, SRn 100 / SRz −5 (predicted before measuring)</td>
+<td>–</td>
+<td>≤ <strong>34 µm</strong></td>
+<td>CPS 61.764 predicted, 61.76 found</td>
+</tr>
+<tr class="even">
+<td>Cav with the zone plate, 2026-11-15</td>
+<td>SRn 140 / SRz −15, SN kept</td>
+<td>–</td>
+<td>–</td>
+<td>ZPS 54.30 predicted, <strong>54.33</strong> found</td>
+</tr>
+<tr class="odd">
+<td>SampleA / D1 (this guide), 2026-10-24</td>
+<td>SRn 120 → 92, SRz 0 → −24, SN kept</td>
+<td>3.6 mm ST, 1.2 mm SZ</td>
+<td><strong>8 µm / 12 µm</strong> (ST / SZ)</td>
+<td>capillary 61.73 predicted, 61.74 found</td>
+</tr>
+</tbody>
+</table>
+<p>So, once the first sample is found and corrected (<em>Fine tunings by
+ZPS/CPS</em>), a rotation keeps it <strong>within 50 µm</strong> — on
+the same SPEM map — and the optic position (or the SN correction) keeps
+it <strong>in focus</strong>, even for SRz turns of 25° where the point
+would otherwise slide 2–3 mm along the beam. On the photo alone the
+first sample is found within 0.1–0.3 mm (D1 on 2026-11-14: 0.10 mm in x
+and y on a blurred photo). The predictions are only as good as the
+configuration: if <em>Fine tunings by ZPS/CPS</em> moves a sample by
+more than 0.3 mm, or several samples by the same amount, tell the
+beamline staff.</p>
+<h2 id="finding-the-angles-for-a-brillouin-zone-point">Finding the
+angles for a Brillouin-zone point</h2>
+<p>For 2-D hexagonal crystals, the question <em>"how much do I turn SRn
+and SRz so that K is at the centre of the slit, the slit runs along Γ–K
+and the deflector stays near 0?"</em> is answered by the
+<strong>agent</strong> (tools <code>align_bz_angles</code> and
+<code>align_bz_point_to</code>; there is no window for it in the
+program). Give it, read on the contour of a map in ARPES viewer (θ =
+deflector angle, contour x; φ = angle along the slit, contour y): the
+SRn / SRz and photon energy of the map, the angles of <strong>Γ</strong>
+and of <strong>one K or M point</strong>, the in-plane lattice constant
+a, the wanted point and slit direction, and the photon energy of the new
+measurement. If the angles were read from a raw (uncalibrated) ANTARES
+<strong><code>L4Ang0d8</code></strong> map rather than an
+<code>[angle]</code>-calibrated map in ARPES viewer, also tell the agent
+the pass energy (and <code>center_ke</code> in Fixed mode) so it removes
+the <code>Ek/Ep</code> angular compression before solving for SRn / SRz.
+Then enter the SRn / SRz it gives under <em>Wanted angles</em>.</p>
+<p>The point is <em>reachable</em> when, with the deflector at 0, it is
+within |θ| ≤ 5° and |φ| ≤ 5° of the slit centre, the slit within 2° of
+the wanted line, with SRn 60 … 180° and SRz −25 … +10° (SRz ≤ 0
+preferred: the beam is then closer to the surface normal and the spot
+smaller).</p>
+<h3 id="when-it-cannot-be-reached">When it cannot be reached</h3>
+<p>The manipulator has <strong>no tilt axis</strong>. A consequence:
+with a point at the slit centre and the deflector at 0, the slit always
+runs along the line from Γ to that point (Γ–K for K). A slit
+<em>across</em> it (K–M, M–K) needs the deflector at the emission angle
+of the point (15–20° at 95 eV), which the analyzer cannot do well. The
+<strong>radial alternative</strong>: K at the centre with the slit along
+Γ–K; the deflector direction then runs along K–M, so a short
+<strong>deflector map</strong> (|θ| ≤ 5°) gives the K–M cut through K
+with little distortion.</p>
+<p>When the emission angle is too large for the SRz range, a higher
+photon energy may make the point reachable:</p>
+<ul>
+<li>ANTARES: 30–180 eV with the <strong>capillary</strong>; the
+<strong>zone plate works at 95 eV only</strong>. Changing the photon
+energy with the zone plate means changing to the capillary (realignment,
+capillary configuration).</li>
+<li>If SRn is the limit, the sample has to be <strong>turned on the
+plate</strong> when remounting it.</li>
+<li>If nothing works, the sample has to be remounted, or another,
+equivalent point chosen.</li>
+</ul>
+<table>
+<thead>
+<tr class="header">
+<th>example (E_F, work function 4.5 eV)</th>
+<th>emission angle of K at 30 / 95 / 180 eV</th>
+<th>K, slit along Γ–K</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>WSe2, a = 3.282 Å, Γ–K = 1.28 Å⁻¹</td>
+<td>29.6° / 15.2° / 10.8°</td>
+<td>reachable at 95 eV with SRz ≈ −15°</td>
+</tr>
+<tr class="even">
+<td>graphene, a = 2.46 Å, Γ–K = 1.70 Å⁻¹</td>
+<td>41.2° / 20.4° / 14.5°</td>
+<td>95 eV: SRz ≈ −20°; 30 eV: not reachable (needs ≥ ~61 eV)</td>
+</tr>
+</tbody>
+</table>
+<p>The signs between the stage and the ARPES viewer contour have been
+checked once (deflector sign, 2026-09); on the first use of a new kind
+of measurement, check that the point appears where the agent says it
+will.</p>
+<h2 id="sessions-plate-and-configuration">Sessions, plate and
+configuration</h2>
+<ul>
+<li><strong>New / Open… / Save</strong> (toolbar): a session holds the
+plate, the samples and devices (with their corrections) and the motor
+positions, in one JSON file. The first <em>Save</em> asks for the file
+name. Files are written safely: if saving fails (disk full, no
+permission), the previous file stays intact and a message tells you
+why.</li>
+<li><strong>Photos kept with the session.</strong> Every save (also
+<em>Save as sample configuration…</em>) keeps the plate photos used in
+this run, with the corners and points clicked on them, and the device
+photos in a folder next to the session file:
+<code>&lt;file name&gt;_photos</code> (for <code>flake.json</code>,
+<code>flake_photos</code>). <em>Open…</em> (or opening the file at
+start-up) puts them back in the <em>recent photos…</em> lists of the
+photo windows, even after the program was closed: more samples or
+devices can be added from them without looking for the photo files or
+clicking the corners again, and the plate photo can be laid on the riser
+in Stage &amp; Optics. The status bar says how many photos came back.
+The session file lists the photos by their place in that folder, so
+<strong>move or copy the file and its folder together</strong> (another
+folder, another computer): they are still found. A photo changed or
+missing since is left out (the status bar says which). The plate photo
+resampled on the riser is also kept <strong>inside</strong> the session
+file: it is still shown on the riser when the folder is gone. The
+Beamtime Assistant (ANTARES-srv) reads the same photos when it opens the
+session. A folder saved by QuickAlignment is kept <strong>two
+weeks</strong> after its last save, then deleted when a session in the
+same folder is saved or opened; save the session again to keep it longer
+(folders saved by the Beamtime Assistant are not deleted).</li>
+<li><strong>Change plate…</strong>: another plate; the samples are kept
+and misplaced ones are flagged.</li>
+<li><strong>Configuration…</strong>: read-only view of the configuration
+in use (stage constants, the plate tilt and optics reference), made by
+the beamline staff. An older configuration can be chosen for this
+session. Under <em>Motor limits</em> the min / max of ST, SZ, SN, SRn
+and SRz can be changed by hand (<em>Defaults</em> restores the built-in
+ones); <em>Apply limits</em> uses them for the input fields, the
+out-of-range and the anti-collision checks, and saves them in
+<code>configs/motor_limits.json</code> for the next starts.</li>
+</ul>
+<p><img class="small" src="images/guide/configuration_dialog.png"
+alt="Configuration window" /></p>
+<h2 id="a-typical-beamtime">A typical beamtime</h2>
+<ol type="1">
+<li>Start QuickAlignment, confirm plate and optic.</li>
+<li>Mark the samples on your mounting photo (<em>From photo…</em>),
+locate the devices on a microscope photo (tab 2), or draw them; or open
+the session prepared before the beamtime. Press <em>Samples placed →
+Stage</em>. (No time for this? Find the sample on the beam and use the
+<em>Quick sample rotation</em> tab.)</li>
+<li>Go to the first sample or device with the listed ST / SZ / SN (SRn =
+120°, SRz = 0°); find it with the beam (camera, photoemission map).</li>
+<li><em>Fine tunings by ZPS/CPS</em>: correct its position. The others
+now come out right too.</li>
+<li>Measure a map at SRn = 120°, SRz = 0°; read Γ and one K / M point in
+ARPES viewer.</li>
+<li>Ask the agent for the BZ point angles → <em>Wanted angles</em> →
+<em>Compute new position</em> (tick <em>Correct SN</em> if the point is
+more than 50 µm from the analyzer focus) → <em>Send to Stage &amp;
+Optics tab</em>. If the sample is then seen off the piezo centre on a
+map, step 6 of the Rotate tab centres it.</li>
+<li>Save the session.</li>
+</ol>
+<h2 id="messages-and-what-to-do">Messages and what to do</h2>
+<table>
+<thead>
+<tr class="header">
+<th>message</th>
+<th>meaning / what to do</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><em>Out of range: ST = … (range …)</em></td>
+<td>the point cannot be reached at these angles; choose other angles or
+use the corrected solution; if the stage really travels further, set the
+limits in <em>Configuration… → Motor limits</em></td>
+</tr>
+<tr class="even">
+<td><em>Collision: the plate would touch …</em></td>
+<td>at that position the plate (or a sample, a screw) would hit the
+optic or the analyzer; nothing is changed: choose another position, or
+move the optic back</td>
+</tr>
+<tr class="odd">
+<td><em>… in the analyzer acceptance cone: it would shadow the
+electrons</em></td>
+<td>the optic stands in the path of the electrons to the analyzer; move
+it out</td>
+</tr>
+<tr class="even">
+<td><em>… µm from the analyzer focus</em> (red)</td>
+<td>after an SRz turn the point left the focal plane: tick <em>Correct
+SN</em></td>
+</tr>
+<tr class="odd">
+<td><em>Correct the plate / sample position and height?</em> (<em>…
+position?</em> with <em>H is exact</em>)</td>
+<td><em>Fine tunings by ZPS/CPS</em>: check the positions and the
+device; <em>Yes</em> moves the plate by Δy (all samples) and the sample
+by Δx, ΔH</td>
+</tr>
+<tr class="even">
+<td><em>Fine tunings by ZPS/CPS</em> moves a sample by &gt; 0.3 mm</td>
+<td>the drawing was off, or the configuration is outdated (motors
+re-homed): ask the staff</td>
+</tr>
+<tr class="odd">
+<td><em>The beam misses the plate</em></td>
+<td>ST / SZ do not put the beam on the plate</td>
+</tr>
+<tr class="even">
+<td><em>Check the input: Γ–K on the map is …</em></td>
+<td>lattice constant, point or photon energy does not match the map</td>
+</tr>
+<tr class="odd">
+<td><em>An unexpected error occurred</em></td>
+<td>the program keeps running; check the last result, save the session
+and send the details to the staff</td>
+</tr>
+</tbody>
+</table>
+</main></div>
+<script>
+(function () {
+  // Build sidebar TOC from h2 / h3 headings
+  const nav = document.getElementById('toc-nav');
+  if (nav) {
+    const headings = Array.from(document.querySelectorAll('.content h2, .content h3'))
+      .filter(h => h.id && h.id !== 'contents');
+    const links = new Map();
+    headings.forEach(h => {
+      const a = document.createElement('a');
+      a.href = '#' + h.id;
+      a.textContent = h.textContent;
+      if (h.tagName === 'H3') a.className = 'sub';
+      nav.appendChild(a);
+      links.set(h.id, a);
+    });
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach(e => {
+        if (e.isIntersecting) {
+          links.forEach(a => a.classList.remove('active'));
+          const active = links.get(e.target.id);
+          if (active) active.classList.add('active');
+        }
+      });
+    }, { rootMargin: '-12% 0px -78% 0px' });
+    headings.forEach(h => observer.observe(h));
+  }
+
+  // Lightbox for any image or GIF
+  const lb = document.createElement('div');
+  lb.className = 'lightbox';
+  lb.innerHTML = '<img alt=""><div class="lightbox-bar"><span id="lb-cap"></span>' +
+    '<button type="button" id="lb-replay" style="display:none">↻ Replay</button>' +
+    '<button type="button" id="lb-close">Close (Esc)</button></div>';
+  document.body.appendChild(lb);
+  const lbImg = lb.querySelector('img');
+  const lbCap = lb.querySelector('#lb-cap');
+  const lbReplay = lb.querySelector('#lb-replay');
+  let lbBaseSrc = '';
+
+  function replayImg(img, baseSrc) {
+    const sep = baseSrc.includes('?') ? '&' : '?';
+    img.src = baseSrc + sep + 't=' + Date.now();
+  }
+  function openLightbox(img) {
+    lbBaseSrc = img.dataset.baseSrc || img.getAttribute('src');
+    lbImg.src = lbBaseSrc;
+    lbCap.textContent = img.alt || '';
+    lbReplay.style.display = lbBaseSrc.toLowerCase().includes('.gif') ? '' : 'none';
+    lb.classList.add('open');
+  }
+  function closeLightbox() { lb.classList.remove('open'); }
+  lb.addEventListener('click', e => { if (e.target === lb || e.target === lbImg) closeLightbox(); });
+  lb.querySelector('#lb-close').addEventListener('click', closeLightbox);
+  lbReplay.addEventListener('click', () => replayImg(lbImg, lbBaseSrc));
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeLightbox(); });
+
+  // Attach Replay & Zoom controls to every animated demo block
+  document.querySelectorAll('.demo-media img').forEach(img => {
+    const baseSrc = img.getAttribute('src');
+    img.dataset.baseSrc = baseSrc;
+    const isGif = baseSrc.toLowerCase().endsWith('.gif');
+    const bar = document.createElement('div');
+    bar.className = 'demo-controls';
+    bar.innerHTML =
+      '<span class="demo-badge">' + (isGif ? '● Animated walkthrough' : 'Screenshot') + '</span>' +
+      '<div class="demo-btn-group">' +
+      (isGif ? '<button type="button" class="demo-btn" data-act="replay">↻ Replay</button>' : '') +
+      '<button type="button" class="demo-btn" data-act="zoom">⤢ Zoom</button>' +
+      '</div>';
+    img.closest('.demo-media').appendChild(bar);
+    const replayBtn = bar.querySelector('[data-act="replay"]');
+    if (replayBtn) replayBtn.addEventListener('click', () => replayImg(img, baseSrc));
+    bar.querySelector('[data-act="zoom"]').addEventListener('click', () => openLightbox(img));
+  });
+
+  document.querySelectorAll('.content img').forEach(img => {
+    img.addEventListener('click', () => openLightbox(img));
+  });
+})();
+</script>
+</body></html>

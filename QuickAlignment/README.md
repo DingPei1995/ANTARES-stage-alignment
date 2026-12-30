@@ -202,6 +202,10 @@ care of it.
 - Not reachable: the photon energies (30 … 180 eV, capillary only; the zone plate works at 95 eV only) at which it
   is, or that the sample has to be remounted (turned on the plate by a given angle when SRn is the limit).
 - A check of the input: Γ–K (or Γ–M) on the map against the lattice constant, and the tilt of the sample.
+- **ANTARES `L4Ang0d8` angular compression**: if the angles were read from a raw (uncalibrated) `L4Ang0d8` map in
+  acceleration mode ($E_k / E_p < 1$), pass `lens_mode='L4Ang0d8'` and `pass_energy` (plus `center_ke` for Fixed mode),
+  or read angles from the `[angle]`-calibrated map in ARPES viewer (v1.5.1+) so angular compression is removed before
+  solving for SRn / SRz.
 - The SRn / SRz it gives go into *Wanted angles* of the Rotate sample tab.
 
 The sign conventions between the stage and the ARPES viewer contour (`AnalyzerGeometry`) are to be checked on the

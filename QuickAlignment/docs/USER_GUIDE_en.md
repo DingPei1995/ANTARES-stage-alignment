@@ -661,7 +661,10 @@ the slit runs along Γ–K and the deflector stays near 0?"* is answered by the 
 `align_bz_point_to`; there is no window for it in the program). Give it, read on the contour of a map in ARPES viewer
 (θ = deflector angle, contour x; φ = angle along the slit, contour y): the SRn / SRz and photon energy of the map,
 the angles of **Γ** and of **one K or M point**, the in-plane lattice constant a, the wanted point and slit direction,
-and the photon energy of the new measurement. Then enter the SRn / SRz it gives under *Wanted angles*.
+and the photon energy of the new measurement. If the angles were read from a raw (uncalibrated) ANTARES **`L4Ang0d8`**
+map rather than an `[angle]`-calibrated map in ARPES viewer, also tell the agent the pass energy (and `center_ke` in
+Fixed mode) so it removes the `Ek/Ep` angular compression before solving for SRn / SRz. Then enter the SRn / SRz it
+gives under *Wanted angles*.
 
 The point is *reachable* when, with the deflector at 0, it is within |θ| ≤ 5° and |φ| ≤ 5° of the slit centre, the
 slit within 2° of the wanted line, with SRn 60 … 180° and SRz −25 … +10° (SRz ≤ 0 preferred: the beam is then closer

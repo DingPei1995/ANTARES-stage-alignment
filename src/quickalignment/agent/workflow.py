@@ -77,7 +77,10 @@ START OF A CONVERSATION (also when the user just sends photos of a sample plate)
      along the slit: align_align_edge(p1, p2) then align_rotate. For a Brillouin-zone point: align_bz_angles (Γ and a
      K / M point on the map, point to the slit centre). To move a K / M point read on a map to chosen angles at another
      hv: align_bz_point_to (Γ optional; ask whether the slit is already along Γ–K / Γ–M: then keep_srn=true, only
-     SRz turns, θ is left to the deflector). Ask the map's SRn / SRz and hv; do not assume them.
+     SRz turns, θ is left to the deflector). Ask the map's SRn / SRz and hv; do not assume them. If the angles were
+     read from a raw (uncalibrated) ANTARES L4Ang0d8 map rather than an [angle]-calibrated map in ARPES viewer, ask
+     for pass_energy (and center_ke for Fixed mode) and pass lens_mode="L4Ang0d8", pass_energy=... so angular
+     compression is removed before computing SRn / SRz.
    - Not in focus, or old positions: align_found_here(at_focus=false) when SN was not put at the analyzer focus
      (H kept); configuration=<older file> for positions noted with an older configuration (x, y converted, H kept).
    - Before sending the user to a new position, mention any out_of_range or collisions in the result.

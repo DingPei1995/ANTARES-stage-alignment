@@ -1,0 +1,821 @@
+<!doctype html><html lang='en'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>RealSampleCalibration — Beamline Staff Guide</title><style>
+:root {
+  --ink: #1d2330;
+  --muted: #52627a;
+  --navy: #16365f;
+  --blue: #2f6db3;
+  --blue-soft: #eef4fb;
+  --border: #d5dfec;
+  --surface: #ffffff;
+  --bg: #f5f7fb;
+}
+* { box-sizing: border-box; }
+html {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "DejaVu Sans", "Noto Sans",
+               "Helvetica Neue", Arial, sans-serif;
+  font-size: 15px;
+  line-height: 1.62;
+  color: var(--ink);
+  background: var(--bg);
+  scroll-behavior: smooth;
+}
+body { margin: 0; }
+.page-shell {
+  display: grid;
+  grid-template-columns: 260px minmax(0, 1fr);
+  max-width: 1440px;
+  margin: 0 auto;
+  min-height: 100vh;
+}
+.sidebar {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow-y: auto;
+  padding: 24px 18px 32px;
+  background: var(--surface);
+  border-right: 1px solid var(--border);
+  font-size: 0.88rem;
+}
+.sidebar-title {
+  font-weight: 700;
+  color: var(--navy);
+  font-size: 0.95rem;
+  margin: 0 0 12px;
+  padding-bottom: 8px;
+  border-bottom: 2px solid var(--blue);
+}
+.sidebar nav a {
+  display: block;
+  padding: 5px 8px;
+  margin: 2px 0;
+  color: var(--muted);
+  text-decoration: none;
+  border-radius: 6px;
+  line-height: 1.35;
+}
+.sidebar nav a:hover { background: var(--blue-soft); color: var(--navy); }
+.sidebar nav a.active { background: var(--blue-soft); color: var(--blue); font-weight: 600; }
+.sidebar nav a.sub { padding-left: 20px; font-size: 0.83rem; }
+.content {
+  padding: 36px 44px 72px;
+  max-width: 1140px;
+  width: 100%;
+  background: var(--surface);
+}
+h1 {
+  font-size: 2rem;
+  line-height: 1.22;
+  margin: 0 0 8px;
+  color: var(--navy);
+  border-bottom: 3px solid var(--blue);
+  padding-bottom: 12px;
+}
+h1 + p { color: var(--muted); font-size: 1.03rem; margin-top: 0; }
+h2 {
+  font-size: 1.45rem;
+  color: var(--navy);
+  margin: 42px 0 14px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--border);
+  scroll-margin-top: 18px;
+}
+h3 {
+  font-size: 1.15rem;
+  color: var(--blue);
+  margin: 28px 0 10px;
+  scroll-margin-top: 18px;
+}
+h4 {
+  font-size: 1.02rem;
+  color: var(--navy);
+  margin: 22px 0 8px;
+  scroll-margin-top: 18px;
+}
+a { color: var(--blue); text-decoration: none; }
+a:hover { text-decoration: underline; }
+code {
+  font-family: "DejaVu Sans Mono", "JetBrains Mono", Consolas, monospace;
+  font-size: 0.88em;
+  background: #eef2f8;
+  padding: 1px 5px;
+  border-radius: 4px;
+}
+pre {
+  background: #f3f6fb;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 12px 16px;
+  overflow-x: auto;
+}
+pre code { background: none; padding: 0; }
+hr { border: 0; border-top: 1px solid var(--border); margin: 28px 0; }
+img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 14px auto;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  box-shadow: 0 2px 10px rgba(22, 54, 95, 0.06);
+  cursor: zoom-in;
+}
+img.small { max-width: 660px; }
+img.tiny { max-width: 420px; }
+p:has(> img:only-child) { text-align: center; }
+table {
+  border-collapse: collapse;
+  width: 100%;
+  margin: 16px 0;
+  font-size: 0.92rem;
+}
+th, td {
+  border: 1px solid var(--border);
+  padding: 8px 11px;
+  vertical-align: top;
+  text-align: left;
+}
+th { background: #eaf0f8; color: var(--navy); }
+tr:nth-child(even) td { background: #fafcff; }
+h2#contents + ol { columns: 2; column-gap: 28px; }
+
+/* Side-by-side animated walkthrough block */
+.demo-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(260px, 1fr);
+  gap: 22px;
+  align-items: start;
+  margin: 18px 0 24px;
+  padding: 16px;
+  background: #f7faff;
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--blue);
+  border-radius: 10px;
+}
+.demo-media {
+  position: relative;
+}
+.demo-media p { margin: 0; }
+.demo-media img {
+  width: 100%;
+  margin: 0;
+  border-radius: 6px;
+  box-shadow: 0 4px 16px rgba(22, 54, 95, 0.11);
+}
+.demo-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 8px;
+  font-size: 0.82rem;
+  color: var(--muted);
+}
+.demo-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #e3eefb;
+  color: var(--navy);
+  font-weight: 600;
+  font-size: 0.76rem;
+}
+.demo-btn-group { display: flex; gap: 6px; }
+.demo-btn {
+  appearance: none;
+  border: 1px solid var(--border);
+  background: #fff;
+  color: var(--navy);
+  font-size: 0.78rem;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+.demo-btn:hover { background: var(--blue-soft); border-color: var(--blue); }
+.demo-notes {
+  font-size: 0.93rem;
+  background: #fff;
+  border: 1px solid #e2eaf4;
+  border-radius: 8px;
+  padding: 14px 16px;
+}
+.demo-notes > p:first-child {
+  margin-top: 0;
+  font-weight: 700;
+  color: var(--navy);
+  font-size: 0.98rem;
+}
+.demo-notes ol, .demo-notes ul {
+  margin: 8px 0 0;
+  padding-left: 20px;
+}
+.demo-notes li { margin-bottom: 6px; }
+.demo-notes li:last-child { margin-bottom: 0; }
+
+/* Lightbox modal for inspecting UI details */
+.lightbox {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 999;
+  background: rgba(15, 23, 42, 0.86);
+  padding: 28px;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 12px;
+}
+.lightbox.open { display: flex; }
+.lightbox img {
+  max-width: 95vw;
+  max-height: 86vh;
+  margin: 0;
+  border: 2px solid rgba(255, 255, 255, 0.25);
+  border-radius: 8px;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.45);
+  cursor: zoom-out;
+}
+.lightbox-bar {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  color: #e2e8f0;
+  font-size: 0.9rem;
+}
+.lightbox-bar button {
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  background: rgba(255, 255, 255, 0.12);
+  color: #fff;
+  padding: 5px 12px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-weight: 600;
+}
+.lightbox-bar button:hover { background: rgba(255, 255, 255, 0.24); }
+
+@media (max-width: 1100px) {
+  .page-shell { grid-template-columns: 1fr; }
+  .sidebar { display: none; }
+  .content { padding: 24px 20px 56px; max-width: 100%; }
+}
+@media (max-width: 820px) {
+  .demo-row { grid-template-columns: 1fr; }
+  h2#contents + ol { columns: 1; }
+}
+</style></head><body><div class='page-shell'><aside class='sidebar'><div class='sidebar-title'>RealSampleCalibration — Beamline Staff Guide</div><nav id='toc-nav'></nav></aside><main class='content'><h1
+id="realsamplecalibration--beamline-staff-guide">RealSampleCalibration —
+Beamline Staff Guide</h1>
+<p>ANTARES beamline (SOLEIL) · calibrating the stage model with
+RealSampleCalibration, and looking after the program</p>
+<h2 id="contents">Contents</h2>
+<ol type="1">
+<li><a href="#what-the-staff-are-responsible-for">What the staff are
+responsible for</a></li>
+<li><a href="#the-stage-model-and-its-constants">The stage model and its
+constants</a></li>
+<li><a href="#when-to-recalibrate">When to recalibrate</a></li>
+<li><a href="#starting-realsamplecalibration">Starting
+RealSampleCalibration</a></li>
+<li><a href="#optics-only-the-usual-case">Optics only (the usual
+case)</a></li>
+<li><a href="#optics--motors-full-calibration">Optics + motors (full
+calibration)</a></li>
+<li><a href="#test-points-checking-and-correcting">Test points: checking
+and correcting</a></li>
+<li><a href="#saving-and-how-quickalignment-uses-the-file">Saving and
+how QuickAlignment uses the file</a></li>
+<li><a href="#what-the-november-2026-calibrations-showed">What the
+November 2026 calibrations showed</a></li>
+<li><a href="#looking-after-the-program">Looking after the
+program</a></li>
+<li><a href="#troubleshooting">Troubleshooting</a></li>
+</ol>
+<hr />
+<h2 id="what-the-staff-are-responsible-for">What the staff are
+responsible for</h2>
+<p>Users only <em>read</em> the stage calibration: QuickAlignment loads
+the newest <strong>configuration file</strong> for the chosen optic and
+has no way to change it. The configuration is made by beamline staff
+with the separate program <strong>RealSampleCalibration</strong> and
+stored in <code>configs/</code>:</p>
+<pre><code>configs/calibration_YYYY-MM-DD_HHMMSS_&lt;optic&gt;.json      optic: zone_plate or capillary</code></pre>
+<p>One file per calibration, never overwritten. What remains for a user
+(mostly the error of drawing a sample on the plate) is corrected by
+<em>Fine tunings by ZPS/CPS</em> in the Stage &amp; Optics tab.</p>
+<h2 id="the-stage-model-and-its-constants">The stage model and its
+constants</h2>
+<p>Stack, bottom to top: ST / SN / SZ translations → SRz → SRn → PIX /
+PIY piezo → plate. Top view: the beam runs along +y, the analyzer focal
+plane at 45°, ST along it and SN perpendicular to it.</p>
+<table>
+<thead>
+<tr class="header">
+<th>constant</th>
+<th>meaning</th>
+<th>determined by</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>ST0, SZ0</td>
+<td>ST / SZ putting the plate centre on the beam (SRn 120°, SRz 0°)</td>
+<td>set 1</td>
+</tr>
+<tr class="even">
+<td>SN_f</td>
+<td>SN putting the standard plate's raised surface (5.0 mm) in the
+analyzer focal plane</td>
+<td>set 1</td>
+</tr>
+<tr class="odd">
+<td>SRn axis x, y</td>
+<td>position of the SRn rotation axis on the plate</td>
+<td>a set with SRn rotated</td>
+</tr>
+<tr class="even">
+<td>SRz offset ST, SN</td>
+<td>offset of the SRz axis from the plate-surface centre line</td>
+<td>a set with SRz rotated</td>
+</tr>
+<tr class="odd">
+<td>optic reference</td>
+<td>optic position putting the focus on the analyzer focus</td>
+<td>optic position noted in the sets</td>
+</tr>
+<tr class="even">
+<td>plate tilt u, v</td>
+<td>tilt of the plate in its holder: the surface rises towards the
+analyzer by sin(tilt) per mm along +x / +y; turns with SRn and the
+piezo; 0 = flat</td>
+<td>measured apart (below); a stage property: the newest value serves
+every configuration; not fitted</td>
+</tr>
+</tbody>
+</table>
+<p>SRn = 120° (plate vertical, tab up) is the mechanical reference; PIX
+= PIY = 150 µm during calibration. The optic is modelled as a focus
+point moving along the beam: ST, SZ and SRn do not change the surface
+plane, so they need no optic move; SN, SRz and the sample height do (1
+mm along SN moves the spot √2 mm along the beam).</p>
+<h3 id="plate-tilt-in-the-holder">Plate tilt in the holder</h3>
+<p>A plate does not always sit flat in its holder. The tilt
+(<code>plate_tilt_u</code>, <code>plate_tilt_v</code> in
+<code>stage_config</code>, degrees) is a fixed tilt of the plate: it
+turns with SRn and the piezo, about the plate centre on the standard
+riser top, so ST0, SZ0 and SN_f keep their meaning. QuickAlignment then
+computes positions, the SN of a height (at the sample's x, y) and the
+starting normal of the Brillouin-zone tools with the tilted plate. The
+tilt is a property of the sample stage, not of the optic: QuickAlignment
+and RealSampleCalibration read <strong>every</strong> configuration,
+capillary and zone plate, older ones too, with the tilt of the newest
+file that records one (<em>Configuration…</em> names it);
+RealSampleCalibration fits the other constants with that tilt and writes
+it into the new file.</p>
+<ul>
+<li><strong>Measure it</strong> at SRn 120°, SRz 0° on features of a
+known flat surface far apart on the plate (2026-11-27: the gold lines S
+of the gating plate), along x and along y: the SN that puts the surface
+on the analyzer focus (or the zone plate focus, converted to a height)
+at two points Δy apart gives
+<code>plate_tilt_v = asin((SN(+y) − SN) / Δy)</code>, and the same along
+x for <code>plate_tilt_u</code>. A check at other SRn (e.g. 90 / 150°)
+must give the same tilt: a plate tilt turns with SRn, an error of the
+SRn axis does not.</li>
+<li><strong>Enter it</strong> like the anti-collision solids: edit a
+copy of the newest configuration (<code>"stage_config"</code>:
+<code>"plate_tilt_u"</code>, <code>"plate_tilt_v"</code>), refit if
+needed, save it as a new file: from then on it serves every
+configuration of either optic. To go back to a flat plate, save a file
+with 0 (a file without the entry, as before 2026-11-27, records no tilt
+and is read with the newest one).</li>
+<li><strong>It belongs to one mounting</strong>: after the plate is
+taken out and put back, measure it again (or set it to 0 and rely on
+<em>Fine tunings by ZPS/CPS</em>).</li>
+</ul>
+<h2 id="when-to-recalibrate">When to recalibrate</h2>
+<table>
+<thead>
+<tr class="header">
+<th>situation</th>
+<th>mode</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>capillary or zone plate realigned (beam meets the plate elsewhere,
+focus moved)</td>
+<td><strong>optics only</strong></td>
+</tr>
+<tr class="even">
+<td>motors re-homed / reset, manipulator maintenance, receptacle
+changed</td>
+<td><strong>optics + motors</strong></td>
+</tr>
+<tr class="odd">
+<td>first use, or no configuration for this optic yet</td>
+<td><strong>optics + motors</strong></td>
+</tr>
+<tr class="even">
+<td>users' <em>Fine tunings by ZPS/CPS</em> corrections above ~0.3 mm,
+same shift for several samples</td>
+<td>check with optics only; full if the residuals stay large</td>
+</tr>
+</tbody>
+</table>
+<h2 id="starting-realsamplecalibration">Starting
+RealSampleCalibration</h2>
+<p>Double-click <strong><code>RealSampleCalibration.py</code></strong>
+(Windows: <code>RealSampleCalibration.pyw</code>). The first question is
+what was recalibrated:</p>
+<p><img class="small" src="images/guide/ic_mode.png" alt="Mode at start-up" /></p>
+<p><em>Optics only</em> is offered only when a configuration exists
+already (the mechanics are taken from it).</p>
+<p>In both modes, first enter the <strong>reference feature</strong>:
+one small, sharp feature that can be found with the beam (the corner of
+a reference sample, a mark), close to the plate centre so that it stays
+reachable when rotating. Enter its plate coordinates x, y (mm, from the
+centre of the back plate, front view, tab up) and its height H above the
+plate surface, and choose the <strong>focusing optic</strong>. If the
+feature is a sample or a device of a QuickAlignment session, press
+<strong>Load from session…</strong> instead of typing: pick the session
+file and the sample or device, and the plate, x, y and H are filled in
+from it (a typed 4.068 for 4.608 shifts every expected SZ by 0.54 mm;
+the window says where the values come from, and when one was changed by
+hand since). <strong>Show front / side view</strong> draws the plate
+with the feature and lists where each set should find it with the
+current configuration (motor ranges checked):</p>
+<p><img src="images/guide/ic_feature.png"
+alt="Front and side view of the reference feature" /></p>
+<p>Use the <strong>same feature in every set</strong>.</p>
+<h2 id="optics-only-the-usual-case">Optics only (the usual case)</h2>
+<p><img src="images/guide/ic_optics.png"
+alt="Optics recalibration" /></p>
+<p>Fitted: ST0, SZ0 and the optic reference. Kept from the newest
+configuration of the chosen optic: SN_f, the SRn axis and the SRz axis
+offsets. For every set, as the stage is normally run:</p>
+<ol type="1">
+<li>Set SRn and SRz of the set; PIX = PIY = 150 µm.</li>
+<li><strong>Leave SN as it is</strong> (it does not have to be at the
+analyzer focus).</li>
+<li>Bring the feature onto the beam with ST / SZ.</li>
+<li>Refocus the optic on the feature.</li>
+<li>Write down ST, SZ, SN and the optic position.</li>
+</ol>
+<p>Set 1 (SRn 120°, SRz 0°) is enough. Sets 2–3 (SRn and SRz rotated)
+are recommended: they check the kept axes. If their residuals stay above
+~0.05 mm the mechanics have changed: restart the program and choose
+<em>optics + motors</em>.</p>
+<h2 id="optics--motors-full-calibration">Optics + motors (full
+calibration)</h2>
+<p>All 7 constants and the optic reference are fitted. The feature is
+put <strong>at the analyzer focus</strong> in every set.</p>
+<table>
+<thead>
+<tr class="header">
+<th>set</th>
+<th>SRn</th>
+<th>SRz</th>
+<th>purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td>120</td>
+<td>0</td>
+<td>ST0, SZ0, SN_f, optic reference</td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td>140</td>
+<td>0</td>
+<td>SRn axis</td>
+</tr>
+<tr class="odd">
+<td>3</td>
+<td>120</td>
+<td>−10</td>
+<td>SRz axis</td>
+</tr>
+<tr class="even">
+<td>4</td>
+<td>100</td>
+<td>0</td>
+<td>check (recommended)</td>
+</tr>
+<tr class="odd">
+<td>5</td>
+<td>120</td>
+<td>+10</td>
+<td>check (recommended)</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Minimum 3 sets</strong> (each gives ST, SZ, SN); <strong>5
+recommended</strong>, so that a wrong measurement shows up in the
+residuals. Larger rotations give more precise axes (|SRn − 120| ≥ 20°,
+|SRz| ≥ 10° as far as the geometry allows). Untick a set that was not
+measured; <em>Add set</em> adds one at other angles.</p>
+<p>For every set:</p>
+<ol type="1">
+<li>Set SRn and SRz; PIX = PIY = 150 µm.</li>
+<li>Bring the feature onto the beam with ST / SZ (scan across it, take
+the centre of the edge or feature).</li>
+<li>Bring it to the analyzer focus with SN.</li>
+<li>Repeat 2–3 until stable; write down ST, SZ, SN.</li>
+<li>Optimise the optic focus on the feature and write down the optic
+position: at least in set 1, preferably in every set (+ moves the optic
+towards the sample).</li>
+</ol>
+<p>Press <strong>Compute</strong>:</p>
+<p><img src="images/guide/ic_window.png" alt="Fit results" /></p>
+<ul>
+<li><strong>Fitted constants</strong> with their 1σ uncertainty, the
+value of the newest configuration and the change.</li>
+<li><strong>Residuals</strong> per set (model − measured, mm) for ST,
+SZ, SN and the optic. With 5 sets they should be ≲ 0.01–0.02 mm. One
+large residual usually means that set was measured on another point or
+out of focus: re-measure it, or untick it.</li>
+<li>Warnings: <em>Not enough data</em> (which constants the sets cannot
+determine), <em>minimum data set</em> (mistakes cannot be detected),
+residuals above 0.05 mm, no optic position entered (optic reference not
+calibrated).</li>
+<li>A fit on impossible numbers (typing errors, NaN) is reported instead
+of being saved.</li>
+</ul>
+<h2 id="test-points-checking-and-correcting">Test points: checking and
+correcting</h2>
+<p>After <em>Compute</em>, the <strong>Test points</strong> tab predicts
+rotations not used in the sets (SRn ± 30°, SRz ± 15°, SRn and SRz
+combined) with the ST, SZ, SN and optic position where the configuration
+puts the feature:</p>
+<p><img src="images/guide/ic_tests.png" alt="Test points" /></p>
+<p>For each test point:</p>
+<ol type="1">
+<li>Go to the predicted SRn, SRz, ST, SZ, SN and optic position.</li>
+<li>If the feature is on the beam and in focus <strong>within 0.05
+mm</strong>, tick <strong>Found</strong>.</li>
+<li>If not: keep SRn, SRz and SN, bring the feature onto the beam with
+ST / SZ, focus the optic and enter the <strong>real ST, SZ and optic
+position</strong> (optic optional). Red predictions are outside a motor
+range: change the angles of that test point (it is predicted
+again).</li>
+</ol>
+<p><strong>Correct the configuration with the test results → new test
+points</strong> adds the real positions to the fit (found points only
+confirm), fits all constants again and predicts a new round. Answered
+rounds stay in the table, read-only, with their deviations. Repeat until
+all test points of a round are found, or the deviations are small
+enough; a set that stays an outlier was probably measured wrongly:
+untick it and correct again.</p>
+<h2 id="saving-and-how-quickalignment-uses-the-file">Saving and how
+QuickAlignment uses the file</h2>
+<p>Add a comment (date, reason, what was measured) and press
+<strong>Save as new configuration</strong>. The file is written
+atomically (a failed write leaves no partial file) and contains the
+constants, the optics reference, the sets, the test points and their
+residuals, for the record.</p>
+<ul>
+<li>QuickAlignment loads, at every start, the <strong>newest file of the
+optic chosen</strong> by the user. A zone-plate configuration does not
+replace the capillary one and vice versa.</li>
+<li>If there is no file for that optic, the stage constants of the
+newest file are used and the optic position is shown as
+uncalibrated.</li>
+<li>Damaged or foreign files in <code>configs/</code> are skipped. To
+withdraw a bad configuration, move its file out of <code>configs/</code>
+(do not edit it).</li>
+<li>Users can choose an older configuration for their session in
+<em>Configuration…</em> (read-only).</li>
+<li>The motor limits of ST, SZ, SN, SRn and SRz can be changed in
+<em>Configuration…</em> → <em>Motor limits</em>; they are saved in
+<code>configs/motor_limits.json</code> (delete the file to go back to
+the built-in limits).</li>
+</ul>
+<h3 id="anti-collision-solids">Anti-collision solids</h3>
+<p>The analyzer nose, the zone plate and OSA and the capillary are
+modelled as simple solids (QuickAlignment/README.md,
+<em>Anti-collision</em>). The zone plate / OSA dimensions are
+<strong>placeholders</strong> (the capillary working distance, 7.4 mm,
+is the vendor's value): measure them (distance of each front from the
+focus, width, thickness; for the OSA, the OSA_S position they belong to)
+and put them in the configuration under <code>"collision"</code> (edit a
+copy, then save it as a new file). RealSampleCalibration keeps the
+solids of the previous configuration of the same optic.</p>
+<h2 id="what-the-november-2026-calibrations-showed">What the November
+2026 calibrations showed</h2>
+<p>Beamline reports of 2026-11-14 (capillary) and 2026-11-15 (zone plate
+/ SRz axis).</p>
+<ul>
+<li><strong>What a good configuration gives users.</strong> After the
+2026-11-14 calibration, rotations were predicted within 22 µm (device,
+SRn 120 → 150 / SRz −10) and 27 µm (Cav, SRz −26.9 with SN corrected),
+checked on SPEM maps, with the capillary left at the same CPS: the
+sample stays on the same 300 × 300 µm map and in focus. Check points
+predicted before they were measured agreed within 34 µm.</li>
+<li><strong>Weights of the fit.</strong> Positions are read to ±0.02 mm,
+the optic focus to ±0.10 mm with the capillary and ±0.02 mm with the
+zone plate (<code>measurement_sigmas</code> in
+<code>realsample/fit.py</code>).</li>
+<li><strong>The SRz axis across the beam is seen only in the
+focus.</strong> It changes ST only to second order, so ST / SZ readings
+cannot fix it, and capillary foci are not precise enough: on 2026-11-15
+a series SRz −5 … −20 with the zone plate (SN kept, ZPS noted) showed it
+0.97 mm off. Measure SRz sets with the zone plate when possible, in the
+SRz range that will be used (down to −20 / −25).</li>
+<li><strong>SN_f</strong> is judged on the camera reference line; on
+2026-11-14 the surface was in focus at SN −0.3 instead of 0. Measure it
+once on a sample of known thickness.</li>
+<li><strong>Another plate.</strong> A configuration made with the gating
+plate is used for the standard plate and vice versa: on 2026-11-19 the
+gating plate was found to sit at the same height in the holder as the
+standard plate (within 0.08 mm).</li>
+<li><strong>Plate tilt (2026-11-27, zone plate, gating plate).</strong>
+The plate was found tilted in its holder: −0.263° along x, +1.595° along
+y, from the foci on the gold lines S at SRn 120 (a fit on the gold lines
+alone over SRn 90 / 120 / 150 gave −0.10 / +1.53 ± 0.14°, consistent).
+With it the joint fit of the day reproduces positions within 6 µm and
+ZPS within 0.014 (configuration
+<code>calibration_2026-11-27_215418_zone_plate.json</code>; the
+2026-11-17 … 11-20 zone plate ones, made without the tilt, are in
+<code>configs/archive/</code>). SN_f was kept from 2026-11-20, not
+checked with this mounting.</li>
+<li><strong>When readings contradict the model</strong>, list the
+mismatches and test the possible causes one by one against all the data,
+instead of freeing more constants to absorb them (how the SRz-axis error
+was found).</li>
+</ul>
+<h2 id="looking-after-the-program">Looking after the program</h2>
+<p><strong>Installation</strong> (Python ≥ 3.9):
+<code>pip install -r requirements.txt</code> (PyQt5 or PySide6, numpy,
+matplotlib; pytest for the tests). Start with
+<code>QuickAlignment/QuickAlignment.py</code> /
+<code>RealSampleCalibration/RealSampleCalibration.py</code>
+(<code>.pyw</code> on Windows without console).</p>
+<p><strong>Tests</strong>: <code>python -m pytest</code> in the
+repository folder (about 230 tests, ~1 min; Qt runs off-screen). They
+cover the stage model, rotations, calibration fits, file loading and the
+main windows.</p>
+<p><strong>Limits that may need editing</strong> (one place each):</p>
+<table>
+<thead>
+<tr class="header">
+<th>what</th>
+<th>where</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>motor travel ranges ST, SN, SZ (input fields and warnings)</td>
+<td><code>MOTOR_SPECS</code> in
+<code>src/quickalignment/core/motors.py</code></td>
+</tr>
+<tr class="even">
+<td>usable SRn / SRz, deflector limits, accepted offsets, photon energy
+range, zone-plate energy, work function</td>
+<td>constants at the top of
+<code>src/quickalignment/alignment/bz_target.py</code></td>
+</tr>
+<tr class="odd">
+<td>analyzer slit orientation and the signs of slit / deflector
+angles</td>
+<td><code>AnalyzerGeometry</code> in
+<code>src/quickalignment/alignment/rotation.py</code></td>
+</tr>
+<tr class="even">
+<td>plate drawings (standard, gating)</td>
+<td><code>src/quickalignment/core/geometry.py</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Robustness</strong>: an unexpected error in the program is
+shown in a dialog (with details) and the program keeps running, so that
+entered positions are not lost; please collect these details. Sessions
+and configurations are written atomically; unreadable sessions give a
+message instead of a crash; impossible table entries (nan, inf, text)
+are refused.</p>
+<h2 id="troubleshooting">Troubleshooting</h2>
+<table>
+<thead>
+<tr class="header">
+<th>symptom</th>
+<th>likely cause / action</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>all samples found shifted by the same amount</td>
+<td>ST0 / SZ0 changed (optic realigned): <em>optics only</em></td>
+</tr>
+<tr class="even">
+<td>shift depends on the rotation</td>
+<td>axes changed (motors re-homed): <em>optics + motors</em></td>
+</tr>
+<tr class="odd">
+<td><em>Optics only</em> residuals of sets 2–3 above 0.05 mm</td>
+<td>mechanics changed: <em>optics + motors</em></td>
+</tr>
+<tr class="even">
+<td>one set with a large residual</td>
+<td>wrong point, out of focus or typing error: re-measure or untick</td>
+</tr>
+<tr class="odd">
+<td><em>Not enough data: …</em></td>
+<td>the listed constants need a set with SRn and/or SRz rotated</td>
+</tr>
+<tr class="even">
+<td>a set needs SN below the collision limit</td>
+<td>the feature is too low; use a feature on a higher sample</td>
+</tr>
+<tr class="odd">
+<td>QuickAlignment shows <em>default</em> configuration</td>
+<td>no readable file in <code>configs/</code> for any optic</td>
+</tr>
+</tbody>
+</table>
+</main></div>
+<script>
+(function () {
+  // Build sidebar TOC from h2 / h3 headings
+  const nav = document.getElementById('toc-nav');
+  if (nav) {
+    const headings = Array.from(document.querySelectorAll('.content h2, .content h3'))
+      .filter(h => h.id && h.id !== 'contents');
+    const links = new Map();
+    headings.forEach(h => {
+      const a = document.createElement('a');
+      a.href = '#' + h.id;
+      a.textContent = h.textContent;
+      if (h.tagName === 'H3') a.className = 'sub';
+      nav.appendChild(a);
+      links.set(h.id, a);
+    });
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach(e => {
+        if (e.isIntersecting) {
+          links.forEach(a => a.classList.remove('active'));
+          const active = links.get(e.target.id);
+          if (active) active.classList.add('active');
+        }
+      });
+    }, { rootMargin: '-12% 0px -78% 0px' });
+    headings.forEach(h => observer.observe(h));
+  }
+
+  // Lightbox for any image or GIF
+  const lb = document.createElement('div');
+  lb.className = 'lightbox';
+  lb.innerHTML = '<img alt=""><div class="lightbox-bar"><span id="lb-cap"></span>' +
+    '<button type="button" id="lb-replay" style="display:none">↻ Replay</button>' +
+    '<button type="button" id="lb-close">Close (Esc)</button></div>';
+  document.body.appendChild(lb);
+  const lbImg = lb.querySelector('img');
+  const lbCap = lb.querySelector('#lb-cap');
+  const lbReplay = lb.querySelector('#lb-replay');
+  let lbBaseSrc = '';
+
+  function replayImg(img, baseSrc) {
+    const sep = baseSrc.includes('?') ? '&' : '?';
+    img.src = baseSrc + sep + 't=' + Date.now();
+  }
+  function openLightbox(img) {
+    lbBaseSrc = img.dataset.baseSrc || img.getAttribute('src');
+    lbImg.src = lbBaseSrc;
+    lbCap.textContent = img.alt || '';
+    lbReplay.style.display = lbBaseSrc.toLowerCase().includes('.gif') ? '' : 'none';
+    lb.classList.add('open');
+  }
+  function closeLightbox() { lb.classList.remove('open'); }
+  lb.addEventListener('click', e => { if (e.target === lb || e.target === lbImg) closeLightbox(); });
+  lb.querySelector('#lb-close').addEventListener('click', closeLightbox);
+  lbReplay.addEventListener('click', () => replayImg(lbImg, lbBaseSrc));
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeLightbox(); });
+
+  // Attach Replay & Zoom controls to every animated demo block
+  document.querySelectorAll('.demo-media img').forEach(img => {
+    const baseSrc = img.getAttribute('src');
+    img.dataset.baseSrc = baseSrc;
+    const isGif = baseSrc.toLowerCase().endsWith('.gif');
+    const bar = document.createElement('div');
+    bar.className = 'demo-controls';
+    bar.innerHTML =
+      '<span class="demo-badge">' + (isGif ? '● Animated walkthrough' : 'Screenshot') + '</span>' +
+      '<div class="demo-btn-group">' +
+      (isGif ? '<button type="button" class="demo-btn" data-act="replay">↻ Replay</button>' : '') +
+      '<button type="button" class="demo-btn" data-act="zoom">⤢ Zoom</button>' +
+      '</div>';
+    img.closest('.demo-media').appendChild(bar);
+    const replayBtn = bar.querySelector('[data-act="replay"]');
+    if (replayBtn) replayBtn.addEventListener('click', () => replayImg(img, baseSrc));
+    bar.querySelector('[data-act="zoom"]').addEventListener('click', () => openLightbox(img));
+  });
+
+  document.querySelectorAll('.content img').forEach(img => {
+    img.addEventListener('click', () => openLightbox(img));
+  });
+})();
+</script>
+</body></html>

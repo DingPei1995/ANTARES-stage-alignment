@@ -1,7 +1,7 @@
 # QuickAlignment — technical reference
 
 Find samples on the ANTARES sample plate and compute the stage / optic positions that bring them onto the beam,
-also after rotating SRn / SRz. User guide: [Interactive HTML (with animated walkthroughs)](docs/QuickAlignment_user_guide_en.html) · [PDF](docs/pdf/QuickAlignment_user_guide_en.pdf)
+also after rotating SRn / SRz. User guide: [Interactive HTML (animated GIFs)](https://dingpei1995.github.io/ANTARES-stage-alignment/QuickAlignment/docs/QuickAlignment_user_guide_en.html) · [PDF](docs/pdf/QuickAlignment_user_guide_en.pdf)
 (source `docs/USER_GUIDE_en.md`). Photo-alignment walkthrough (three photo methods & beamline tips):
 [PDF](docs/pdf/QuickAlignment_photo_alignment_walkthrough_en.pdf).
 

@@ -8,7 +8,17 @@ Find your samples on the ANTARES sample stage in minutes, turn them without losi
 | 🧪 | [**RealSampleCalibration**](RealSampleCalibration/) | calibrate the stage on one feature of a real sample | beamline staff |
 | 🤖 | [**Agent**](Agent/) | optional: the same computations for an AI assistant (MCP) | – |
 
-User guide: [Interactive HTML (with animated walkthroughs)](QuickAlignment/docs/QuickAlignment_user_guide_en.html) · [PDF](QuickAlignment/docs/pdf/QuickAlignment_user_guide_en.pdf)
+## Documentation
+
+| Document | Audience | Links |
+|---|---|---|
+| **QuickAlignment — User Guide** | Users | [**Interactive HTML (animated GIFs)**](https://dingpei1995.github.io/ANTARES-stage-alignment/QuickAlignment/docs/QuickAlignment_user_guide_en.html) · [PDF](QuickAlignment/docs/pdf/QuickAlignment_user_guide_en.pdf) · [Markdown](QuickAlignment/docs/USER_GUIDE_en.md) |
+| **Photo-Alignment Walkthrough** (3 photo methods & beamline tips) | Users | [PDF](QuickAlignment/docs/pdf/QuickAlignment_photo_alignment_walkthrough_en.pdf) |
+| **Correction Buttons Reference** (*Fine tunings*, *Correct SN*, *Centre piezo*, *Braid pull-back*) | Users | [Markdown](docs/correction_buttons_en.md) |
+| **RealSampleCalibration — Beamline Staff Guide** | Beamline staff | [**Interactive HTML**](https://dingpei1995.github.io/ANTARES-stage-alignment/RealSampleCalibration/docs/RealSampleCalibration_staff_guide_en.html) · [PDF](RealSampleCalibration/docs/pdf/RealSampleCalibration_staff_guide_en.pdf) · [Markdown](RealSampleCalibration/docs/STAFF_GUIDE_en.md) |
+| **Calibration Measurement Protocol** | Beamline staff | [Markdown](RealSampleCalibration/docs/protocol.md) |
+| **Technical References & Configs** | Developers / Staff | [QuickAlignment](QuickAlignment/README.md) · [RealSampleCalibration](RealSampleCalibration/README.md) · [Configs](configs/README.md) |
+| **AI Assistant (MCP Agent)** | Optional | [Setup & Overview](Agent/README.md) · [API Reference](src/quickalignment/agent/API.md) |
 
 ## What QuickAlignment does
 

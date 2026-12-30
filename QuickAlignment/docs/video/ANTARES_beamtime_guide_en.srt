@@ -1,0 +1,87 @@
+1
+00:00:00,000 --> 00:00:08,602
+Alex: My first nano-ARPES beamtime at ANTARES! The beam is sub-micron — how do I find my flake?!
+
+2
+00:00:08,702 --> 00:00:18,576
+Dr. Soleil: Relax! Follow this 3-minute workflow from sample photos to clean ARPES band maps.
+
+3
+00:00:18,676 --> 00:00:24,038
+Part 1: Three connected programs form the ANTARES beamtime pipeline.
+
+4
+00:00:24,138 --> 00:00:31,876
+1. QuickAlignment: turns plate photos into exact motor positions & tracks rotations.
+
+5
+00:00:31,976 --> 00:00:43,290
+2. ANTARES-srv (Beamtime Assistant): connects data, moves stage safely, and runs scans.
+
+6
+00:00:43,390 --> 00:00:53,816
+3. ARPES viewer: live SPEM & ARPES inspection, k-space conversion, theory comparison & figures.
+
+7
+00:00:53,916 --> 00:01:05,278
+Photo 1 (Plate): shoot from straight above after mounting — cover at least 2 neighbouring riser corners.
+
+8
+00:01:05,378 --> 00:01:10,932
+Alex: What if I forgot, or prepared my sample in a glovebox?!
+
+9
+00:01:11,032 --> 00:01:24,218
+Rescue tip: shoot via the UHV chamber camera (3D / dual-photo mode works, with lower precision).
+
+10
+00:01:24,318 --> 00:01:33,400
+Photo 2 (Microscope): zoomed-in device photo with >= 2 landmarks matching Photo 1.
+
+11
+00:01:33,500 --> 00:01:43,110
+QuickAlignment: rotate upright, click 'Draw box' around the riser -> 4 green corners detected.
+
+12
+00:01:43,210 --> 00:01:49,532
+Drag a box on the mapped plate model, name the substrate (SampleA), and check height H.
+
+13
+00:01:49,632 --> 00:02:02,146
+Tab 2: draw direction A->B, match >=2 points, click device D1 -> Save session.json & upload to Ruche!
+
+14
+00:02:02,246 --> 00:02:14,448
+ANTARES-srv Beamtime Assistant: connect proposal -> pick optic -> load session.json in Samples & devices.
+
+15
+00:02:14,548 --> 00:02:25,454
+Targets & positions: select SampleA/D1 -> Bring target onto beam -> Go to position (anti-collision checked).
+
+16
+00:02:25,554 --> 00:02:36,580
+Pro tip: once found in focus, click 'Fine tunings by ZPS/CPS' to calibrate x, y, and H for the whole plate!
+
+17
+00:02:36,680 --> 00:02:44,754
+Alex: Now I want to rotate SRn & SRz to reach K — won't my micron flake fly off the beam?!
+
+18
+00:02:44,854 --> 00:03:00,416
+Rotate sample keeps D1 within 50 um! Tick 'Correct SN' when red to return to analyzer focus.
+
+19
+00:03:00,516 --> 00:03:09,790
+Bonus: No photos? 'Quick sample rotation' tracks rotations from the optic focus position alone!
+
+20
+00:03:09,890 --> 00:03:23,748
+Data acquisition: run SPEM, Map/Cut, Photon energy, or Scan sequences (with drift compensation).
+
+21
+00:03:23,848 --> 00:03:31,250
+Open scans live in ARPES viewer (Quick add) -> k-space conversion, band comparison & figures!
+
+22
+00:03:31,350 --> 00:03:43,186
+5 Steps: 1) Two photos  2) QuickAlignment JSON  3) Load in ANTARES-srv  4) Fine-tune & Rotate  5) Scan & Analyze!

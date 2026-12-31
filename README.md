@@ -12,7 +12,7 @@ Find your samples on the ANTARES sample stage in minutes, turn them without losi
 
 | Document | Audience | Links |
 |---|---|---|
-| **ANTARES Beamtime Video Guide** (animated walkthrough, 1080p) | New users | [**English MP4**](QuickAlignment/docs/video/ANTARES_beamtime_guide_en.mp4) ([.srt](QuickAlignment/docs/video/ANTARES_beamtime_guide_en.srt)) · [**Français MP4**](QuickAlignment/docs/video/ANTARES_beamtime_guide_fr.mp4) ([.srt](QuickAlignment/docs/video/ANTARES_beamtime_guide_fr.srt)) |
+| **ANTARES Beamtime Video Guide** (YouTube) | New users | [**Watch in English (YouTube)**](https://www.youtube.com/watch?v=VFJbFAk4Uqk) · [**Regarder en français (YouTube)**](https://www.youtube.com/watch?v=N4eC7SN2pRo) |
 | **QuickAlignment — User Guide** | Users | [**Interactive HTML (animated GIFs)**](https://dingpei1995.github.io/ANTARES-stage-alignment/QuickAlignment/docs/QuickAlignment_user_guide_en.html) · [PDF](QuickAlignment/docs/pdf/QuickAlignment_user_guide_en.pdf) · [Markdown](QuickAlignment/docs/USER_GUIDE_en.md) |
 | **Photo-Alignment Walkthrough** (3 photo methods & beamline tips) | Users | [PDF](QuickAlignment/docs/pdf/QuickAlignment_photo_alignment_walkthrough_en.pdf) |
 | **Correction Buttons Reference** (*Fine tunings*, *Correct SN*, *Centre piezo*, *Braid pull-back*) | Users | [Markdown](docs/correction_buttons_en.md) |
@@ -20,6 +20,13 @@ Find your samples on the ANTARES sample stage in minutes, turn them without losi
 | **Calibration Measurement Protocol** | Beamline staff | [Markdown](RealSampleCalibration/docs/protocol.md) |
 | **Technical References & Configs** | Developers / Staff | [QuickAlignment](QuickAlignment/README.md) · [RealSampleCalibration](RealSampleCalibration/README.md) · [Configs](configs/README.md) |
 | **AI Assistant (MCP Agent)** | Optional | [Setup & Overview](Agent/README.md) · [API Reference](src/quickalignment/agent/API.md) |
+
+<p align="center">
+  <a href="https://www.youtube.com/watch?v=VFJbFAk4Uqk">
+    <img src="docs/images/beamtime_guide_thumb_en.png" width="76%" alt="Watch the ANTARES Beamtime Video Guide on YouTube (English)">
+  </a>
+</p>
+<p align="center"><sub>ANTARES Beamtime Video Guide — <a href="https://www.youtube.com/watch?v=VFJbFAk4Uqk">Watch in English (YouTube)</a> · <a href="https://www.youtube.com/watch?v=N4eC7SN2pRo">Version française (YouTube)</a></sub></p>
 
 ## What QuickAlignment does
 
